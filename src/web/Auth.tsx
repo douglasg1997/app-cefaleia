@@ -1,3 +1,4 @@
+import { Cabecalho } from "./Cabecalho";
 import { useState } from "react";
 import { api, setToken } from "./api";
 
@@ -15,8 +16,10 @@ export function Auth({ onDone }: { onDone: () => void }) {
     } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
   }
   return (
+    <main className="interna acesso">
+      <Cabecalho titulo={mode === "login" ? "Entrar" : "Criar conta"}/>
     <form className="card auth" onSubmit={submit}>
-      <h1>Diário de Enxaqueca</h1>
+      <h3>Diário de enxaqueca</h3>
       {mode === "register" && (
         <label>Nome<input required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
       )}
@@ -28,6 +31,6 @@ export function Auth({ onDone }: { onDone: () => void }) {
       <button type="button" className="link" onClick={() => { setErr(""); setMode(mode === "login" ? "register" : "login"); }}>
         {mode === "login" ? "Não tenho conta" : "Já tenho conta"}
       </button>
-    </form>
+    </form></main>
   );
 }

@@ -1,3 +1,4 @@
+import { IconDownload } from "./Icons";
 import { Crisis, dayKey, fmtTime } from "./api";
 import { CardsResumo } from "./CardsResumo";
 import { baixarCsv, crisesParaCsv } from "./csv";
@@ -21,15 +22,15 @@ export function ResumoCorpo({ list, prevTotal, days, now, onIrParaInicio }: Prop
   const c = cards(list);
   return (
     <>
-      <button type="button" className="secondary wide" onClick={() => baixarCsv(`enxaqueca-${dayKey(now)}.csv`, crisesParaCsv(list, fmtTime))}>Exportar CSV</button>
       {list.length < POUCOS_DADOS && <p className="aviso">Poucos dados: evite concluir.</p>}
-      <CardsResumo c={c} prevTotal={prevTotal} days={days} />
+      <CardsResumo c={c} comAlimentos={list.filter(item => item.foods.length > 0).length} prevTotal={prevTotal} days={days} />
+      <GraficosPadrao list={list} days={days} now={now} />
       <div className="cols">
         <Gatilhos g={triggerRanking(list)} />
         <EficaciaRemedio e={efficacy(list)} diasComRemedio={c.daysWithMedication} />
       </div>
-      <GraficosPadrao list={list} days={days} now={now} />
       <Distribuicoes list={list} />
+      <button type="button" className="secondary wide" onClick={() => baixarCsv(`enxaqueca-${dayKey(now)}.csv`, crisesParaCsv(list, fmtTime))}><IconDownload/>Exportar CSV</button>
     </>
   );
 }

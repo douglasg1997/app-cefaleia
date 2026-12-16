@@ -22,7 +22,7 @@ PWA (mobile e desktop) para o Douglas registrar crises de enxaqueca e descobrir 
 ## Comandos
 ```
 npm install            # a rede do Douglas bloqueia registry.npmjs.org; veja "Bloqueios"
-npm run build          # tsc worker + tsc web + vite build (ainda NUNCA rodou)
+npm run build          # tsc worker + tsc web + vite build (validado localmente)
 npm run dev:api        # wrangler dev na porta 8787
 npm run dev            # vite, com proxy /api para 8787
 npm run db:local       # aplica migrações no D1 local
@@ -30,4 +30,4 @@ npm run db:local       # aplica migrações no D1 local
 Primeira configuração: `npx wrangler d1 create cefaleia` e colocar o `database_id` em `wrangler.jsonc`; `.dev.vars` com `JWT_SECRET` (≥32 caracteres).
 
 ## Estado em uma frase
-Código completo escrito e revisado só por leitura; nada compilado nem testado em execução; prévia HTML publicada para consulta de design e fluxo.
+Compilação e migrações locais validadas. Fluxos testados em Chrome. Use npm run previa para atualizar a prévia HTML local. Para o GitHub Pages, use npm run build:pages. A versão Cloudflare com contas permanece separada.

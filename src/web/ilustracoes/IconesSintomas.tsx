@@ -11,6 +11,6 @@ const ICONES: Record<string, ReactNode> = {
   fonofobia: <><path d="M4 9h4l5-4v14l-5-4H4z" /><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11" /></>,
   osmofobia: <><path d="M8 21c-2.5-3 2-5 0-8s2-5 0-9M15 21c-2.5-3 2-5 0-8s2-5 0-9" /></>,
   aura: <><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z" /><path d="M12 10l.8 1.2L14 12l-1.2.8L12 14l-.8-1.2L10 12l1.2-.8z" /></>,
-  tontura: <path d="M12 12a1.5 1.5 0 111.5 1.5A3.5 3.5 0 1012 8.5a5.5 5.5 0 11-5.5 5.5" />
+  tontura: <><path d="M12 9c5-1 3-3-1-2s-6 5 0 5c8 0 13-8 4-8S-1 12 5 14c4 2 13 0 16-4M4 19q3 2 6 0m4 0q3 2 6 0"/></>
 };
 export const IconeSintoma = ({ id }: { id: string }) => <S>{ICONES[id] ?? ICONES.aura}</S>;

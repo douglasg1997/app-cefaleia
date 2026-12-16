@@ -58,11 +58,11 @@ button:disabled { background:var(--card-2); color:var(--dis); border:1.5px dashe
 :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
 .primary { background:var(--accent); color:var(--on-accent); padding:14px; font-weight:700; }
 .secondary { background:var(--card-2); color:var(--fg); border:1.5px solid var(--line); padding:12px; font-weight:600; }
-.secondary.slim { min-height:44px; padding:8px 14px; }
+.secondary.slim { min-height:48px; padding:8px 14px; }
 .perigo { background:var(--perigo); color:var(--on-perigo); padding:14px; font-weight:700; }
 .link { background:none; color:var(--muted); text-decoration:underline; padding:8px; }
 .wide { width:100%; margin-top:10px; }
-@media (max-height:640px) { .duo { display:flex; gap:10px; }
+.duo { display:flex; gap:10px; }
 .duo > button { flex:1; min-height:56px; }
 .duo > .slim { min-height:48px; }
 
@@ -95,7 +95,7 @@ button:disabled { background:var(--card-2); color:var(--dis); border:1.5px dashe
 .day.sel { background:var(--card-2); border-bottom-color:var(--accent); }
 .day em { font-style:normal; font-size:14px; min-height:20px; display:flex; align-items:center; gap:2px; color:var(--muted); }
 .week-actions { display:flex; justify-content:space-between; gap:8px; }
-.week-actions .link { min-height:40px; }
+.week-actions .link { min-height:48px; }
 
 /* ---- Linha de crise ---- */
 .row { display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--card-2); }
@@ -160,7 +160,7 @@ nav button { flex:1; max-width:200px; min-height:56px; flex-direction:column; ga
 nav button.on { background:var(--card-2); color:var(--fg); font-weight:700; }
 nav button.on::after { content:""; position:absolute; left:28%; right:28%; bottom:3px; height:3px; border-radius:2px; background:var(--accent); }
 html.kb nav { display:none; }
-@media (max-height:480px) { nav { display:none; } }
+
 
 /* ---- Telas largas ---- */
 @media (min-width:900px) {
@@ -289,7 +289,7 @@ html.kb .ass-rodape { position:static; }
 @keyframes fade { from { opacity:0; } to { opacity:1; } }
 @keyframes regiao-in { from { fill-opacity:0; } }
 [data-anim="on"] .entra { animation:entra .3s ease-out both; }
-[data-anim="on"] .sheet { animation:sobe .3s ease-out both; }
+[data-anim="on"] .sheet { animation:sobe .15s ease-out backwards; }
 [data-anim="on"] .sheet-fundo, [data-anim="on"] .ass-corpo { animation:fade .15s ease-out both; }
 [data-anim="on"] .regiao { animation:regiao-in .3s ease-out both; }
 [data-anim="on"] .lua { transition:transform .35s ease, opacity .35s ease; }

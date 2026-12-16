@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { api, Crisis, dayKey, fmtDuration, fmtTime, Profile } from "./api";
+import { addDays, api, Crisis, dayKey, fmtDuration, fmtTime, Profile } from "./api";
+import { Instalar } from "./Instalar";
 import { Cronometro } from "./Cronometro";
-import { IconMais } from "./Icons";
-import { Hero } from "./ilustracoes/Hero";
-import { diaCurto, emAndamento, FAIXA_ROTULO, faixaDe, maisRecente, saudacao, textoSemCrise } from "./logic";
+import { IconMais, IconSino, IconCheck, IconPerfil, IconCalendario, IconVoltarTempo } from "./Icons";
+import { Arte, Pulso } from "./Arte";
+import { diaCurto, emAndamento, FAIXA_ROTULO, faixaDe, maisRecente, saudacao, diasSemCrise } from "./logic";
 import { Pergunta } from "./Pergunta";
 import { gravarLocal, lerLocal } from "./store";
 import { useTema } from "./theme";
@@ -11,10 +12,11 @@ import { useCrises } from "./useCrises";
 import { WeekStrip } from "./WeekStrip";
 
 type K = ReturnType<typeof useCrises>;
-type Props = { k: K; onSheet: (c: Crisis) => void; onAssistente: (c: Crisis, passo: number) => void; onHistorico: (dia: string) => void; setFlash: (s: string) => void };
+type Props = { folha: boolean; perfil: () => void; k: K; onSheet: (c: Crisis) => void; onAssistente: (c: Crisis, passo: number) => void; onHistorico: (dia: string) => void; setFlash: (s: string) => void };
 const DICA = "dica_vista";
 
-export function Inicio({ k, onSheet, onAssistente, onHistorico, setFlash }: Props) {
+export function Inicio({ k, folha, perfil, onSheet, onAssistente, onHistorico, setFlash }: Props) {
+  const [avisos, setAvisos] = useState(false);
   const tema = useTema();
   const [nome, setNome] = useState("");
   const [busy, setBusy] = useState(false);
@@ -25,7 +27,7 @@ export function Inicio({ k, onSheet, onAssistente, onHistorico, setFlash }: Prop
   useEffect(() => { api<Profile>("/profile").then((p) => setNome(p.name.split(" ")[0])).catch(() => {}); }, []);
 
   const agora = new Date();
-  const andamento = emAndamento(k.list, agora);
+  const andamento = folha ? null : emAndamento(k.list, agora);
   const ultima = maisRecente(k.list.filter((c) => c.at <= agora.toISOString()));
   const hoje = dayKey(k.today);
 
@@ -48,30 +50,49 @@ export function Inicio({ k, onSheet, onAssistente, onHistorico, setFlash }: Prop
     setEnc(true);
     const n = await k.finish(andamento);
     setEnc(false);
-    if (n) setSalvo(n);
+    if (n) { setSalvo(n); window.scrollTo(0, 0); }
   }
 
+  const n = diasSemCrise(k.list.filter(c => c.at <= agora.toISOString()), agora);
+  const pulso = tema === "pulso", brisa = tema === "brisa";
   return (
-    <>
-      <header className={`topo-inicio ${andamento ? "em-crise" : ""}`}>
-        <Hero tema={tema} />
-        <h1>{saudacao(agora)}{nome && `, ${nome}`}</h1>
+    <div className={andamento ? "home ativa" : "home"}>
+      <header className="marca-app">
+        <span>{pulso ? <Pulso mini /> : brisa ? <Arte nome="folha" /> : <i />}{pulso ? "Pulso" : brisa ? "Brisa" : "Lume"}</span>
+        {import.meta.env.MODE === "pages" && !andamento && <Instalar compacto/>}
+        {pulso ? <button aria-label="Abrir perfil" onClick={perfil}><IconPerfil /></button> :
+          <button aria-label="Avisos" aria-expanded={avisos} onClick={() => setAvisos(!avisos)}><IconSino /></button>}
       </header>
+      {avisos && <aside className="card avisos" role="status">
+        {k.err || (k.pend ? k.pend + " registro(s) aguardando envio." : andamento ? "Você tem uma crise em andamento." : "Nenhum aviso pendente.")}
+        <button className="secondary" onClick={() => setAvisos(false)}>Fechar</button>
+      </aside>}
+      {andamento && pulso && <div className="ok"><IconCheck /></div>}
+      {andamento ? <h1>{pulso ? "Registro salvo" : "Crise em andamento"}</h1> :
+        pulso ? <>
+          <h1>Hoje, {diaCurto(hoje)}</h1>
+          <WeekStrip days={Array.from({ length: 7 }, (_, i) => addDays(k.today, i - k.today.getDay()))} today={hoje} sel="" list={k.list} onSelect={onHistorico} />
+          <div className="sinal"><h2>Sem crise agora</h2><Pulso /></div>
+        </> : brisa ? <div className="jardim"><h1>Como você<br/>está?</h1><Arte nome="mulher" /></div> :
+        <>
+          <h1>{saudacao(agora)}{nome && ", " + nome}</h1>
+          <Arte nome="lua" />
+          <div className="intervalo" aria-live="polite">{n == null ? "Nenhuma crise registrada" : n === 0 ? "Crise registrada hoje" : <><strong>{n} {n === 1 ? "dia" : "dias"}</strong>sem crise</>}</div>
+        </>}
       {k.pend > 0 && <p className="aviso">Aguardando envio: {k.pend}. Envio quando a conexão voltar.</p>}
       {k.err && <p className="err" role="alert">{k.err}</p>}
       {ask && <Pergunta texto={ask.texto} sim="Registrar outra" nao="Cancelar" onSim={ask.onSim} onNao={() => setAsk(null)} />}
 
-      <p className="sem-crise" aria-live="polite">{textoSemCrise(k.list.filter((c) => c.at <= agora.toISOString()), agora)}</p>
 
       {andamento ? (
         <Cronometro crisis={andamento} busy={enc} onEditar={(p) => onAssistente(andamento, p)} onEncerrar={encerrar} />
       ) : (
         <div className="entra">
           <button type="button" className="big" disabled={busy} onClick={registrarAgora}>
-            <IconMais />{busy ? "Registrando..." : "Registrar enxaqueca agora"}
+            {brisa ? <svg width="24" height="30" viewBox="0 0 24 30" fill="currentColor" aria-hidden="true"><path d="M18 0 2 17h9L6 30l16-18h-9Z"/></svg> : <IconMais />}{busy ? "Registrando..." : "Iniciar crise"}
           </button>
           {dica && <p className="muted dica">Um toque grava agora. Detalhe depois.</p>}
-          <button type="button" className="link centro" onClick={() => onHistorico(dayKey(new Date(Date.now() - 86400000)))}>Registrar crise passada</button>
+          <button type="button" className="link centro passado" onClick={() => onHistorico(dayKey(new Date(Date.now() - 86400000)))}>{pulso ? <><IconVoltarTempo />Registro anterior</> : brisa ? "Registrar depois" : "Registrar crise passada"}</button>
         </div>
       )}
 
@@ -87,14 +108,11 @@ export function Inicio({ k, onSheet, onAssistente, onHistorico, setFlash }: Prop
         </section>
       )}
 
-      <WeekStrip days={k.days.slice(k.days.length - 7)} today={hoje} sel="" list={k.list} onSelect={onHistorico} />
-
-      {ultima && (
-        <button type="button" className="card ultima" onClick={() => onHistorico(ultima.day)}>
-          <span className="muted">Última crise</span>
-          <strong>{diaCurto(ultima.day)}{ultima.duration_min != null && ` · ${fmtDuration(ultima.duration_min)}`}</strong>
+      {brisa && !andamento && ultima && (
+        <button className="ultima" onClick={() => onHistorico(ultima.day)}>
+          <IconCalendario /><span><b>Última crise</b><br/>{diaCurto(ultima.day)}{ultima.duration_min != null && " · " + fmtDuration(ultima.duration_min) + (ultima.duration_min >= 60 && ultima.duration_min % 60 ? "min" : "")}</span>
         </button>
       )}
-    </>
+    </div>
   );
 }

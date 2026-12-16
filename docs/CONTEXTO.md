@@ -1,5 +1,20 @@
 # Contexto do projeto (para passar a outra IA)
 
+## Distribuição
+
+GitHub Pages usa o modo pages do Vite, preparado por npm run build:pages. Funciona sem conta, guarda os registros no navegador e não envia os dados ao Worker. A publicação estática usa a branch gh-pages. A compilação padrão mantém contas, autenticação e D1. A prévia em arquivo continua separada.
+
+## Atualização de 16/12/2026
+
+O histórico abaixo descreve a versão anterior. O app já compila. Dependências instaladas pelo espelho do Yarn autorizado por Douglas, sem alterar configurações globais. O arquivo package-lock.json registra as versões. As duas migrações foram aplicadas só ao D1 local. O identificador de produção ainda é provisório.
+
+Validação em Chrome com conta de teste no Worker local, em cadastro, início, intensidade, localização, sintomas, alimentos, encerramento e Resumo anual. A API aceita até 400 dias por consulta. O Resumo consulta o período atual e o anterior separadamente. O proxy de desenvolvimento usa /api/ com a barra final para permitir o carregamento de api.ts.
+
+Execute npm run previa para gerar preview/diario-enxaqueca.html, que usa a interface React e um armazenamento separado via src/web/previa.ts. Abra o HTML diretamente. A prévia usa perfil local sem senha e não importa contas da prévia antiga. Exemplos só pelo Perfil. A prévia não sincroniza com D1. A entrada para a versão com contas é npm run dev mais npm run dev:api.
+
+O tema interno noite chama-se Lume. Consulte docs/DESIGN_V3.md para os fluxos atualizados. As artes de Brisa e Lume usam regiões das imagens fornecidas, em public/. Pulso usa SVG. Continuam pendentes a validação em celular físico, a instalação como PWA, os ícones PNG específicos e a configuração da Cloudflare por Douglas.
+
+
 ## Pedido original do Douglas
 App mobile e desktop para registro de crises de enxaqueca. Objetivo: acompanhar crises para avaliar gatilhos e hábitos que possam causá-las.
 - Cadastro com login. Perfil com sexo, peso, altura e IMC calculado automaticamente.
@@ -43,7 +58,7 @@ preview/diario-enxaqueca.html   prévia autocontida (localStorage), mesma UX; é
 - Login: PBKDF2-SHA256 (100000 iterações, o máximo do Workers), token HMAC de 90 dias, comparação em tempo constante, `JWT_SECRET` mínimo 32 caracteres.
 - Resumo é calculado no cliente a partir de `GET /api/crises` (até 400 dias).
 
-## Estado
+## Estado anterior
 - Feito: toda a API, migrações, app React, prévia, três rodadas de revisão (código, usabilidade, layout, design), design v3 com temas e animações.
 - **Nunca compilado**: `npm install` não funcionou na rede do Douglas, então `tsc` e `vite build` nunca rodaram. Primeira tarefa de quem assumir: instalar, rodar `npm run build`, corrigir erros de tipo.
 - **Não testado em execução**: worker contra D1 real, fluxo completo no navegador, PWA instalável, layout em celular real, arrastar da folha inferior.
@@ -54,10 +69,13 @@ preview/diario-enxaqueca.html   prévia autocontida (localStorage), mesma UX; é
 - Cloudflare: criar o D1, colocar o `database_id` em `wrangler.jsonc`, `wrangler secret put JWT_SECRET`, rodar `npm run db:remote` e `npm run deploy`. É com o Douglas.
 - Ícones PNG 192/512 do PWA ainda não existem (só `public/icon.svg`); necessários para instalar no iOS/Android com ícone bom.
 
-## Próximos passos sugeridos
+## Próximos passos sugeridos na versão anterior
 1. Instalar dependências, `npm run build`, corrigir.
 2. Testar local: `npm run db:local`, `npm run dev:api`, `npm run dev`; percorrer cadastro, registrar agora, folha, assistente, encerrar, histórico, resumo, perfil, três temas, animações ligadas/desligadas.
 3. Gerar ícones PNG; conferir manifest e service worker.
 4. Limite de tentativas em `/api/login` e `/api/register` (regra de rate limiting da Cloudflare).
 5. Check-in diário "dia sem crise" (tabela nova) para dar linha de base real aos gatilhos; lembretes; modo offline completo.
 6. Testes automatizados do worker e de `stats.ts`/`logic.ts`.
+
+## Modelo 3D da cabeça
+`public/cabeca3d.html`: página única, sem dependências (WebGL próprio, malhas geradas por código). Camadas: pele, músculos, ossos e coluna, seios da face, meninges, cérebro, olhos, nervos (trigêmeo V1 a V3, facial, óptico, occipital), vasos. Gira por toque, pinça aproxima, toque numa parte mostra o texto. Link no Perfil (`ProfilePage.tsx`). Textos em `INFO` dentro do arquivo. Testado só no navegador do Claude (tela de celular emulada), não em aparelho real.

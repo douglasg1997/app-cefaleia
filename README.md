@@ -1,4 +1,16 @@
-# Diário de Enxaqueca (PWA)
+# app-cefaleia
+
+## Diário de Enxaqueca (PWA)
+
+[Abrir o aplicativo](https://douglasg1997.github.io/app-cefaleia/)
+
+O GitHub Pages oferece uma versão pessoal sem login. No primeiro acesso, aguarde o carregamento com internet. No Chrome ou Edge, use o botão de instalação no topo ou no Perfil. No iPhone, abra o endereço no Safari e use Compartilhar → Adicionar à Tela de Início.
+
+Os registros ficam no armazenamento local do navegador. Não há sincronização, cópia automática ou migração da prévia. Quem tiver acesso ao mesmo perfil do navegador poderá ver os registros. Limpar os dados do site pode apagá-los. Use **Resumo → Exportar CSV** para guardar uma cópia dos registros.
+
+O código está em **main**. A versão estática em **gh-pages** é gerada por `npm run build:pages` com o caminho /app-cefaleia/. Publique somente o conteúdo de dist nessa branch. A versão com contas, a seguir, usa outra compilação e exige a configuração da Cloudflare.
+
+## Versão com servidor
 
 React + Vite (PWA) no front. Cloudflare Workers + D1 no servidor.
 
@@ -9,7 +21,7 @@ React + Vite (PWA) no front. Cloudflare Workers + D1 no servidor.
     npm run dev:api                      # terminal 1 (API em :8787)
     npm run dev                          # terminal 2 (app)
 
-## Publicar
+## Publicar na Cloudflare
     npx wrangler secret put JWT_SECRET
     npm run db:remote
     npm run deploy
@@ -27,4 +39,4 @@ React + Vite (PWA) no front. Cloudflare Workers + D1 no servidor.
 ## Próximos passos
 - Check-in diário "dia sem crise" (precisa de tabela nova) para dar linha de base real aos gatilhos.
 - Lembrete/notificação.
-- Modo offline completo (hoje só o registro rápido de crise fica pendente e é reenviado).
+- Sincronização offline completa para a versão com contas.

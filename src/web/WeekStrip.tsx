@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { addDays, Crisis, dayKey, plural } from "./api";
+import { Crisis, dayKey, plural } from "./api";
 import { Marca } from "./Marca";
 
 const WD = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
@@ -24,15 +24,10 @@ export function WeekStrip({ days, today, sel, list, onSelect }: Props) {
             aria-label={`${WD[d.getDay()]} ${d.getDate()}, ${n === 0 ? "sem crises" : plural(n, "crise", "crises")}`}
             onClick={() => onSelect(k)}>
             <span>{WD[d.getDay()]}</span><strong>{d.getDate()}</strong>
-            <em>{n ? <><Marca intensidade={max} />{n > 1 && n}</> : "·"}</em>
+            <em>{n ? <><Marca intensidade={max} />{n > 1 && n}</> : null}</em>
           </button>
         );
       })}
     </div>
   );
 }
-
-export const weekDays = (today: Date, extra: number) => {
-  const start = addDays(today, -3 - extra);
-  return Array.from({ length: 7 + extra }, (_, i) => addDays(start, i));
-};

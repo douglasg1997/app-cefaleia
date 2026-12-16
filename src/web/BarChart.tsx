@@ -20,9 +20,9 @@ export function BarChart({ title, data, note, maxRotulos = 6 }: Props) {
           const x = i * slot + (slot - bw) / 2;
           return (
             <g key={i}>
-              <rect x={x} y={H - PAD_B - h} width={bw} height={h} rx="3" className="bar" />
-              {d.value > 0 && <text x={x + bw / 2} y={H - PAD_B - h - 5} textAnchor="middle" className="val">{d.value}</text>}
-              {i % skip === 0 && <text x={x + bw / 2} y={H - 8} textAnchor="middle" className="lbl">{d.label}</text>}
+              <rect x={x} y={H - PAD_B - h} width={bw} height={h} rx={Math.min(bw/2,7)} className="bar" />
+              {d.value > 0 && slot >= 18 && <text x={x + bw / 2} y={H - PAD_B - h - 5} textAnchor="middle" className="val">{d.value}</text>}
+              {i % skip === 0 && <text x={Math.min(W - 18, Math.max(18, x + bw / 2))} y={H - 8} textAnchor="middle" className="lbl">{d.label}</text>}
             </g>
           );
         })}

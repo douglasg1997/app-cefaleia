@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, Crisis, dayKey, fmtDay } from "./api";
 import { HoraPicker } from "./HoraPicker";
-import { IconCheck, IconDesfazer, IconEditar, IconFechar, IconOndas } from "./Icons";
+import { IconCheck, IconDesfazer, IconEditar, IconMenu, IconOndas } from "./Icons";
 import { FAIXA_ROTULO, FAIXA_VALOR, faixaDe, Faixa, horaLocal } from "./logic";
 
 type Props = { crisis: Crisis; hoje: string; onClose: (c: Crisis | null, msg?: string) => void; onDetalhar: (c: Crisis) => void; onDesfazer: (c: Crisis) => void };
@@ -12,6 +12,7 @@ const FOCO = 'button:not(:disabled), [href], input, select, textarea, [tabindex]
 export function Sheet({ crisis, hoje, onClose, onDetalhar, onDesfazer }: Props) {
   const [c, setC] = useState(crisis);
   const [faixa, setFaixa] = useState<Faixa | null>(crisis.intensity == null ? null : faixaDe(crisis.intensity));
+  const [menu, setMenu] = useState(false);
   const [hora, setHora] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
@@ -52,9 +53,11 @@ export function Sheet({ crisis, hoje, onClose, onDetalhar, onDesfazer }: Props) 
     } catch (e) { setMsg((e as Error).message); setBusy(false); }
   }
   async function detalhar() {
-    if (c.at === crisis.at) { onDetalhar(c); return; }
     setBusy(true); setMsg("");
-    try { await api(`/crises/${c.id}`, "PATCH", { at: c.at, day: dayKey(new Date(c.at)) }); onDetalhar(c); }
+    try {
+      const patch = { ...(faixa && { intensity: FAIXA_VALOR[faixa] }), ...(c.at !== crisis.at && {at: c.at, day: c.day}) };
+      onDetalhar(Object.keys(patch).length ? await api<Crisis>(`/crises/${c.id}`, "PATCH", patch) : c);
+    }
     catch (e) { setMsg((e as Error).message); setBusy(false); }
   }
   const quando = `${c.day === hoje ? "Hoje" : fmtDay(c.day)}, ${horaLocal(c.at)}`;
@@ -68,9 +71,8 @@ export function Sheet({ crisis, hoje, onClose, onDetalhar, onDesfazer }: Props) 
           onPointerUp={() => { if (dy > 90) fechar(); setDy(0); y0.current = null; }}>
           <span className="alca" aria-hidden="true" />
         </div>
-        <button type="button" className="sheet-x" aria-label="Fechar" onClick={fechar}><IconFechar /></button>
-        <div className="sheet-check" aria-hidden="true"><IconCheck /></div>
-        <h2 id="sheet-t">Crise iniciada</h2>
+        <button type="button" className="sheet-x" aria-label="Mais opções" aria-expanded={menu} onClick={() => setMenu(!menu)}><IconMenu /></button>
+        <h2 id="sheet-t"><span className="sheet-check" aria-hidden="true"><IconCheck /></span>Crise iniciada</h2>
         {hora
           ? <HoraPicker at={c.at} max={new Date()} onOk={(iso) => { setC({ ...c, at: iso, day: c.day }); setHora(false); }} onCancel={() => setHora(false)} />
           : <button type="button" className="link quando" onClick={() => setHora(true)}>{quando} <IconEditar /></button>}
@@ -85,10 +87,10 @@ export function Sheet({ crisis, hoje, onClose, onDetalhar, onDesfazer }: Props) 
         {msg && <p className="err" role="alert">{msg}</p>}
         <button type="button" className="primary grande" disabled={busy} onClick={salvar}>{busy ? "Salvando..." : "Salvar"}</button>
         <button type="button" className="link" onClick={fechar}>Agora não</button>
-        <div className="duo">
-          <button type="button" className="secondary" onClick={detalhar}>Detalhar tudo</button>
+        {menu && <div className="card menu-acoes">
+          <button type="button" className="secondary" disabled={busy} onClick={detalhar}>Detalhar tudo</button>
           {janela && <button type="button" className="secondary" onClick={() => onDesfazer(c)}><IconDesfazer /> Desfazer</button>}
-        </div>
+        </div>}
       </div>
     </div>
   );

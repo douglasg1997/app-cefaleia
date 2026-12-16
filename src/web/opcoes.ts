@@ -2,7 +2,7 @@ export type Opcao = { id: string; label: string };
 
 const o = (pares: [string, string][]): Opcao[] => pares.map(([id, label]) => ({ id, label }));
 
-export const LADOS = o([["esquerdo", "Esquerdo"], ["direito", "Direito"], ["ambos", "Ambos os lados"], ["frontal", "Frontal (testa)"], ["topo", "Topo da cabeça"], ["nuca", "Nuca"]]);
+export const LADOS = o([["esquerdo", "Esquerda"], ["direito", "Direita"], ["ambos", "Ambos os lados"], ["frontal", "Frontal (testa)"], ["topo", "Topo da cabeça"], ["nuca", "Nuca"]]);
 export const TIPOS_DOR = o([["pulsatil", "Latejante"], ["pressao", "Pressão / aperto"], ["queimacao", "Queimação"], ["pontada", "Pontada"]]);
 export const IRRADIACOES = o([["olho", "Olho"], ["ouvido", "Ouvido"], ["face", "Face"], ["mandibula", "Mandíbula"], ["dente", "Dente"], ["pescoco", "Pescoço"], ["ombro", "Ombro"]]);
 export const SINTOMAS = o([["nausea", "Náusea"], ["vomito", "Vômito"], ["fotofobia", "Luz incomoda"], ["fonofobia", "Som incomoda"], ["osmofobia", "Cheiro incomoda"], ["aura", "Aura"], ["tontura", "Tontura"]]);

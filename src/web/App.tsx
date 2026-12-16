@@ -1,61 +1,62 @@
 import { useEffect, useState } from "react";
 import { Crisis, dayKey, getToken, setToken } from "./api";
+import { Cabecalho } from "./Cabecalho";
 import { Assistente } from "./Assistente";
 import { Auth } from "./Auth";
 import { Historico } from "./Historico";
-import { IconCasa, IconPerfil, IconRelogio, IconResumo } from "./Icons";
+import { Navegacao, Tab } from "./Navegacao";
+import { IconResumo, IconCalendario } from "./Icons";
 import { Inicio } from "./Inicio";
 import { ProfilePage } from "./ProfilePage";
 import { Resumo } from "./Resumo";
 import { Sheet } from "./Sheet";
+import { useTema } from "./theme";
 import { useTeclado } from "./teclado";
 import { useCrises } from "./useCrises";
-
-type Tab = "inicio" | "historico" | "resumo" | "perfil";
-const ABAS: [Tab, string, () => JSX.Element][] = [["inicio", "Início", IconCasa], ["historico", "Histórico", IconRelogio], ["resumo", "Resumo", IconResumo], ["perfil", "Perfil", IconPerfil]];
 
 function Logado({ onSair }: { onSair: () => void }) {
   const k = useCrises();
   const [tab, setTab] = useState<Tab>("inicio");
   const [sel, setSel] = useState(dayKey(new Date()));
   const [sheet, setSheet] = useState<Crisis | null>(null);
-  const [ass, setAss] = useState<{ c: Crisis; passo: number } | null>(null);
+  const [ass, setAss] = useState<{ c: Crisis; passo: number; rapido?: boolean } | null>(null);
   const [flash, setFlash] = useState("");
   useTeclado();
+  const tema = useTema();
+  useEffect(() => { window.scrollTo(0, 0); }, [tab, ass]);
   useEffect(() => { if (!flash) return; const t = setTimeout(() => setFlash(""), 2000); return () => clearTimeout(t); }, [flash]);
 
   const irHistorico = (dia: string) => { setSel(dia); setTab("historico"); };
   async function desfazer(c: Crisis) { setSheet(null); if (await k.remove(c)) setFlash("Registro desfeito"); }
-  async function fecharAss(mudou: boolean) { setAss(null); if (mudou) { setFlash("Salvo"); await k.load().catch(() => {}); } }
+  async function fecharAss(mudou: boolean) { setAss(null); if (mudou) { await k.load().catch(() => {}); } }
 
-  if (ass) return <main><Assistente crisis={ass.c} passoInicial={ass.passo} onClose={fecharAss} /></main>;
+  if (ass) return <main><Assistente navegar={t => { setAss(null); setTab(t); }} desfazer={ass.rapido ? () => { setAss(null); void desfazer(ass.c); } : undefined} crisis={ass.c} passoInicial={ass.passo} onClose={fecharAss} /></main>;
   return (
     <>
-      <main>
+      <main className={tab === "inicio" ? undefined : "interna " + tab}>
+        {tab !== "inicio" && <Cabecalho titulo={tab === "historico" ? "Histórico" : tab === "perfil" ? "Perfil" : "Resumo"}/>}
         {flash && <p className="flash" role="status">{flash}</p>}
-        {tab === "inicio" && <Inicio k={k} onSheet={setSheet} onAssistente={(c, passo) => setAss({ c, passo })} onHistorico={irHistorico} setFlash={setFlash} />}
+        {tab === "inicio" && <Inicio k={k} folha={!!sheet} perfil={() => setTab("perfil")} onSheet={c => tema === "noite" ? setSheet(c) : setAss({ c, passo: tema === "pulso" ? 0 : 1, rapido: true })} onAssistente={(c, passo) => setAss({ c, passo })} onHistorico={irHistorico} setFlash={setFlash} />}
+        {tema === "noite" && (tab === "historico" || tab === "resumo") && <div className="alternar">
+          <button aria-pressed={tab === "historico"} onClick={() => setTab("historico")}><IconCalendario/>Histórico</button>
+          <button aria-pressed={tab === "resumo"} onClick={() => setTab("resumo")}><IconResumo/>Resumo</button>
+        </div>}
         {tab === "historico" && <Historico k={k} sel={sel} setSel={setSel} onEditar={(c) => setAss({ c, passo: 0 })} setFlash={setFlash} />}
         {tab === "resumo" && <Resumo onIrParaInicio={() => setTab("inicio")} />}
         {tab === "perfil" && <ProfilePage onLogout={onSair} />}
       </main>
-      <nav aria-label="Principal">
-        {ABAS.map(([id, rotulo, Icone]) => (
-          <button key={id} type="button" className={tab === id ? "on" : ""} aria-current={tab === id ? "page" : undefined} onClick={() => setTab(id)}>
-            <Icone /><span>{rotulo}</span>
-          </button>
-        ))}
-      </nav>
+      <Navegacao tab={tab} ir={setTab} />
       {sheet && (
         <Sheet crisis={sheet} hoje={dayKey(new Date())} onDesfazer={desfazer}
-          onDetalhar={(c) => { setSheet(null); setAss({ c, passo: 0 }); }}
-          onClose={(c, msg) => { setSheet(null); if (msg) setFlash(msg); k.load().catch(() => {}); void c; }} />
+          onDetalhar={(c) => { setSheet(null); void k.load().catch(() => {}); setAss({ c, passo: 0 }); }}
+          onClose={(c, msg) => { setSheet(null); if (msg && msg !== "Salvo") setFlash(msg); k.load().catch(() => {}); void c; }} />
       )}
     </>
   );
 }
 
 export function App() {
-  const [authed, setAuthed] = useState(!!getToken());
+  const [authed, setAuthed] = useState(import.meta.env.MODE === "pages" || import.meta.env.MODE === "previa" || !!getToken());
   useEffect(() => {
     const h = () => setAuthed(false);
     window.addEventListener("auth-expired", h);

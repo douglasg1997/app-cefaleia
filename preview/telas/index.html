@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diário de enxaqueca · Galeria das telas</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#13151b;color:#f5f3fa;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1140px;padding:24px;margin:auto}
+header,.toolbar,.acoes{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #363844;padding-bottom:20px}
+header a:first-child{background:#d2baff;color:#171229}
+h1{font-size:clamp(24px,3vw,32px);letter-spacing:-.04em;line-height:1.2;margin:0}
+p{color:#bbc0cc;margin:5px 0;font-size:15px}
+button,a,select{font:inherit;border:1px solid #50515f;border-radius:14px;background:#20232c;color:inherit;cursor:pointer;min-height:48px;padding:10px 16px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+a,button{font-weight:550}
+button:hover,a:hover,select:hover{border-color:#decaff}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #b98dfa;outline-offset:3px}
+.toolbar{margin:22px 0 0}
+#contagem{color:#c3bdce;font-variant-numeric:tabular-nums}
+#modo[aria-pressed=true]{color:#9ce4c6;border-color:#9ce4c6}
+#modo:disabled{opacity:.4;cursor:default}
+select{font-weight:600}
+#grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:8px 12px 20px;background:#13151b}
+figure{margin:0;min-width:0}
+figcaption{display:flex;align-items:center;gap:10px;font-weight:650;margin:12px 0 14px 5px}
+figcaption:before{content:"";width:13px;height:13px;border-radius:50%;background:var(--cor)}
+figure a{display:block;border-radius:24px;overflow:hidden;box-shadow:0 6px 22px #0002;border-color:#363845;padding:0;cursor:zoom-in}
+img{width:100%;display:block}
+footer{text-align:center;color:#bdc3ce;font-size:14px;padding-bottom:22px}
+@media(max-width:710px){
+ main{padding:14px}
+ .acoes{gap:6px}
+ .toolbar{gap:8px}
+ #contagem{font-size:14px}
+ #grade{grid-template-columns:repeat(3,min(84vw,380px));overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-inline:0}
+ figure{scroll-snap-align:center}
+ select{max-width:56vw}
+ button,select,a{font-size:14px;padding:10px}
+}
+</style>
+<main>
+<header><div><h1>Diário de enxaqueca</h1><p>12 telas nos três temas · Dados de exemplo</p></div>
+<div class="acoes"><a href="../diario-enxaqueca.html">Testar o app ↗</a><a href="../comparacao/index.html">Telas iniciais</a></div></header>
+<div class="toolbar">
+<div class="acoes">
+<button id="ant" aria-label="Tela anterior">←</button>
+<select id="lista" aria-label="Escolher tela"></select>
+<button id="prox" aria-label="Próxima tela">→</button></div>
+<span id="contagem" aria-live="polite"></span>
+<button id="modo">Ver página inteira</button>
+</div>
+<section id="grade"></section>
+<footer>Toque em uma captura para ampliar. As telas de entrada e cadastro pertencem à versão com conta.</footer>
+</main>
+<script>
+const telas = {
+historico:'Histórico',resumo:'Resumo',perfil:'Perfil',intensidade:'1 · Intensidade',local:'2 · Localização',sintomas:'3 · Sintomas',medicacao:'4 · Duração e remédio',gatilhos:'5 · Gatilhos e hábitos',alimentos:'6 · Alimentos',revisao:'7 · Observações e revisão',login:'Entrar',cadastro:'Criar conta'
+};
+const temas=[['brisa','Brisa','#e8d7b8'],['noite','Lume','#c4a6fc'],['pulso','Pulso','#96f3ca']];
+const ids=Object.keys(telas),longas=['historico','resumo','perfil','local','gatilhos','revisao'];
+const $=id=>document.getElementById(id);
+let inteira=false;
+for(const id of ids)$('lista').add(new Option(telas[id],id));
+function exibir(){
+const id=ids.includes(location.hash.slice(1))?location.hash.slice(1):ids[0];
+$('lista').value=id;
+$('contagem').textContent=String(ids.indexOf(id)+1).padStart(2,'0')+' / '+ids.length;
+$('modo').disabled=!longas.includes(id);
+const completa=inteira&&longas.includes(id);
+$('modo').setAttribute('aria-pressed',String(completa));
+$('modo').textContent=completa?'Ver altura do celular':'Ver página inteira';
+$('grade').replaceChildren(...temas.map(([arq,nome,cor])=>{
+const f=document.createElement('figure'),c=document.createElement('figcaption'),link=document.createElement('a'),img=new Image();
+c.textContent=nome+' · '+telas[id];f.style.setProperty('--cor',cor);
+const base=arq+'-'+id;
+link.href=base+(longas.includes(id)?'-inteira':'')+'.png';
+link.target='_blank';link.rel='noopener';img.alt=c.textContent;img.src=base+(completa?'-inteira':'')+'.png';link.append(img);f.append(c,link);return f;
+}));
+}
+function ir(n){location.hash=ids[($('lista').selectedIndex+n+ids.length)%ids.length]}
+$('ant').onclick=()=>ir(-1);$('prox').onclick=()=>ir(1);
+$('lista').onchange=e=>location.hash=e.target.value;
+$('modo').onclick=()=>{inteira=!inteira;exibir()};
+window.onhashchange=exibir;exibir();
+</script>
+</html>

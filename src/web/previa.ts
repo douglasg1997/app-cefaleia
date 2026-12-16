@@ -1,0 +1,70 @@
+import { addDays, dayKey, type Crisis, type Profile } from "./api";
+import { gravarLocal, lerLocal } from "./store";
+
+// Pages usa os mesmos tipos do app, com armazenamento separado da demonstração.
+const local = import.meta.env.MODE === "pages";
+const chave = local ? "diario.v1" : "cefaleia.previa.v4";
+const dados: { perfil: Profile; crises: Crisis[] } = {
+  perfil: { name: local ? "" : "Ana", email: local ? "Neste aparelho" : "Prévia local", sex: null, height_cm: null, weight_kg: null },
+  crises: []
+};
+function lerDados() {
+  const salvo = lerLocal(chave);
+  if (salvo) Object.assign(dados, JSON.parse(salvo));
+}
+if (!local) { try { lerDados(); } catch { /* Prévia em memória. */ } }
+
+function adicionar(campos: Partial<Crisis>) {
+  const agora = new Date();
+  const c: Crisis = {
+    id: Math.max(Date.now(), ...dados.crises.map(item => item.id + 1)),
+    day: dayKey(agora), at: agora.toISOString(), duration_min: null, intensity: null,
+    side: null, pain_type: null, irradiation: [], symptoms: [], medication: null,
+    med_relief: null, sleep_hours: null, stress: null, habits: [], foods: [],
+    foods_other: null, notes: null, ...campos
+  };
+  dados.crises.unshift(c);
+  return c;
+}
+
+export function consultar(path: string, method: string, body: unknown) {
+  if (local) lerDados();
+  const anterior = local && method !== "GET" ? structuredClone(dados) : null;
+  const url = new URL(path, "https://previa.invalid");
+  let resposta;
+  if (url.pathname === "/profile") {
+    if (method === "PUT") dados.perfil = body as Profile;
+    resposta = dados.perfil;
+  } else if (url.pathname === "/exemplos") {
+    for (const dias of [24, 15, 9, 5]) {
+      const data = addDays(new Date(), -dias);
+      const day = dayKey(data);
+      if (!dados.crises.some(c => c.day === day)) adicionar({
+        day, at: data.toISOString(), duration_min: dias * 7 + 100, intensity: 3 + dias % 6,
+        side: dias % 2 ? "esquerdo" : "frontal", symptoms: ["nausea","aura"],
+        foods: dias === 9 ? ["queijo"] : ["cafe"], habits: ["sono_ruim"], sleep_hours: 6
+      });
+    }
+  } else if (method === "GET") {
+    const de = url.searchParams.get("from") ?? "";
+    const ate = url.searchParams.get("to") ?? "9999";
+    resposta = dados.crises.filter(c => c.day >= de && c.day <= ate).sort((a,b) => b.at.localeCompare(a.at));
+  } else if (method === "POST") resposta = adicionar(body as Partial<Crisis>);
+  else {
+    const id = Number(url.pathname.split("/").pop());
+    if (method === "DELETE") dados.crises = dados.crises.filter(c => c.id !== id);
+    else {
+      const c = dados.crises.find(c => c.id === id);
+      if (!c) throw new Error("Registro não encontrado.");
+      resposta = Object.assign(c, body);
+    }
+  }
+  if (anterior) {
+    try { localStorage.setItem("app-cefaleia." + chave, JSON.stringify(dados)); }
+    catch {
+      Object.assign(dados, anterior);
+      throw new Error("Não foi possível salvar neste aparelho. Verifique o espaço e as permissões do navegador.");
+    }
+  } else if (method !== "GET") gravarLocal(chave, JSON.stringify(dados));
+  return structuredClone(resposta);
+}

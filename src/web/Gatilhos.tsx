@@ -1,3 +1,4 @@
+import { IconOndas } from "./Icons";
 import { plural } from "./api";
 import { ALIMENTOS, HABITOS, Opcao, rotulo } from "./opcoes";
 import type { TriggerResult, TriggerRow } from "./stats";
@@ -21,8 +22,8 @@ function Lista({ titulo, opcoes, rows }: { titulo: string; opcoes: Opcao[]; rows
 export function Gatilhos({ g }: { g: TriggerResult }) {
   return (
     <section className="card">
-      <h3>Marcados nas crises detalhadas</h3>
-      <p className="muted small">{g.detailed} de {plural(g.total, "crise", "crises")} detalhadas</p>
+      <h3><IconOndas n={2}/>Possíveis gatilhos</h3>
+      <p className="muted small">{g.detailed} de {plural(g.total, "crise", "crises")} com detalhes</p>
       {g.rows.length === 0 && <p className="muted">Nenhum hábito ou alimento marcado no período.</p>}
       <Lista titulo="Hábitos" opcoes={HABITOS} rows={g.rows.filter((r) => r.kind === "habit")} />
       <Lista titulo="Alimentos" opcoes={ALIMENTOS} rows={g.rows.filter((r) => r.kind === "food")} />

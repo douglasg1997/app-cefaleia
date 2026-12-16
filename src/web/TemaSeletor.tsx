@@ -1,3 +1,5 @@
+import { Arte, Pulso } from "./Arte";
+import { IconAjustes } from "./Icons";
 import { salvarAnimacoes, salvarTema, Tema, TEMAS, useAnimacoes, useTema } from "./theme";
 
 
@@ -7,11 +9,11 @@ export function TemaSeletor() {
   return (
     <>
       <div role="radiogroup" aria-label="Tema">
-        <h4>Tema</h4>
+        <h4 className="titulo-icone"><IconAjustes/>Tema</h4>
         <div className="temas">
           {TEMAS.map((x) => (
             <button key={x.id} type="button" role="radio" aria-checked={t === x.id} data-tema={x.id} className={`tema-prev ${t === x.id ? "on" : ""}`} onClick={() => salvarTema(x.id as Tema)}>
-              <span className="tp-barra" aria-hidden="true"><i /><i /><i /></span>
+              <span className="amostra" aria-hidden="true">{x.id === "noite" ? <Arte nome="lua"/> : x.id === "pulso" ? <Pulso/> : <Arte nome="folha"/>}</span>
               <strong>{x.label}</strong>
             </button>
           ))}

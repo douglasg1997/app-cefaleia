@@ -24,6 +24,10 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  if (import.meta.env.MODE === "pages" || import.meta.env.MODE === "previa") {
+    const { consultar } = await import("./previa");
+    return consultar(path, method, body) as T;
+  }
   let res: Response;
   try {
     res = await fetch("/api" + path, {

@@ -1,7 +1,13 @@
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { aplicarAnimacoes, aplicarTema, lerAnimacoes, lerTema } from "./theme";
+import "@fontsource-variable/dm-sans/index.css";
+import "@fontsource/dm-serif-display/latin-400.css";
 import "./styles.css";
+import "./temas.css";
+import "./detalhes.css";
+import "./layout.css";
+import "./internas.css";
 aplicarTema(lerTema());
 aplicarAnimacoes(lerAnimacoes());
 createRoot(document.getElementById("root")!).render(<App />);

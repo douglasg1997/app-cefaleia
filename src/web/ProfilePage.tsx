@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, bmi, bmiClass, Profile } from "./api";
+import { IconPerfil, IconCheck } from "./Icons";
+import { Instalar } from "./Instalar";
 import { Pergunta } from "./Pergunta";
 import { TemaSeletor } from "./TemaSeletor";
 
@@ -17,11 +19,12 @@ export function ProfilePage({ onLogout }: { onLogout: () => void }) {
   const numVal = (s: string) => (s === "" ? null : Number(s));
   return (
     <>
-      <form className="card" onSubmit={save}>
-        <h2>Perfil</h2>
-        <p className="muted">{p.email}</p>
+      <Instalar/>
+      {import.meta.env.MODE === "pages" && <p className="nota">Seus dados ficam somente neste navegador, sem sincronização. Limpar os dados do site apaga os registros. Exporte uma cópia em CSV no Resumo.</p>}
+      <form className="card cadastro" onSubmit={save}>
+        <div className="identidade"><span><IconPerfil/></span><div><h3>{p.name || "Meu perfil"}</h3><p className="muted">{p.email}</p></div></div>
         <label>Nome<input required value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} /></label>
-        <label>Sexo (usado para mostrar opções como menstruação)
+        <label>Sexo<span className="hint">Usado para mostrar opções como menstruação.</span>
           <select value={p.sex ?? ""} onChange={(e) => setP({ ...p, sex: e.target.value || null })}>
             <option value="">Não informar</option><option value="F">Feminino</option><option value="M">Masculino</option><option value="O">Outro</option>
           </select>
@@ -30,16 +33,21 @@ export function ProfilePage({ onLogout }: { onLogout: () => void }) {
           <label>Peso (kg)<input type="number" inputMode="decimal" step="0.1" min={10} max={400} value={p.weight_kg ?? ""} onChange={(e) => setP({ ...p, weight_kg: numVal(e.target.value) })} /></label>
           <label>Altura (cm)<input type="number" inputMode="decimal" step="0.1" min={50} max={260} value={p.height_cm ?? ""} onChange={(e) => setP({ ...p, height_cm: numVal(e.target.value) })} /></label>
         </div>
-        <div className="imc">IMC: <strong>{v ? v.toFixed(1) : "—"}</strong>{v && <span> · {bmiClass(v)}</span>}</div>
+        <div className="imc">IMC: <strong>{v ? v.toFixed(1).replace(".", ",") : "—"}</strong>{v && <span> · {bmiClass(v)}</span>}</div>
         {msg && <p className="muted" role="status">{msg}</p>}
-        <button className="primary">Salvar</button>
+        <button className="primary"><IconCheck/>Salvar perfil</button>
       </form>
       <section className="card"><TemaSeletor /></section>
-      <div className="sair">
+      <section className="card">
+        <h3>Anatomia 3D da cabeça</h3>
+        <p className="muted">Gire a cabeça e veja olhos, nervos, vasos, músculos, ossos e seios da face, com o que cada parte tem a ver com dor de cabeça.</p>
+        <a className="secondary wide" href={import.meta.env.MODE === "previa" ? "../public/cabeca3d.html" : import.meta.env.BASE_URL + "cabeca3d.html"} style={{ display: "block", textAlign: "center", padding: "14px", minHeight: 48 }}>Abrir modelo 3D</a>
+      </section>
+      {import.meta.env.MODE === "previa" ? <section className="card"><p>Prévia local. Os registros ficam só neste navegador.</p><button className="secondary" onClick={async () => { await api("/exemplos", "POST"); location.reload(); }}>Carregar dados de exemplo</button></section> : import.meta.env.MODE === "pages" ? null : <div className="sair">
         {sair
           ? <Pergunta texto="Sair da conta?" sim="Sair" nao="Cancelar" perigo onSim={onLogout} onNao={() => setSair(false)} />
           : <button type="button" className="secondary wide" onClick={() => setSair(true)}>Sair</button>}
-      </div>
+      </div>}
     </>
   );
 }

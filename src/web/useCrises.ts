@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { addDays, api, ApiError, Crisis, dayKey, minutosDesde, noTimeAt } from "./api";
 import { contarPendentes, guardarPendente, reenviarPendentes } from "./pending";
-import { weekDays } from "./WeekStrip";
+export const DIAS_ANTERIORES = 395; // 57 semanas, incluindo hoje e os próximos três dias.
 
 /** Dados e acoes da tela Crises. `create` devolve "pendente" quando guardou para reenviar. */
 export function useCrises() {
-  const [extra, setExtra] = useState(0);
+
   const [list, setList] = useState<Crisis[]>([]);
   const [today, setToday] = useState(() => new Date());
   const [err, setErr] = useState("");
   const [pend, setPend] = useState(contarPendentes());
-  const days = weekDays(today, extra);
+
   // Carrega ~13 meses de uma vez: o Inicio precisa da ultima crise, mesmo antiga.
-  const from = dayKey(addDays(today, -395));
+  const from = dayKey(addDays(today, -DIAS_ANTERIORES));
   const to = dayKey(addDays(today, 3));
 
   const load = useCallback(async () => { setList(await api<Crisis[]>(`/crises?from=${from}&to=${to}`)); }, [from, to]);
@@ -59,5 +59,5 @@ export function useCrises() {
       return n;
     } catch (e) { setErr((e as Error).message); return null; }
   }
-  return { extra, setExtra, list, today, err, setErr, pend, days, load, create, remove, finish };
+  return { list, today, err, setErr, pend, load, create, remove, finish };
 }

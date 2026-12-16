@@ -1,5 +1,22 @@
 # Design v3 (inspirado em 3 referências: Lume, Pulso, Brisa)
 
+## Revisão de 16/12/2026
+
+As três pranchas fornecidas por Douglas têm prioridade sobre a especificação original abaixo. A aba Perfil permite trocar entre Lume (padrão), Brisa e Pulso. No Pulso, o ícone de pessoa abre o Perfil e a semana de Hoje vai de domingo a sábado. No Lume, o Resumo fica em Histórico. No Lume e no Brisa, o sino mostra avisos do app sem ativar notificações externas. O menu de três pontos contém Detalhar tudo e, nos primeiros dez segundos, Desfazer. A galeria de referência e capturas está em preview/comparacao/index.html.
+
+- Iniciar crise grava imediatamente nos três temas. Lume abre a folha de intensidade. Brisa abre localização e sintomas. Outro expande os sintomas adicionais. Pulso abre a escala de 0 a 10.
+- Detalhar tudo dá acesso aos sete passos. O registro básico continua salvo se os detalhes forem dispensados.
+- O Resumo inclui o perfil atual e a quantidade de crises com alimentos anotados. No Brisa, a aba se chama Insights.
+- A prévia é gerada por npm run previa. Alterar os componentes React e regenerar o HTML.
+
+### Páginas internas e histórico
+
+Cabecalho.tsx e internas.css definem o visual das páginas internas. A galeria em preview/telas/index.html mostra Histórico, Resumo, Perfil, os sete passos de edição e as duas telas de acesso nos três temas. As imagens são capturas estáticas com dados fictícios. A prévia HTML funciona separadamente e não pede login.
+
+Semanas.tsx usa as 57 semanas disponíveis na consulta de useCrises, de 395 dias atrás até três dias à frente. A última semana é centrada em hoje. Arrastar a faixa, rolar com a roda do mouse ou usar os botões laterais muda a semana, mantendo o dia da semana. No teclado, as setas horizontais mudam o dia, Page Up e Page Down mudam a semana e Home volta para hoje. A faixa da página inicial do Pulso é independente.
+
+## Especificação original
+
 Substitui os tokens/visual de AJUSTES.md onde houver conflito. Mantém: CONTRATO.md (campos e API), regras de usabilidade e acessibilidade de AJUSTES.md (toque duplo, desfazer, confirmação in-page, Resumo com gatilhos honestos, aviso de causa, teclado, safe-area, alvos ≥48px, contraste AA).
 
 ## Três temas (seletor no Perfil: Noite | Pulso | Brisa; padrão Noite; guardar em localStorage com try/catch)

@@ -3,9 +3,9 @@ import { gravarLocal, lerLocal } from "./store";
 
 export type Tema = "noite" | "pulso" | "brisa";
 export const TEMAS: { id: Tema; label: string; bg: string }[] = [
-  { id: "noite", label: "Noite", bg: "#14112a" },
-  { id: "pulso", label: "Pulso", bg: "#1b1f24" },
-  { id: "brisa", label: "Brisa", bg: "#f7efe2" }
+  { id: "noite", label: "Lume", bg: "#111029" },
+  { id: "pulso", label: "Pulso", bg: "#1c1f24" },
+  { id: "brisa", label: "Brisa", bg: "#fcf3e7" }
 ];
 const KEY = "tema";
 const KEY_ANIM = "animacoes";

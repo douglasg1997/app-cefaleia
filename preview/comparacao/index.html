@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diário de Enxaqueca · Comparação visual</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#14161b;color:#f2f2ed;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:32px 24px}
+header,.linha,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.1;letter-spacing:-.035em;margin:0}
+p{color:#c2c4cd;margin:12px 0 20px}
+button,a{font:inherit;font-weight:600;border:1px solid #50535e;background:none;color:inherit;border-radius:14px;padding:10px 16px;min-height:48px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button[aria-pressed=true],a:hover,button:hover{background:var(--cor);color:#16191d;border-color:transparent}
+nav{justify-content:start;margin:16px 0}
+#passos button{flex:1;font-size:15px}
+section{margin:auto;max-width:calc(95svh - 90px);display:grid;grid-template-columns:1fr 1fr;gap:4%}
+figure{margin:0;text-align:center}
+figcaption{font-size:15px;color:#c6c9d2;margin-bottom:12px;font-weight:600}
+figure div,img{width:100%;display:block;border-radius:6%;box-shadow:0 14px 35px #0003}
+footer{text-align:center;margin:32px 0;color:#b7bbc7;font-size:14px}
+#todas{display:grid;grid-template-columns:repeat(3,1fr);gap:2%;padding:2%;background:var(--fundo);border-radius:22px}
+[hidden]{display:none!important}
+@media(max-width:650px){main{padding:16px 10px}button,a{padding:6px 10px;font-size:14px}#passos button{font-size:13px}nav{gap:4px}section{max-width:none}}
+</style>
+<main>
+<header><h1>Comparação visual</h1><a href="../diario-enxaqueca.html">Abrir prévia ↗</a></header>
+<p>Escolha o tema e a tela para conferir o resultado.</p>
+<div class="linha"><nav id="temas" aria-label="Tema"></nav><button id="modo" aria-pressed="false">Ver as três capturas</button></div>
+<nav id="passos" aria-label="Tela"></nav>
+<section id="par"><figure><figcaption>Referência</figcaption><div id="ref" role="img" aria-label="Tela de referência"></div></figure>
+<figure><figcaption>App no Chrome</figcaption><img id="app" alt="Captura do aplicativo"></figure></section>
+<div id="todas" hidden></div>
+<footer>Dados de exemplo · A comparação exclui a barra de status do celular e a moldura externa.</footer>
+</main>
+<script>
+const dados={
+brisa:['Brisa','#dae4b3','#ecdcc8',486,950,[20,525,1030],['Início','Onde dói?','Sintomas'],'../../public/brisa.png'],
+noite:['Lume','#c8b1fc','#292348',478,945,[27,529,1032],['Início','Crise iniciada','Em andamento'],'../../public/lume.png'],
+pulso:['Pulso','#95f4cf','#506878',489,937,[21,524,1028],['Hoje','Intensidade','Registro salvo'],'original-pulso.png']};
+const el=id=>document.getElementById(id);
+let tema='brisa',passo=0,grupo=false;
+function opcoes(id,lista,atual,acao){
+el(id).replaceChildren(...lista.map(([k,nome])=>{
+ const b=document.createElement('button');b.textContent=nome;b.setAttribute('aria-pressed',String(k===atual));b.onclick=()=>{acao(k);render();[...el(id).children].find(x=>x.textContent===nome)?.focus({preventScroll:true})};return b
+}))
+}
+function render(){
+const [nome,cor,fundo,w,h,x,titulos,url]=dados[tema];
+document.body.style.setProperty('--cor',cor);document.body.style.setProperty('--fundo',fundo);
+opcoes('temas',Object.entries(dados).map(([k,[n]])=>[k,n]),tema,k=>{tema=k;passo=0});
+opcoes('passos',titulos.map((n,i)=>[i,n]),passo,k=>passo=k);
+el('modo').textContent=grupo?'Comparar tela por tela':'Ver as três capturas';
+el('modo').setAttribute('aria-pressed',String(grupo));el('par').hidden=el('passos').hidden=grupo;el('todas').hidden=!grupo;
+Object.assign(el('ref').style,{aspectRatio:w+'/'+h,backgroundImage:'url('+url+')',backgroundSize:153600/w+'% auto',backgroundPosition:100*x[passo]/(1536-w)+'% '+100*(tema==='pulso'?64:60)/(1024-h)+'%'});
+el('app').src=tema+(passo+1)+'.png';el('app').alt=nome+' · '+titulos[passo];
+el('todas').replaceChildren(...titulos.map((titulo,i)=>{const img=new Image();img.src=tema+(i+1)+'.png';img.alt=titulo;return img}))
+}
+el('modo').onclick=()=>{grupo=!grupo;render()};render();
+</script>
+</html>

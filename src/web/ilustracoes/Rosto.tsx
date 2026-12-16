@@ -1,29 +1,31 @@
-/** Rosto de frente (ou de costas para "nuca") com a regiao da dor preenchida. D/E sao o lado da pessoa. */
+/** A esquerda da pessoa fica à direita na vista frontal. */
 export function Rosto({ lado }: { lado: string | null }) {
   const nuca = lado === "nuca";
-  const regs: Record<string, [number, number, number, number][]> = {
-    esquerdo: [[100, 0, 100, 220]], direito: [[0, 0, 100, 220]], ambos: [[0, 0, 200, 220]],
-    frontal: [[0, 38, 200, 42]], topo: [[0, 0, 200, 38]]
+  const pontos: Record<string, number[][]> = {
+    esquerdo: [[181,78]], direito: [[99,78]], ambos: [[99,78],[181,78]],
+    frontal: [[140,66]], topo: [[140,25]], nuca: [[140,173]]
   };
-  const r = lado ? regs[lado] ?? [] : [];
-  return (
-    <svg className="rosto" viewBox="0 0 200 240" role="img" aria-label={nuca ? "Cabeça vista de trás, nuca destacada" : lado ? `Rosto de frente, região: ${lado}` : "Rosto de frente"} focusable="false">
-      <defs><clipPath id="cabeca"><ellipse cx="100" cy="100" rx="62" ry="80" /></clipPath></defs>
-      <g fill="none" strokeWidth="2.5" strokeLinecap="round" style={{ stroke: "var(--fg)" }}>
-        <path d="M80 176v34h40v-34" style={{ fill: nuca ? "var(--accent)" : "var(--card-2)", fillOpacity: nuca ? 0.55 : 1, transition: "fill-opacity .3s" }} />
-        <ellipse cx="100" cy="100" rx="62" ry="80" style={{ fill: "var(--card-2)" }} />
-        {!nuca && <>
-          <g clipPath="url(#cabeca)" stroke="none">
-            {r.map(([x, y, w, h], i) => <rect key={`${lado}${i}`} className="regiao" x={x} y={y} width={w} height={h} style={{ fill: "var(--accent)", fillOpacity: 0.6 }} />)}
-          </g>
-          <ellipse cx="100" cy="100" rx="62" ry="80" />
-          <path d="M38 96c-10 0-10 30 0 30M162 96c10 0 10 30 0 30" />
-          <path d="M68 92q10-8 20 0M112 92q10-8 20 0M100 100v22l-7 4M84 146q16 10 32 0" />
-        </>}
-        {nuca && <path d="M50 90c10-40 90-40 100 0M100 22v30M62 130c20 14 56 14 76 0" />}
-      </g>
-      <text x="14" y="228" style={{ fill: "var(--muted)" }} fontSize="14" fontWeight="700">{nuca ? "" : "D"}</text>
-      <text x="178" y="228" style={{ fill: "var(--muted)" }} fontSize="14" fontWeight="700">{nuca ? "" : "E"}</text>
-    </svg>
-  );
+  return <svg className="rosto" viewBox="0 0 280 222" role="img" aria-label={nuca ? "Nuca em destaque" : "Vista frontal da cabeça"}>
+    <defs>
+      <radialGradient id="foco-dor">
+        <stop stopColor="var(--accent)" stopOpacity=".85"/>
+        <stop offset=".45" stopColor="var(--accent)" stopOpacity=".52"/>
+        <stop offset="1" stopColor="var(--accent)" stopOpacity="0"/>
+      </radialGradient>
+    </defs>
+    <g fill="none" stroke="var(--muted)" strokeWidth="2.4" strokeLinecap="round">
+      <path d="M54 212Q101 202 103 184L106 156M226 212Q179 202 177 184L174 156"/>
+      <path fill="var(--card)" d="M79 104C61 21 114 12 140 12S219 21 201 104C197 134 165 178 140 178S83 134 79 104Z"/>
+      <path d="M78 95C61 84 68 128 86 128M202 95C219 84 212 128 194 128"/>
+      {nuca ? <path d="M79 91Q93 164 140 154Q187 164 201 91M140 178V199"/> : <>
+        <path d="M79 104C84 35 130 57 140 28C150 57 196 35 201 104"/>
+        <path d="M91 88Q107 75 126 88Q135 96 132 117M152 89Q170 74 189 88M96 105Q108 112 122 105M158 105Q172 112 184 105M133 124Q140 127 147 124M125 141Q140 138 155 141M132 147Q140 150 148 147"/>
+      </>}
+    </g>
+    {(pontos[lado ?? ""] ?? []).map(([x,y]) => <g key={x} className="regiao">
+      <circle cx={x} cy={y} r="42" fill="url(#foco-dor)"/>
+      {[12,22,31].map(r => <circle key={r} cx={x} cy={y} r={r} fill="none" stroke="var(--accent)" strokeOpacity=".52"/>)}
+    </g>)}
+    {!nuca && <g fill="var(--muted)" fontSize="16" textAnchor="middle"><text x="32" y="111">D</text><text x="248" y="111">E</text></g>}
+  </svg>;
 }

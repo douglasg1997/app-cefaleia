@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12151b">
+<title>Anatomia 3D da cabeça</title>
+<style>
+:root{--bg:#12151b;--panel:#1a1e26;--line:#2d333f;--tx:#e4e0d8;--mut:#a3a9b3;--ac:#5fc2b4;--acbg:#1d3836;--warn:#e0a458}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+#app{height:100dvh;display:flex;flex-direction:column}
+#stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+canvas{width:100%;height:100%;display:block;touch-action:none;outline:none}
+button,a.chip{font:inherit;color:var(--tx);cursor:pointer}
+.chip{min-height:48px;padding:0 16px;border-radius:24px;border:1px solid var(--line);background:var(--panel);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;flex:0 0 auto}
+.chip[aria-pressed=true],.chip.on{background:var(--acbg);border-color:var(--ac)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#top{position:absolute;top:0;left:0;right:0;display:flex;gap:8px;padding:8px;overflow-x:auto;scrollbar-width:none}
+#top::-webkit-scrollbar{display:none}
+#tools{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:8px}
+#tools .chip{width:48px;padding:0;justify-content:center;border-radius:50%;background:rgba(26,30,38,.92)}
+#hint{position:absolute;left:12px;bottom:10px;margin:0;max-width:60%;font-size:14px;color:var(--mut);background:rgba(18,21,27,.78);padding:6px 10px;border-radius:10px;transition:opacity .4s;pointer-events:none}
+#hint.off{opacity:0}
+#sel{position:absolute;left:12px;top:64px;max-width:70%;background:rgba(26,30,38,.92);border:1px solid var(--ac);border-radius:12px;padding:6px 12px;font-size:15px;pointer-events:none}
+#sel[hidden]{display:none}
+#sheet{flex:0 0 auto;height:46dvh;background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#sheet.min{height:auto}
+#sheet.min #pane,#sheet.min #tabs{display:none}
+#grip{display:flex;justify-content:center;padding:4px}
+#tabs{display:flex;gap:6px;padding:0 10px 8px}
+#tabs .chip{flex:1;justify-content:center;padding:0 6px}
+#pane{flex:1;overflow-y:auto;padding:0 12px 16px;-webkit-overflow-scrolling:touch}
+.row{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--line)}
+.row .chip{flex:0 0 150px;justify-content:flex-start}
+.row input[type=range]{flex:1;min-width:0;height:48px;accent-color:var(--ac)}
+.row label{font-size:13px;color:var(--mut);flex:0 0 auto}
+h2{font-size:19px;margin:8px 0 4px}
+h3{font-size:14px;margin:14px 0 4px;color:var(--ac);text-transform:uppercase;letter-spacing:.04em}
+p{margin:4px 0}
+.mut{color:var(--mut);font-size:14px}
+.list{display:flex;flex-direction:column}
+.list button{min-height:48px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:6px 4px;display:block;width:100%}
+.list button[aria-current=true]{color:var(--ac)}
+.warn{border:1px solid var(--warn);border-radius:12px;padding:10px 12px;margin-top:14px;font-size:14px}
+.warn summary{min-height:32px;cursor:pointer;color:var(--warn)}
+#nogl{padding:24px}
+@media (min-width:860px){
+ #app{flex-direction:row}
+ #sheet{width:390px;height:100dvh;border-top:0;border-left:1px solid var(--line)}
+ #sheet.min{height:100dvh}
+ #sheet.min #pane{display:block}
+ #sheet.min #tabs{display:flex}
+ #grip{display:none}
+}
+@media (prefers-reduced-motion:reduce){#hint{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+ <main id="stage">
+  <canvas id="c" tabindex="0" role="img" aria-label="Modelo 3D da cabeça. Arraste para girar."></canvas>
+  <div id="top"><a class="chip" href="/" aria-label="Voltar ao app">← App</a><div id="presets" style="display:contents"></div></div>
+  <div id="sel" hidden></div>
+  <div id="tools">
+   <button class="chip" id="btnRot" aria-pressed="false" aria-label="Girar sozinho" title="Girar sozinho">⟳</button>
+   <button class="chip" id="btnReset" aria-label="Voltar à vista inicial" title="Vista inicial">⌂</button>
+  </div>
+  <p id="hint">Arraste para girar · pince para aproximar · toque numa parte</p>
+  <div id="nogl" hidden>Seu aparelho não suporta WebGL. Tente outro navegador.</div>
+ </main>
+ <aside id="sheet" aria-label="Painel">
+  <div id="grip"><button class="chip" id="btnSheet" aria-expanded="true">Painel ▾</button></div>
+  <div id="tabs" role="tablist">
+   <button class="chip" role="tab" data-tab="camadas">Camadas</button>
+   <button class="chip" role="tab" data-tab="partes">Estruturas</button>
+   <button class="chip" role="tab" data-tab="detalhe">Detalhe</button>
+  </div>
+  <div id="pane" role="tabpanel"></div>
+ </aside>
+</div>
+<script>
+(function(){
+'use strict';
+/* ============ util ============ */
+var PI=Math.PI;
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function sm(e0,e1,x){var t=clamp((x-e0)/(e1-e0),0,1);return t*t*(3-2*t);}
+function hex(h){return [parseInt(h.substr(1,2),16)/255,parseInt(h.substr(3,2),16)/255,parseInt(h.substr(5,2),16)/255];}
+function mixc(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
+function sub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
+function add(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]];}
+function scl(a,s){return [a[0]*s,a[1]*s,a[2]*s];}
+function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function norm(a){var l=Math.sqrt(dot(a,a))||1;return [a[0]/l,a[1]/l,a[2]/l];}
+function mir(pts){return pts.map(function(p){return [-p[0],p[1],p[2]];});}
+
+/* ============ geometria ============ */
+function normals(m){
+  var n=new Array(m.pos.length).fill(0),p=m.pos,ix=m.idx;
+  for(var t=0;t<ix.length;t+=3){
+    var a=ix[t]*3,b=ix[t+1]*3,c=ix[t+2]*3;
+    var e1=[p[b]-p[a],p[b+1]-p[a+1],p[b+2]-p[a+2]],e2=[p[c]-p[a],p[c+1]-p[a+1],p[c+2]-p[a+2]];
+    var f=cross(e1,e2);
+    [a,b,c].forEach(function(k){n[k]+=f[0];n[k+1]+=f[1];n[k+2]+=f[2];});
+  }
+  for(var i=0;i<n.length;i+=3){var l=Math.sqrt(n[i]*n[i]+n[i+1]*n[i+1]+n[i+2]*n[i+2])||1;n[i]/=l;n[i+1]/=l;n[i+2]/=l;}
+  m.nor=n;return m;
+}
+function weldRow(m,nu,j){
+  var s=[0,0,0],i,k;
+  for(i=0;i<nu;i++){k=(j*nu+i)*3;s[0]+=m.nor[k];s[1]+=m.nor[k+1];s[2]+=m.nor[k+2];}
+  s=norm(s);
+  for(i=0;i<nu;i++){k=(j*nu+i)*3;m.nor[k]=s[0];m.nor[k+1]=s[1];m.nor[k+2]=s[2];}
+}
+/* malha esférica deformável. fn(d)->posição. color: [r,g,b] ou fn(d,p) */
+function grid(nu,nv,fn,color,vEnd){
+  vEnd=vEnd||PI;var pos=[],col=[],idx=[],i,j;
+  for(j=0;j<=nv;j++){
+    var v=vEnd*j/nv,sv=Math.sin(v),cv=Math.cos(v);
+    for(i=0;i<nu;i++){
+      var u=2*PI*i/nu,d=[sv*Math.sin(u),cv,sv*Math.cos(u)],p=fn(d);
+      pos.push(p[0],p[1],p[2]);
+      var c=typeof color==='function'?color(d,p):color;col.push(c[0],c[1],c[2]);
+    }
+  }
+  for(j=0;j<nv;j++)for(i=0;i<nu;i++){
+    var a=j*nu+i,b=j*nu+(i+1)%nu,c2=(j+1)*nu+i,d2=(j+1)*nu+(i+1)%nu;
+    idx.push(a,c2,b,b,c2,d2);
+  }
+  var m=normals({pos:pos,col:col,idx:idx});
+  weldRow(m,nu,0);if(vEnd>=PI-1e-6)weldRow(m,nu,nv);
+  return m;
+}
+/* elipsoide com base local (T,B,N) */
+function ell(C,T,B,N,a,b,c,color,seg){
+  seg=seg||16;
+  return grid(seg*2,seg,function(d){return add(C,add(scl(T,a*d[0]),add(scl(B,b*d[1]),scl(N,c*d[2]))));},color);
+}
+function ellAxis(C,a,b,c,color,seg){return ell(C,[1,0,0],[0,1,0],[0,0,1],a,b,c,color,seg);}
+function catmull(pts,n){
+  var out=[],m=pts.length-1;
+  for(var k=0;k<n;k++){
+    var t=k/(n-1)*m,i=Math.min(Math.floor(t),m-1),f=t-i;
+    var p0=pts[Math.max(i-1,0)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(i+2,m)],q=[];
+    for(var a=0;a<3;a++)q.push(0.5*((2*p1[a])+(-p0[a]+p2[a])*f+(2*p0[a]-5*p1[a]+4*p2[a]-p3[a])*f*f+(-p0[a]+3*p1[a]-3*p2[a]+p3[a])*f*f*f));
+    out.push(q);
+  }
+  return out;
+}
+/* tubo ao longo de pontos. r: número ou fn(t). */
+function tube(pts,r0,r1,color,o){
+  o=o||{};var seg=o.seg||10,n=Math.max(12,(pts.length-1)*10);
+  var P=catmull(pts,n),pos=[],col=[],idx=[],s,m;
+  var T=[],i;
+  for(i=0;i<n;i++){T.push(norm(sub(P[Math.min(i+1,n-1)],P[Math.max(i-1,0)])));}
+  var ref=Math.abs(T[0][1])<0.9?[0,1,0]:[1,0,0];
+  var N=norm(cross(T[0],ref));
+  for(s=0;s<n;s++){
+    if(s>0){N=sub(N,scl(T[s],dot(N,T[s])));N=norm(N);}
+    var B=cross(T[s],N),t=s/(n-1);
+    var r=typeof r0==='function'?r0(t):r0+(r1-r0)*t;
+    if(o.taper!==false){r*=Math.min(1,Math.sqrt(t/0.05),Math.sqrt((1-t)/0.05));}
+    for(m=0;m<seg;m++){
+      var th=2*PI*m/seg,off=add(scl(N,Math.cos(th)*r),scl(B,Math.sin(th)*r)),p=add(P[s],off);
+      pos.push(p[0],p[1],p[2]);var c=typeof color==='function'?color(t,p):color;col.push(c[0],c[1],c[2]);
+    }
+  }
+  for(s=0;s<n-1;s++)for(m=0;m<seg;m++){
+    var a=s*seg+m,b=s*seg+(m+1)%seg,c2=(s+1)*seg+m,d2=(s+1)*seg+(m+1)%seg;
+    idx.push(a,c2,b,b,c2,d2);
+  }
+  return normals({pos:pos,col:col,idx:idx});
+}
+function merge(list){
+  var o={pos:[],nor:[],col:[],idx:[]},off=0;
+  list.forEach(function(m){
+    var k;for(k=0;k<m.pos.length;k++){o.pos.push(m.pos[k]);o.nor.push(m.nor[k]);o.col.push(m.col[k]);}
+    for(k=0;k<m.idx.length;k++)o.idx.push(m.idx[k]+off);
+    off+=m.pos.length/3;
+  });
+  return o;
+}
+
+/* ============ forma da cabeça ============ */
+function headShape(d){
+  var x=d[0],y=d[1],z=d[2];
+  var t=sm(-0.1,-0.95,y),tb=sm(0,-0.8,y)*Math.max(0,-z);
+  var sx=1-0.24*t,sz=(1-0.26*tb)*(z>0?1-0.06*t:1);
+  var k=1;if(y<0){var ay=-y;k=Math.min(1.5,1+0.55*(Math.pow(1-ay*ay*ay,1/3)/Math.sqrt(Math.max(1e-4,1-ay*ay))-1));}
+  return [x*k*0.82*sx,y*(y<0?1.12:1.08),z*k*0.98*sz];
+}
+function bumps(d,list){
+  var r=[0,0,0];
+  for(var i=0;i<list.length;i++){
+    var b=list[i],dx=(d[0]-b[0])/b[3],dy=(d[1]-b[1])/b[4],dz=(d[2]-b[2])/b[5];
+    var g=b[6]*Math.exp(-0.5*(dx*dx+dy*dy+dz*dz)),v=b[7]||d;
+    r[0]+=g*v[0];r[1]+=g*v[1];r[2]+=g*v[2];
+  }
+  return r;
+}
+function both(b){ // espelha pontos com x>0
+  var out=[];b.forEach(function(e){out.push(e);if(e[0]!==0){var f=e.slice();f[0]=-e[0];if(e[7])f[7]=[-e[7][0],e[7][1],e[7][2]];out.push(f);}});return out;
+}
+var SK=both([
+  [0,.02,.99,.10,.26,.35,.34,[0,-.12,1]],
+  [0,-.25,.97,.13,.08,.3,.30,[0,-.25,1]],
+  [.17,-.27,.95,.08,.06,.3,.11,null],
+  [.38,.22,.90,.22,.07,.3,.10,null],
+  [.72,-.15,.66,.24,.18,.3,.10,null],
+  [0,-.87,.49,.22,.14,.35,.10,[0,-.3,1]],
+  [0,-.54,.84,.20,.06,.3,.05,null],
+  [.40,.09,.91,.17,.13,.3,.07,null],
+  [.78,-.50,.2,.2,.18,.3,.06,null]
+]);
+var BK=both([[.38,.22,.90,.2,.07,.3,.05,null],[.72,-.15,.66,.2,.16,.3,.06,null],[0,-.8,.5,.15,.1,.3,.05,[0,-.3,1]]]);
+function skinFn(d){var p=headShape(d),b=bumps(d,SK);return [p[0]+b[0],p[1]+b[1],p[2]+b[2]];}
+function boneFn(d){var p=headShape(d),b=bumps(d,BK);return [p[0]*.9+b[0],p[1]*.9+b[1],p[2]*.9+b[2]];}
+function skinAt(dir,inset){var d=norm(dir),p=skinFn(d);return sub(p,scl(d,inset||0));}
+function boneAt(dir,inset){var d=norm(dir),p=boneFn(d);return sub(p,scl(d,inset||0));}
+function g2(d,c,sx,sy,sz){var a=(d[0]-c[0])/sx,b=(d[1]-c[1])/sy,e=(d[2]-c[2])/sz;return Math.exp(-0.5*(a*a+b*b+e*e));}
+
+/* ============ cores ============ */
+var C={skin:hex('#c8967a'),lip:hex('#b0605c'),brow:hex('#4b3a30'),bone:hex('#dcd5c2'),dark:hex('#2a2623'),
+ brain:hex('#dba7a3'),brain2:hex('#bf8a88'),cereb:hex('#b9827c'),stem:hex('#e0c3b3'),muscle:hex('#a9443f'),muscle2:hex('#8a342f'),
+ artery:hex('#d4483f'),vein:hex('#4f74c2'),sinus:hex('#8fc8e8'),menin:hex('#c9d6e8'),cart:hex('#a9bcc7'),
+ v1:hex('#f2b84b'),v2:hex('#d3d94f'),v3:hex('#f08a4b'),vroot:hex('#e8c547'),vii:hex('#8fd4a8'),occ:hex('#b99be0'),opt:hex('#ece3b4')};
+
+/* ============ construção das partes ============ */
+var parts=[];
+function part(id,name,layer,mesh,o){o=o||{};parts.push({id:id,name:name,layer:layer,mesh:mesh,am:o.am||1,spec:o.spec==null?0.15:o.spec,rim:o.rim||0});}
+var EYE_DIRS=[[.40,.09,.91],[-.40,.09,.91]];
+var eyeC=EYE_DIRS.map(function(d){var n=norm(d);return sub(skinFn(n),scl(n,.15));});
+
+function build(){
+  var i,s,m;
+  /* --- pele --- */
+  var skin=grid(96,64,skinFn,function(d,p){
+    var c=C.skin,x=d[0],y=d[1],z=d[2];
+    var lip=g2(d,[0,-.54,.84],.17,.04,.4);c=mixc(c,C.lip,clamp(lip*1.3,0,1));
+    var br=Math.max(g2(d,[.38,.25,.90],.17,.04,.4),g2(d,[-.38,.25,.90],.17,.04,.4));c=mixc(c,C.brow,clamp(br*.85,0,1));
+    return c;
+  });
+  var neck=tube([[0,-.7,-.1],[0,-1.7,-.1],[0,-2.2,-.12]],function(t){return t<.7?.37:.37+(t-.7)/.3*.25;},0,C.skin,{taper:false,seg:28});
+  var ears=[1,-1].map(function(sg){return ell([sg*.82,-.02,-.08],[0,0,1],[0,1,0],[sg,0,0],.16,.30,.05,C.skin,12);});
+  part('pele','Pele e tecidos moles','pele',merge([skin,neck].concat(ears)),{spec:.12,rim:.9});
+
+  /* --- olhos --- */
+  var eyes=eyeC.map(function(c,k){
+    var sg=k===0?1:-1,rot=sg*.16,cr=Math.cos(rot),sr=Math.sin(rot);
+    function loc(d){var a=Math.acos(clamp(d[2],-1,1));return a;}
+    var m=grid(40,28,function(d){
+      var a=loc(d),r=.18*(1+.17*sm(.55,0,a));
+      var q=[d[0]*r,d[1]*r,d[2]*r];
+      return [c[0]+q[0]*cr+q[2]*sr,c[1]+q[1],c[2]-q[0]*sr+q[2]*cr];
+    },function(d){
+      var a=loc(d),phi=Math.atan2(d[1],d[0]);
+      var sc=hex('#e6e1d6');
+      var vein=Math.max(0,Math.sin(phi*11+3*Math.sin(phi*5)))*sm(.5,1.3,a)*.12;
+      sc=mixc(sc,hex('#d99a96'),vein);
+      var ir=mixc(hex('#5a3d24'),hex('#8a6a3a'),.5+.5*Math.sin(phi*18)*sm(.2,.38,a));
+      var col=a<.17?hex('#0c0c0e'):(a<.42?mixc(ir,hex('#3a2a1c'),sm(.34,.42,a)):sc);
+      return col;
+    });
+    return m;
+  });
+  part('olhos','Olhos','olhos',merge(eyes),{spec:.7});
+
+  /* --- crânio e ossos --- */
+  var skull=grid(80,52,boneFn,function(d){
+    var dk=Math.max(g2(d,EYE_DIRS[0].map(function(v,i){return i===1?v:v;}),.2,.15,.5),g2(d,EYE_DIRS[1],.2,.15,.5));
+    var c=mixc(C.bone,C.dark,clamp(dk*1.2,0,.9));
+    var nasal=g2(d,[0,-.22,.97],.07,.12,.5);
+    return mixc(c,C.dark,clamp(nasal,0,.9));
+  },2.094);
+  part('cranio','Crânio','cranio',skull,{spec:.25});
+  var mp=[[.60,-.05,-.08],[.64,-.35,-.06],[.60,-.68,.02],[.46,-.92,.38],[.20,-.98,.56],[0,-1.0,.62]];
+  var mpath=mir(mp).concat(mp.slice(0,-1).reverse());
+  part('mandibula','Mandíbula','cranio',tube(mpath,.075,.075,C.bone,{seg:12}),{spec:.25});
+  part('atm','Articulação temporomandibular (ATM)','cranio',merge([1,-1].map(function(sg){return ellAxis([sg*.62,-.05,-.06],.09,.09,.09,C.cart,12);})),{spec:.3});
+  var vs=[];
+  for(i=0;i<7;i++){
+    var y=-.92-i*.16,z=-.1;
+    vs.push(ellAxis([0,y,z],.17-.0*i,.06,.14,C.bone,10));
+    vs.push(ell([0,y+.01,z-.2],[1,0,0],[0,1,0],[0,0,1],.03,.04,.14,C.bone,6));
+    vs.push(ellAxis([0,y,z-.1],.17,.05,.04,C.bone,6));
+  }
+  part('coluna','Coluna cervical','cranio',merge(vs),{spec:.2});
+
+  /* --- meninges, cérebro --- */
+  part('meninges','Meninges','meninges',ellAxis([0,.2,-.1],.68,.68,.82,C.menin,24),{am:.35,rim:.8});
+  function gy(p){return Math.sin(14*p[0]+4*Math.sin(9*p[1]))+Math.sin(12*p[1]+5*Math.sin(8*p[2]))+Math.sin(13*p[2]+4*Math.sin(10*p[0]));}
+  function lobe(c,rx,ry,rz,flat){
+    return grid(56,40,function(d){
+      var q=[c[0]+d[0]*rx,c[1]+(d[1]<0?d[1]*ry*flat:d[1]*ry),c[2]+d[2]*rz],g=gy(q);
+      var k=1+0.028*g/3;
+      return [c[0]+(q[0]-c[0])*k,c[1]+(q[1]-c[1])*k,c[2]+(q[2]-c[2])*k];
+    },function(d,p){var g=gy(p)/3;return mixc(C.brain2,C.brain,.5+.5*g);});
+  }
+  var br=[];
+  [1,-1].forEach(function(sg){
+    br.push(lobe([sg*.31,.28,-.1],.30,.56,.70,.8));
+    br.push(lobe([sg*.42,-.10,.03],.20,.17,.36,.9));
+  });
+  part('cerebro','Cérebro','cerebro',merge(br),{spec:.35});
+  part('cerebelo','Cerebelo','cerebro',grid(40,28,function(d){var q=[d[0]*.38,d[1]*.2,d[2]*.26];var k=1+.03*Math.sin(45*d[1]);return [q[0]*k,-.38+q[1]*k,-.55+q[2]*k];},function(d){return mixc(C.cereb,C.brain2,.5+.5*Math.sin(45*d[1]));}),{spec:.2});
+  part('tronco','Tronco encefálico e medula','cerebro',merge([
+    tube([[0,.02,.0],[0,-.25,.0],[0,-.55,-.1],[0,-.85,-.26],[0,-1.2,-.31],[0,-1.95,-.32]],.12,.05,C.stem,{seg:12}),
+    ellAxis([0,-.28,.02],.15,.12,.14,C.stem,12)]),{spec:.2});
+
+  /* --- nervos --- */
+  function R(arr){return arr;}
+  var G=[.30,-.22,.10];
+  function pair(f){return [f(1),f(-1)];}
+  function sx(p,sg){return [p[0]*sg,p[1],p[2]];}
+  function sidePath(p,sg){return p.map(function(q){return sx(q,sg);});}
+  function S(x,y,z,ins){return skinAt([x,y,z],ins);}
+  var trigRoot=[];
+  [1,-1].forEach(function(sg){
+    trigRoot.push(tube(sidePath([[.08,-.30,-.02],[.2,-.27,.04],G],sg),.04,.04,C.vroot,{seg:8}));
+    trigRoot.push(ellAxis([sg*G[0],G[1],G[2]],.08,.05,.07,C.vroot,8));
+  });
+  part('trig_raiz','Nervo trigêmeo (V): raiz e gânglio','nervos',merge(trigRoot),{spec:.3});
+  function branch(pts,r0,r1,col){return merge([1,-1].map(function(sg){return tube(sidePath(pts,sg),r0,r1,col,{seg:8});}));}
+  part('trig_v1','Trigêmeo V1 — ramo oftálmico','nervos',branch([G,[.33,.05,.45],S(.34,.20,.9,.06),S(.30,.32,.88,.05),S(.28,.58,.78,.04),S(.22,.88,.50,.04)],.032,.01,C.v1),{spec:.3});
+  part('trig_v2','Trigêmeo V2 — ramo maxilar','nervos',branch([G,[.42,-.30,.45],S(.40,-.14,.88,.06),S(.28,-.40,.90,.04),S(.18,-.55,.86,.035)],.032,.01,C.v2),{spec:.3});
+  part('trig_v3','Trigêmeo V3 — ramo mandibular','nervos',branch([G,[.52,-.45,.15],S(.62,-.62,.35,.05),S(.34,-.88,.50,.05),S(.10,-.93,.44,.04)],.032,.01,C.v3),{spec:.3});
+  var mast=S(.95,-.18,-.12,.06);
+  part('facial','Nervo facial (VII)','nervos',merge([1,-1].map(function(sg){
+    var base=[[.12,-.32,-.12],[.50,-.30,-.15],mast];
+    return merge([tube(sidePath(base,sg),.03,.025,C.vii,{seg:8}),
+      tube(sidePath([mast,S(.80,.20,.35,.04),S(.55,.45,.62,.035)],sg),.022,.008,C.vii,{seg:6}),
+      tube(sidePath([mast,S(.75,-.15,.6,.04),S(.45,-.10,.9,.03)],sg),.022,.008,C.vii,{seg:6}),
+      tube(sidePath([mast,S(.80,-.4,.5,.04),S(.45,-.50,.75,.035)],sg),.022,.008,C.vii,{seg:6}),
+      tube(sidePath([mast,S(.85,-.75,.25,.04),S(.55,-.9,.4,.035)],sg),.022,.008,C.vii,{seg:6})]);
+  })),{spec:.3});
+  part('occipital','Nervo occipital maior','nervos',branch([[.10,-.98,-.42],S(.14,-.55,-.80,.03),S(.12,.2,-.97,.03),S(.10,.65,-.75,.03),S(.08,.95,-.3,.03)],.03,.012,C.occ),{spec:.3});
+  var chi=[0,-.14,.30],ops=[];
+  eyeC.forEach(function(c,k){var sg=k===0?1:-1;ops.push(tube([[c[0]*.92,c[1]-.02,c[2]-.2],[sg*.2,-.05,.45],chi],.035,.035,C.opt,{seg:10}));});
+  [1,-1].forEach(function(sg){ops.push(tube(sidePath([chi,[.18,-.1,.05],[.30,.0,-.30],[.18,.1,-.70]],sg),.032,.028,C.opt,{seg:10}));});
+  ops.push(ellAxis(chi,.07,.03,.05,C.opt,8));
+  part('optico','Nervo óptico (II) e vias visuais','nervos',merge(ops),{spec:.3});
+
+  /* --- vasos --- */
+  var car=[[.24,-2.1,.05],[.30,-1.4,.05],[.36,-.95,.04],[.34,-.65,.05],[.30,-.35,.08],[.22,-.2,.12]];
+  var ext=[[.36,-.95,.04],[.52,-.7,.0],S(.92,-.35,.05,.05)];
+  part('carotida','Artérias carótidas','vasos',merge([1,-1].map(function(sg){return merge([tube(sidePath(car,sg),.06,.045,C.artery,{seg:10}),tube(sidePath(ext,sg),.04,.03,C.artery,{seg:8})]);})),{spec:.4});
+  var wp=[];for(i=0;i<=16;i++){var a=2*PI*i/16;wp.push([Math.sin(a)*.2,-.2,Math.cos(a)*.17+.02]);}
+  part('willis','Polígono de Willis','vasos',tube(wp.concat([wp[1]]),.03,.03,C.artery,{seg:8,taper:false}),{spec:.4});
+  var tp=S(.96,-.12,.1,.04);
+  part('temporal_art','Artéria temporal superficial','vasos',merge([1,-1].map(function(sg){return merge([
+    tube(sidePath([S(.92,-.35,.05,.05),tp,S(.96,.15,.15,.035),S(.70,.55,.35,.035),S(.40,.9,.45,.035)],sg),.032,.01,C.artery,{seg:8}),
+    tube(sidePath([S(.96,.15,.15,.035),S(.98,.5,-.15,.035),S(.60,.85,-.4,.035)],sg),.026,.01,C.artery,{seg:8})]);})),{spec:.4});
+  part('jugular','Veia jugular interna','vasos',branch([[.45,-2.1,.0],[.50,-1.4,-.02],[.50,-1.0,-.12],[.46,-.65,-.25]],.065,.05,C.vein),{spec:.3});
+
+  /* --- seios da face --- */
+  function sinus(id,name,dirs,a,b,c,ins){
+    var l=[];dirs.forEach(function(d){
+      var n=norm(d),p=boneAt(n,ins),T=norm(cross([0,1,0],n)),B=cross(n,T);
+      l.push(ell(p,T,B,n,a,b,c,C.sinus,12));
+    });part(id,name,'seios',merge(l),{am:.8,spec:.5,rim:.7});
+  }
+  sinus('seio_frontal','Seio frontal',[[.22,.30,.93],[-.22,.30,.93]],.15,.09,.06,.10);
+  sinus('seio_maxilar','Seio maxilar',[[.42,-.26,.86],[-.42,-.26,.86]],.17,.16,.10,.12);
+  sinus('seio_etmoidal','Seio etmoidal',[[.10,.02,.98],[-.10,.02,.98]],.05,.10,.10,.22);
+  part('seio_esfenoidal','Seio esfenoidal','seios',ellAxis([0,-.1,.35],.10,.08,.10,C.sinus,12),{am:.8,spec:.5,rim:.7});
+
+  /* --- músculos --- */
+  function mpatch(dir,a,b,c,ins,rot,col){
+    var n=norm(dir),p=skinAt(n,ins),T=norm(cross([0,1,0],n)),B=cross(n,T);
+    var cs=Math.cos(rot||0),sn=Math.sin(rot||0);
+    var T2=add(scl(T,cs),scl(B,sn)),B2=add(scl(T,-sn),scl(B,cs));
+    return ell(p,T2,B2,n,a,b,c,col||C.muscle,14);
+  }
+  part('m_temporal','Músculo temporal','musculos',merge([1,-1].map(function(sg){return mpatch([sg*.98,.38,.12],.30,.32,.06,.05,0);})),{spec:.2});
+  part('m_masseter','Músculo masseter','musculos',merge([1,-1].map(function(sg){return mpatch([sg*.9,-.42,.22],.17,.27,.06,.05,sg*.25);})),{spec:.2});
+  part('m_frontal','Músculo frontal','musculos',mpatch([0,.62,.80],.38,.18,.04,.03,0),{spec:.2});
+  part('m_occipital','Músculo occipital','musculos',mpatch([0,.10,-.98],.45,.22,.04,.03,0),{spec:.2});
+  part('m_scm','Esternocleidomastoideo','musculos',branch([[.70,-.50,-.35],[.46,-.9,.0],[.31,-1.3,.14],[.14,-1.95,.2]],.08,.06,C.muscle),{spec:.2});
+  part('m_trapezio','Trapézio (parte superior)','musculos',ell([0,-1.55,-.47],[1,0,0],[0,1,0],[0,0,-1],.40,.46,.05,C.muscle2,14),{spec:.2});
+  part('m_subocc','Músculos suboccipitais','musculos',merge([1,-1].map(function(sg){return ell([sg*.2,-.82,-.55],[1,0,0],[0,1,0],[0,-.2,-1],.14,.07,.05,C.muscle2,10);})),{spec:.2});
+}
+build();
+
+/* ============ textos ============ */
+var INFO={
+pele:['Pele, gordura e fáscia que cobrem o crânio e o rosto. Tem muitas terminações nervosas, vindas do trigêmeo (rosto e testa) e dos nervos occipitais (nuca e parte de trás da cabeça).','Durante a crise, tocar o couro cabeludo, pentear o cabelo ou usar óculos pode doer (alodinia). Anote isso no registro: é comum na enxaqueca.'],
+cranio:['Conjunto de ossos que protege o cérebro e forma o rosto. Tem cavidades de ar (seios da face) e furos por onde passam nervos e vasos.','O osso quase não dói. A dor de cabeça nasce nas estruturas sensíveis ao redor: meninges, vasos, nervos e músculos. Dor forte depois de uma pancada na cabeça precisa de avaliação médica.'],
+mandibula:['Osso móvel do queixo. Liga-se ao crânio pela ATM e sustenta os dentes de baixo.','Apertar ou ranger os dentes sobrecarrega os músculos da mastigação e causa dor na têmpora e na face. Mastigar muito ou abrir muito a boca pode disparar crise em quem tem enxaqueca.'],
+atm:['Articulação de cada lado, na frente da orelha, que permite abrir e fechar a boca. Tem um disco de cartilagem entre os ossos.','Problemas da ATM causam dor perto da orelha, estalos e dor ao mastigar. Podem ser confundidos com dor de cabeça ou somar-se a ela. Ranger os dentes e o estresse pioram.'],
+coluna:['Sete vértebras do pescoço (C1 a C7) que sustentam a cabeça e protegem a medula. Os nervos de C1 a C3 dão sensação à nuca e à parte de trás da cabeça.','Postura ruim e tensão no pescoço podem causar dor que sobe para a cabeça (cefaleia cervicogênica). Dor que piora ao mexer o pescoço aponta para essa origem.'],
+meninges:['Três camadas finas que envolvem o cérebro: dura-máter, aracnoide e pia-máter. A dura tem muitos nervos e vasos.','O cérebro em si não sente dor, mas as meninges sentem. Na enxaqueca, vasos e nervos da dura se inflamam e ativam o trigêmeo. Febre com pescoço rígido e dor forte pode ser meningite: procure emergência.'],
+cerebro:['Dois hemisférios com os lobos frontal, parietal, temporal e occipital. Controla pensamento, movimento, sensações, fala e visão.','O tecido cerebral não tem receptores de dor. Na enxaqueca, há ativação de áreas do cérebro e do tronco encefálico. A aura (luzes, formigamento) está ligada a uma onda de atividade que se espalha pelo córtex.'],
+cerebelo:['Fica atrás e embaixo do cérebro. Coordena equilíbrio, postura e movimentos finos.','Tontura e desequilíbrio podem acompanhar a enxaqueca (enxaqueca vestibular). Dor de cabeça com perda súbita de equilíbrio, fala arrastada ou visão dupla pede emergência.'],
+tronco:['Liga o cérebro à medula. Controla respiração, batimentos, sono e náusea, e recebe as vias de dor do rosto. Os núcleos do trigêmeo ficam aqui.','Áreas do tronco encefálico participam do início da enxaqueca. Isso ajuda a explicar náusea, alterações do sono e sensibilidade à luz e ao som.'],
+olhos:['Cada olho tem córnea (frente transparente), íris com a pupila, cristalino (foco) e retina no fundo, com a mácula (visão fina). A imagem segue pelo nervo óptico.','Grau não corrigido, muito tempo de tela e olho seco causam dor atrás dos olhos e na testa. Na enxaqueca, a luz incomoda (fotofobia). Dor forte de um lado com olho vermelho e visão turva pode ser glaucoma agudo: emergência.'],
+optico:['O nervo óptico (II) leva a imagem da retina até o quiasma, onde parte das fibras cruza, e segue até o córtex visual, na parte de trás do cérebro.','A aura visual da enxaqueca (zigue-zague, pontos brilhantes) acontece no córtex visual, não no olho. Perda súbita de visão, mesmo curta, deve ser avaliada logo.'],
+trig_raiz:['O trigêmeo (V par craniano) sai do tronco encefálico, passa pelo gânglio trigeminal e se divide em três ramos (V1, V2 e V3). É o grande nervo sensitivo do rosto.','É a principal via da dor na enxaqueca (sistema trigeminovascular). Quando ativado, libera substâncias como o CGRP, que dilatam vasos e inflamam as meninges. Remédios mais novos (anti-CGRP) atuam aqui.'],
+trig_v1:['Ramo oftálmico: leva a sensação da testa, do couro cabeludo da frente, da pálpebra superior, do olho e do topo do nariz.','A dor da enxaqueca costuma aparecer na testa e atrás do olho por causa deste ramo. Na cefaleia em salvas, a dor fica em volta de um olho, com lacrimejamento.'],
+trig_v2:['Ramo maxilar: leva a sensação da bochecha, do lábio superior, dos dentes de cima, do nariz e dos seios maxilares.','Dor na bochecha ou nos dentes de cima pode vir da enxaqueca e ser confundida com sinusite ou problema dentário.'],
+trig_v3:['Ramo mandibular: leva a sensação do queixo, do lábio inferior, dos dentes de baixo e de parte da orelha. Também move os músculos da mastigação.','Dor na mandíbula e na frente da orelha pode vir deste ramo ou da ATM. Dor curta, em choque, na face pode ser neuralgia do trigêmeo: procure um médico.'],
+facial:['Nervo craniano VII: move os músculos da expressão (sorrir, piscar, franzir a testa) e dá o paladar da frente da língua.','Dor atrás da orelha com queda de um lado do rosto pode ser paralisia de Bell. Se a queda surgir de repente com fraqueza no braço ou fala alterada, é emergência (AVC).'],
+occipital:['Os nervos occipitais maiores sobem da nuca e dão sensação à parte de trás e ao topo da cabeça.','Quando irritados, causam dor em choque ou queimação da nuca até o topo da cabeça (neuralgia occipital). A enxaqueca também pode começar na nuca.'],
+carotida:['Artérias principais do pescoço. A carótida comum se divide em interna (sangue para o cérebro e o olho) e externa (sangue para o rosto e o couro cabeludo).','Dor súbita, muito forte, no pescoço ou na cabeça, a "pior da vida", pode indicar dissecção ou sangramento: emergência. A dor pulsátil comum da enxaqueca evolui em minutos a horas.'],
+willis:['Anel de artérias na base do cérebro que liga as carótidas às artérias de trás, garantindo sangue por mais de um caminho.','Um aneurisma nessa região pode romper e causar dor de cabeça explosiva, de início instantâneo. É raro, mas é emergência.'],
+temporal_art:['Ramo da carótida externa. Passa na frente da orelha e sobe pela têmpora; dá para sentir o pulso.','A dor pulsátil na têmpora da enxaqueca envolve esse território. Acima dos 50 anos, dor nova na têmpora, couro cabeludo sensível, dor ao mastigar ou visão alterada podem ser arterite temporal: procure atendimento rápido.'],
+jugular:['Veia que leva o sangue do cérebro e do rosto de volta ao coração.','Dor de cabeça que piora ao deitar, tossir ou fazer força pode ter relação com a pressão dentro do crânio e deve ser investigada.'],
+seio_frontal:['Cavidade de ar na testa, acima das sobrancelhas.','Na sinusite, dá dor e pressão na testa que piora ao abaixar a cabeça, com nariz entupido, catarro e às vezes febre. Muitas "sinusites de repetição" são, na verdade, enxaqueca.'],
+seio_maxilar:['Maior seio da face, dentro de cada bochecha, acima dos dentes de cima.','Sinusite causa dor e peso na bochecha, pior ao inclinar a cabeça, com secreção. Sem secreção nem febre, pense também em enxaqueca ou problema dentário.'],
+seio_etmoidal:['Pequenas células de ar entre os olhos e o nariz.','A inflamação causa dor entre os olhos e na raiz do nariz.'],
+seio_esfenoidal:['Cavidade funda, atrás do nariz, perto da hipófise e dos nervos ópticos.','A inflamação dá dor funda no centro da cabeça, atrás dos olhos ou no topo. É rara e pode ser mais séria: avalie com médico.'],
+m_temporal:['Músculo em leque na lateral da cabeça, que ajuda a fechar a boca.','Muito envolvido na cefaleia tensional e no ranger de dentes: dor em aperto nas têmporas. Calor, massagem leve e relaxar a mandíbula costumam aliviar.'],
+m_masseter:['Músculo forte da bochecha, principal da mordida.','Apertar os dentes causa dor na face e na frente da orelha, e pode irradiar para a têmpora.'],
+m_frontal:['Músculo da testa; levanta as sobrancelhas.','Franzir a testa por esforço ou estresse gera tensão e dor na testa.'],
+m_occipital:['Músculo da parte de trás da cabeça; move o couro cabeludo.','Tensão aqui e na nuca é típica da cefaleia tensional: dor em faixa, como se apertasse a cabeça.'],
+m_scm:['Músculo lateral do pescoço, vai de trás da orelha até a clavícula. Gira e inclina a cabeça.','Pontos de tensão nele causam dor na têmpora, atrás do olho e na orelha. Má postura e tela baixa o sobrecarregam.'],
+m_trapezio:['Músculo largo da parte de trás do pescoço e dos ombros.','Ombros tensos e erguidos, por estresse ou má postura, geram dor na nuca que sobe para a cabeça.'],
+m_subocc:['Pequenos músculos entre o crânio e as duas primeiras vértebras. Controlam movimentos finos da cabeça.','Tensão aqui é fonte comum de dor na base do crânio, que sobe pela cabeça até os olhos.']
+};
+var LAYERS=[
+ {k:'pele',n:'Pele e tecidos',on:true,a:.30},
+ {k:'musculos',n:'Músculos',on:false,a:1},
+ {k:'cranio',n:'Ossos e coluna',on:false,a:.55},
+ {k:'seios',n:'Seios da face',on:false,a:1},
+ {k:'meninges',n:'Meninges',on:false,a:1},
+ {k:'cerebro',n:'Cérebro',on:true,a:1},
+ {k:'olhos',n:'Olhos',on:true,a:1},
+ {k:'nervos',n:'Nervos',on:true,a:1},
+ {k:'vasos',n:'Vasos',on:false,a:1}
+];
+var ORDER=['meninges','cerebro','seios','vasos','nervos','olhos','cranio','musculos','pele'];
+var LBY={};LAYERS.forEach(function(l){LBY[l.k]=l;});
+var DEF_CAM={yaw:0,pitch:.05,dist:6.6,t:[0,-.25,0]};
+var PRESETS=[
+ {n:'Visão geral',l:{pele:.3,cerebro:1,olhos:1,nervos:1},cam:DEF_CAM},
+ {n:'Olhos',l:{pele:.12,olhos:1,nervos:1,cerebro:.3},cam:{yaw:0,pitch:.05,dist:3.4,t:[0,.0,.3]}},
+ {n:'Nervos',l:{pele:.12,nervos:1,cerebro:.3,olhos:1},cam:{yaw:-.75,pitch:.1,dist:4.8,t:[0,-.2,0]}},
+ {n:'Cérebro',l:{pele:.1,cranio:.2,meninges:.3,cerebro:1},cam:{yaw:-1.2,pitch:.15,dist:4.6,t:[0,.1,0]}},
+ {n:'Vasos',l:{pele:.12,vasos:1,cerebro:.25},cam:{yaw:-1.1,pitch:.1,dist:5.2,t:[0,-.6,0]}},
+ {n:'Seios da face',l:{pele:.1,cranio:.3,seios:1,olhos:1},cam:{yaw:-.5,pitch:.05,dist:3.8,t:[0,-.1,.3]}},
+ {n:'Músculos',l:{pele:.1,musculos:1},cam:{yaw:-.8,pitch:.1,dist:5.6,t:[0,-.7,0]}},
+ {n:'Ossos',l:{cranio:1},cam:{yaw:-.5,pitch:.1,dist:6.0,t:[0,-.6,0]}},
+ {n:'Corte lateral',l:{pele:.4,cerebro:1,meninges:.3,cranio:.5,nervos:1,olhos:1},cut:.9,cam:{yaw:-1.45,pitch:.05,dist:5.0,t:[0,-.3,0]}}
+];
+
+/* ============ WebGL ============ */
+var canvas=document.getElementById('c');
+var gl=canvas.getContext('webgl',{antialias:true,alpha:false});
+if(!gl){document.getElementById('nogl').hidden=false;return;}
+function sh(t,src){var s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));return s;}
+var prog=gl.createProgram();
+gl.attachShader(prog,sh(gl.VERTEX_SHADER,
+'attribute vec3 aP,aN,aC;uniform mat4 uMV,uPr;uniform mat3 uNM;varying vec3 vN,vV,vC,vP;'+
+'void main(){vec4 v=uMV*vec4(aP,1.0);vV=v.xyz;vN=uNM*aN;vC=aC;vP=aP;gl_Position=uPr*v;}'));
+gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,
+'precision mediump float;varying vec3 vN,vV,vC,vP;uniform float uAlpha,uClip,uHi,uPick,uRim,uSpec;uniform vec3 uPickCol;'+
+'void main(){if(vP.x>uClip)discard;if(uPick>0.5){gl_FragColor=vec4(uPickCol,1.0);return;}'+
+'vec3 n=normalize(vN);vec3 v=normalize(-vV);if(dot(n,v)<0.0)n=-n;'+
+'vec3 L=normalize(vec3(-0.45,0.65,0.62));float d=max(dot(n,L),0.0);'+
+'float f=max(dot(n,normalize(vec3(0.7,-0.3,0.35))),0.0);vec3 h=normalize(L+v);'+
+'float s=pow(max(dot(n,h),0.0),28.0)*uSpec;float rim=pow(1.0-max(dot(n,v),0.0),2.2);'+
+'vec3 col=vC*(0.34+0.78*d+0.22*f)+vec3(s)+rim*uRim*(uAlpha<0.98?1.0:0.2)*vec3(0.45,0.62,0.70);'+
+'col=mix(col,vec3(0.37,0.76,0.70),uHi*0.42)+uHi*0.05;'+
+'float a=uAlpha<0.98?clamp(uAlpha+rim*uRim*0.45,0.0,1.0):1.0;'+
+'gl_FragColor=vec4(min(col,vec3(0.93)),a);}'));
+gl.linkProgram(prog);gl.useProgram(prog);
+var A={p:gl.getAttribLocation(prog,'aP'),n:gl.getAttribLocation(prog,'aN'),c:gl.getAttribLocation(prog,'aC')};
+var U={};['uMV','uPr','uNM','uAlpha','uClip','uHi','uPick','uRim','uSpec','uPickCol'].forEach(function(k){U[k]=gl.getUniformLocation(prog,k);});
+gl.enableVertexAttribArray(A.p);gl.enableVertexAttribArray(A.n);gl.enableVertexAttribArray(A.c);
+
+parts.forEach(function(p,i){
+  var m=p.mesh,nv=m.pos.length/3,buf=new Float32Array(nv*9),k;
+  for(k=0;k<nv;k++){buf.set([m.pos[k*3],m.pos[k*3+1],m.pos[k*3+2],m.nor[k*3],m.nor[k*3+1],m.nor[k*3+2],m.col[k*3],m.col[k*3+1],m.col[k*3+2]],k*9);}
+  p.vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,p.vbo);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);
+  p.ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,p.ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(m.idx),gl.STATIC_DRAW);
+  p.n=m.idx.length;p.num=i+1;
+  var s=[0,0,0];for(k=0;k<nv;k++){s[0]+=m.pos[k*3];s[1]+=m.pos[k*3+1];s[2]+=m.pos[k*3+2];}
+  p.center=[s[0]/nv,s[1]/nv,s[2]/nv];p.mesh=null;
+  if(nv>65535)console.warn('malha grande',p.id,nv);
+});
+var PBY={};parts.forEach(function(p){PBY[p.id]=p;});
+
+/* matrizes */
+function ident(){var m=new Float32Array(16);m[0]=m[5]=m[10]=m[15]=1;return m;}
+function mul(a,b){var o=new Float32Array(16);for(var c=0;c<4;c++)for(var r=0;r<4;r++){var s=0;for(var k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}return o;}
+function persp(f,a,n,fa){var t=1/Math.tan(f/2),m=new Float32Array(16);m[0]=t/a;m[5]=t;m[10]=(fa+n)/(n-fa);m[11]=-1;m[14]=2*fa*n/(n-fa);return m;}
+function trans(x,y,z){var m=ident();m[12]=x;m[13]=y;m[14]=z;return m;}
+function rotX(a){var m=ident(),c=Math.cos(a),s=Math.sin(a);m[5]=c;m[6]=s;m[9]=-s;m[10]=c;return m;}
+function rotY(a){var m=ident(),c=Math.cos(a),s=Math.sin(a);m[0]=c;m[2]=-s;m[8]=s;m[10]=c;return m;}
+
+var cam={yaw:0,pitch:.05,dist:6.3,t:[0,-.5,0]};
+var state={sel:null,clip:99,auto:false};
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var W=1,H=1,dirty=true,fbo=null,fboTex=null,fboDepth=null,fboW=0,fboH=0;
+
+function effAlpha(p){var l=LBY[p.layer];return l.on?l.a*p.am:0;}
+
+function draw(mode,opaqueOnly,transOnly){
+  var gl_=gl;
+  var rm=mul(rotX(cam.pitch),rotY(cam.yaw));
+  var mv=mul(trans(0,0,-cam.dist),mul(rm,trans(-cam.t[0],-cam.t[1],-cam.t[2])));
+  var pr=persp(38*PI/180,W/H,.3,40);
+  gl_.uniformMatrix4fv(U.uMV,false,mv);gl_.uniformMatrix4fv(U.uPr,false,pr);
+  gl_.uniformMatrix3fv(U.uNM,false,new Float32Array([rm[0],rm[1],rm[2],rm[4],rm[5],rm[6],rm[8],rm[9],rm[10]]));
+  gl_.uniform1f(U.uClip,state.clip);gl_.uniform1f(U.uPick,mode==='pick'?1:0);
+  var list=parts.filter(function(p){var a=effAlpha(p);if(a<=0.01)return false;
+    if(opaqueOnly)return a>=0.98;if(transOnly)return a<0.98;return true;});
+  if(transOnly)list.sort(function(a,b){return ORDER.indexOf(a.layer)-ORDER.indexOf(b.layer);});
+  list.forEach(function(p){
+    gl_.bindBuffer(gl_.ARRAY_BUFFER,p.vbo);
+    gl_.vertexAttribPointer(A.p,3,gl_.FLOAT,false,36,0);gl_.vertexAttribPointer(A.n,3,gl_.FLOAT,false,36,12);gl_.vertexAttribPointer(A.c,3,gl_.FLOAT,false,36,24);
+    gl_.bindBuffer(gl_.ELEMENT_ARRAY_BUFFER,p.ibo);
+    gl_.uniform1f(U.uAlpha,effAlpha(p));gl_.uniform1f(U.uHi,state.sel===p.id?1:0);
+    gl_.uniform1f(U.uRim,p.rim);gl_.uniform1f(U.uSpec,p.spec);
+    gl_.uniform3f(U.uPickCol,p.num/255,0,0);
+    gl_.drawElements(gl_.TRIANGLES,p.n,gl_.UNSIGNED_SHORT,0);
+  });
+}
+function render(){
+  dirty=false;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);
+  gl.clearColor(.07,.082,.106,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);
+  draw('view',true,false);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+  draw('view',false,true);
+  gl.depthMask(true);gl.disable(gl.BLEND);
+}
+function need(){if(!dirty){dirty=true;requestAnimationFrame(frame);}}
+var lastT=0;
+function frame(t){
+  if(state.auto){var dt=Math.min(.05,(t-lastT)/1000||0);cam.yaw+=dt*.6;dirty=true;}
+  lastT=t;
+  if(tween)stepTween(t);
+  if(dirty)render();
+  if(state.auto||tween)requestAnimationFrame(frame);else dirty=false;
+}
+function resize(){
+  var dpr=Math.min(window.devicePixelRatio||1,2),r=canvas.getBoundingClientRect();
+  W=Math.max(1,Math.round(r.width*dpr));H=Math.max(1,Math.round(r.height*dpr));
+  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;}
+  dirty=false;need();
+}
+new ResizeObserver(resize).observe(canvas);
+
+/* seleção por cor */
+function ensureFbo(){
+  if(fbo&&fboW===W&&fboH===H)return;
+  if(!fbo){fbo=gl.createFramebuffer();fboTex=gl.createTexture();fboDepth=gl.createRenderbuffer();}
+  gl.bindTexture(gl.TEXTURE_2D,fboTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+  gl.bindRenderbuffer(gl.RENDERBUFFER,fboDepth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,W,H);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,fboTex,0);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,fboDepth);
+  fboW=W;fboH=H;
+}
+function pickAt(cx,cy){
+  var r=canvas.getBoundingClientRect(),x=Math.floor((cx-r.left)/r.width*W),y=Math.floor((r.bottom-cy)/r.height*H);
+  ensureFbo();gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,W,H);
+  var px=new Uint8Array(4),id=0;
+  for(var pass=0;pass<2&&!id;pass++){
+    gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);
+    draw('pick',pass===0,false);
+    gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);id=px[0];
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  return id?parts[id-1]:null;
+}
+
+/* ============ câmera: gestos e animação ============ */
+var tween=null;
+function flyTo(c,instant){
+  var to={yaw:c.yaw,pitch:c.pitch,dist:c.dist,t:c.t.slice()};
+  var dy=to.yaw-cam.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));to.yaw=cam.yaw+dy;
+  if(instant||reduce){cam.yaw=to.yaw;cam.pitch=to.pitch;cam.dist=to.dist;cam.t=to.t;need();return;}
+  tween={from:{yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist,t:cam.t.slice()},to:to,t0:performance.now()};need();
+}
+function stepTween(now){
+  var k=clamp((now-tween.t0)/450,0,1),e=k*k*(3-2*k),f=tween.from,t=tween.to;
+  cam.yaw=f.yaw+(t.yaw-f.yaw)*e;cam.pitch=f.pitch+(t.pitch-f.pitch)*e;cam.dist=f.dist+(t.dist-f.dist)*e;
+  cam.t=[0,1,2].map(function(i){return f.t[i]+(t.t[i]-f.t[i])*e;});
+  dirty=true;if(k>=1)tween=null;
+}
+var ptrs={},down=null,pinch0=0,dist0=0,hintOff=false;
+function hideHint(){if(!hintOff){hintOff=true;document.getElementById('hint').classList.add('off');}}
+canvas.addEventListener('pointerdown',function(e){
+  canvas.setPointerCapture(e.pointerId);ptrs[e.pointerId]={x:e.clientX,y:e.clientY};tween=null;
+  var ids=Object.keys(ptrs);
+  if(ids.length===1)down={x:e.clientX,y:e.clientY,t:performance.now(),moved:false};
+  if(ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]];pinch0=Math.hypot(a.x-b.x,a.y-b.y);dist0=cam.dist;down=null;}
+});
+canvas.addEventListener('pointermove',function(e){
+  var p=ptrs[e.pointerId];if(!p)return;
+  var ids=Object.keys(ptrs);
+  if(ids.length===1){
+    var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+    if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>6){down.moved=true;hideHint();}
+    if(down&&down.moved){cam.yaw+=dx*.009;cam.pitch=clamp(cam.pitch+dy*.007,-1.3,1.3);need();}
+  }else if(ids.length===2){
+    p.x=e.clientX;p.y=e.clientY;var a=ptrs[ids[0]],b=ptrs[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(pinch0>0){cam.dist=clamp(dist0*pinch0/d,2.2,11);need();hideHint();}
+  }
+});
+function up(e){
+  var had=ptrs[e.pointerId];delete ptrs[e.pointerId];
+  if(had&&down&&!down.moved&&performance.now()-down.t<500&&Object.keys(ptrs).length===0&&e.type==='pointerup'){
+    hideHint();var p=pickAt(e.clientX,e.clientY);if(p)select(p.id,false);else select(null);
+  }
+  if(Object.keys(ptrs).length<2)pinch0=0;
+  if(Object.keys(ptrs).length===0)down=null;
+}
+canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+canvas.addEventListener('wheel',function(e){e.preventDefault();cam.dist=clamp(cam.dist*Math.exp(e.deltaY*.0012),2.2,11);hideHint();need();},{passive:false});
+canvas.addEventListener('keydown',function(e){
+  var k=e.key,s=.12;
+  if(k==='ArrowLeft')cam.yaw-=s;else if(k==='ArrowRight')cam.yaw+=s;else if(k==='ArrowUp')cam.pitch=clamp(cam.pitch-s,-1.3,1.3);else if(k==='ArrowDown')cam.pitch=clamp(cam.pitch+s,-1.3,1.3);
+  else if(k==='+'||k==='=')cam.dist=clamp(cam.dist*.9,2.2,11);else if(k==='-')cam.dist=clamp(cam.dist/.9,2.2,11);else return;
+  e.preventDefault();need();
+});
+
+/* ============ interface ============ */
+var tab='camadas',pane=document.getElementById('pane');
+var presetBox=document.getElementById('presets');
+function applyPreset(pr){
+  LAYERS.forEach(function(l){var v=pr.l[l.k];l.on=v!=null;if(v!=null)l.a=v;});
+  state.clip=99;cutVal=pr.cut||0;if(cutVal)state.clip=1.2-cutVal*1.3;
+  flyTo(pr.cam);renderPane();markPresets(pr.n);need();
+}
+function markPresets(n){[].forEach.call(presetBox.children,function(b){b.setAttribute('aria-pressed',b.dataset.n===n?'true':'false');});}
+PRESETS.forEach(function(pr){
+  var b=document.createElement('button');b.className='chip';b.textContent=pr.n;b.dataset.n=pr.n;b.setAttribute('aria-pressed','false');
+  b.onclick=function(){applyPreset(pr);};presetBox.appendChild(b);
+});
+var cutVal=0;
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+function renderPane(){
+  [].forEach.call(document.querySelectorAll('#tabs .chip'),function(b){b.setAttribute('aria-selected',b.dataset.tab===tab);b.classList.toggle('on',b.dataset.tab===tab);});
+  var h='';
+  if(tab==='camadas'){
+    LAYERS.forEach(function(l){
+      h+='<div class="row"><button class="chip" data-l="'+l.k+'" aria-pressed="'+l.on+'">'+(l.on?'● ':'○ ')+l.n+'</button>'+
+      '<input type="range" min="10" max="100" step="5" value="'+Math.round(l.a*100)+'" data-a="'+l.k+'" aria-label="Opacidade: '+l.n+'" '+(l.on?'':'disabled')+'></div>';
+    });
+    h+='<div class="row"><label for="cut" style="flex:0 0 150px;font-size:16px;color:var(--tx);padding-left:16px">Corte lateral</label><input id="cut" type="range" min="0" max="100" step="5" value="'+Math.round(cutVal*100)+'" aria-label="Corte lateral"></div>';
+    h+='<p class="mut" style="margin-top:10px">Use o corte e gire o modelo de lado para ver o interior. Baixe a opacidade da pele para ver o que há por baixo.</p>';
+  }else if(tab==='partes'){
+    h+='<div class="list">';
+    LAYERS.forEach(function(l){
+      h+='<h3>'+l.n+'</h3>';
+      parts.filter(function(p){return p.layer===l.k;}).forEach(function(p){h+='<button data-p="'+p.id+'"'+(state.sel===p.id?' aria-current="true"':'')+'>'+esc(p.name)+'</button>';});
+    });
+    h+='</div>';
+  }else{
+    var p=PBY[state.sel];
+    if(!p)h+='<h2>Toque numa parte</h2><p class="mut">Toque na cabeça para ver o nome e o que a estrutura faz, ou escolha na aba Estruturas.</p>';
+    else{var t=INFO[p.id]||['',''];h+='<h2>'+esc(p.name)+'</h2><p class="mut">Camada: '+LBY[p.layer].n+'</p><h3>O que é</h3><p>'+esc(t[0])+'</p><h3>Dor de cabeça e saúde</h3><p>'+esc(t[1])+'</p>'+
+      '<p style="margin-top:12px"><button class="chip" id="btnFocus">Centralizar nesta parte</button> <button class="chip" id="btnClear">Limpar seleção</button></p>';}
+    h+='<details class="warn"><summary>Sinais de alerta: procure urgência</summary><p>Dor de cabeça súbita e muito forte (a pior da vida); febre com rigidez no pescoço; fraqueza, formigamento ou queda do rosto de um lado; fala enrolada; perda de visão ou visão dupla; confusão ou desmaio; dor depois de pancada na cabeça; convulsão.</p></details>'+
+      '<p class="mut" style="margin-top:12px">Modelo ilustrativo e simplificado. Não substitui avaliação médica. O app mostra o que você marcou e não afirma causa.</p>';
+  }
+  pane.innerHTML=h;
+}
+pane.addEventListener('click',function(e){
+  var t=e.target.closest('button');if(!t)return;
+  if(t.dataset.l){var l=LBY[t.dataset.l];l.on=!l.on;renderPane();markPresets('');need();}
+  else if(t.dataset.p){select(t.dataset.p,true);}
+  else if(t.id==='btnFocus'){focusSel();}
+  else if(t.id==='btnClear'){select(null);}
+});
+pane.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.dataset&&t.dataset.a){LBY[t.dataset.a].a=t.value/100;markPresets('');need();}
+  else if(t.id==='cut'){cutVal=t.value/100;state.clip=cutVal>0?1.2-cutVal*1.3:99;markPresets('');need();}
+});
+function focusSel(){var p=PBY[state.sel];if(!p)return;flyTo({yaw:cam.yaw,pitch:cam.pitch,dist:Math.min(cam.dist,4.2),t:p.center});}
+function select(id,fromList){
+  state.sel=id;var lab=document.getElementById('sel');
+  if(id){
+    var p=PBY[id],l=LBY[p.layer];if(!l.on){l.on=true;}
+    lab.textContent=p.name;lab.hidden=false;tab='detalhe';
+    if(fromList){focusSel();}
+    document.getElementById('sheet').classList.remove('min');setSheetBtn();
+  }else{lab.hidden=true;}
+  renderPane();need();
+}
+[].forEach.call(document.querySelectorAll('#tabs .chip'),function(b){b.onclick=function(){tab=b.dataset.tab;renderPane();pane.scrollTop=0;};});
+var sheet=document.getElementById('sheet'),btnSheet=document.getElementById('btnSheet');
+function setSheetBtn(){var min=sheet.classList.contains('min');btnSheet.textContent=min?'Painel ▴':'Painel ▾';btnSheet.setAttribute('aria-expanded',!min);}
+btnSheet.onclick=function(){sheet.classList.toggle('min');setSheetBtn();};
+var btnRot=document.getElementById('btnRot');
+btnRot.onclick=function(){state.auto=!state.auto;btnRot.setAttribute('aria-pressed',state.auto);if(state.auto)requestAnimationFrame(frame);};
+document.getElementById('btnReset').onclick=function(){applyPreset(PRESETS[0]);select(null);};
+applyPreset(PRESETS[0]);flyTo(DEF_CAM,true);
+resize();
+window.__cab={cam:cam,state:state,select:select,parts:parts,applyPreset:applyPreset,PRESETS:PRESETS,need:need};
+})();
+</script>
+</body>
+</html>
