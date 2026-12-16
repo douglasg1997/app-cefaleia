@@ -1,3 +1,4 @@
+import { normalizarRegioes } from "../regioes";
 import { addDays, dayKey, type Crisis, type Profile } from "./api";
 import { gravarLocal, lerLocal } from "./store";
 
@@ -10,7 +11,13 @@ const dados: { perfil: Profile; crises: Crisis[] } = {
 };
 function lerDados() {
   const salvo = lerLocal(chave);
-  if (salvo) Object.assign(dados, JSON.parse(salvo));
+  if (!salvo) return;
+  Object.assign(dados, JSON.parse(salvo));
+  for (const c of dados.crises) {
+    c.sides ??= c.side ? [c.side] : [];
+    c.pain_type_other ??= null;
+    c.irradiation_other ??= null;
+  }
 }
 if (!local) { try { lerDados(); } catch { /* Prévia em memória. */ } }
 
@@ -19,10 +26,12 @@ function adicionar(campos: Partial<Crisis>) {
   const c: Crisis = {
     id: Math.max(Date.now(), ...dados.crises.map(item => item.id + 1)),
     day: dayKey(agora), at: agora.toISOString(), duration_min: null, intensity: null,
-    side: null, pain_type: null, irradiation: [], symptoms: [], medication: null,
+    side: null, sides: [], pain_type: null, pain_type_other: null, irradiation_other: null, irradiation: [], symptoms: [], medication: null,
     med_relief: null, sleep_hours: null, stress: null, habits: [], foods: [],
     foods_other: null, notes: null, ...campos
   };
+  c.sides = normalizarRegioes(campos.sides ?? (c.side ? [c.side] : []));
+  c.side = c.sides[0] ?? null;
   dados.crises.unshift(c);
   return c;
 }
@@ -56,7 +65,15 @@ export function consultar(path: string, method: string, body: unknown) {
     else {
       const c = dados.crises.find(c => c.id === id);
       if (!c) throw new Error("Registro não encontrado.");
-      resposta = Object.assign(c, body);
+      const patch = body as Partial<Crisis>;
+      Object.assign(c, patch);
+      if (patch.sides || "side" in patch) {
+        c.sides = normalizarRegioes(patch.sides ?? (c.side ? [c.side] : []));
+        c.side = c.sides[0] ?? null;
+      }
+      if (c.pain_type !== "outro") c.pain_type_other = null;
+      if (!c.irradiation.includes("outro")) c.irradiation_other = null;
+      resposta = c;
     }
   }
   if (anterior) {

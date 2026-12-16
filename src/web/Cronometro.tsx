@@ -18,7 +18,7 @@ export function Cronometro({ crisis, onEditar, onEncerrar, busy }: Props) {
   const min = Math.floor(seg / 60);
   const lin = (rot: string, val: string, passo: number) => (
     <li><button type="button" className="linha-edit" onClick={() => onEditar(passo)}>
-      {passo === 3 ? <IconRemedio/> : pulso ? <IconTermometro/> : passo === 2 ? <IconCrises/> : <IconPulso/>}
+      {passo === 4 ? <IconRemedio/> : pulso ? <IconTermometro/> : passo === 2 ? <IconCrises/> : <IconPulso/>}
       {pulso ? <><span>{val === "Adicionar" ? "Adicionar " + rot.toLowerCase() : rot + " · " + val}</span><IconAvancar/></> :
         <><span>{rot}</span><strong>{val}</strong><IconEditar/></>}
     </button></li>
@@ -37,7 +37,7 @@ export function Cronometro({ crisis, onEditar, onEncerrar, busy }: Props) {
       <ul className="linhas">
         {!pulso && lin("Intensidade", crisis.intensity == null ? "Adicionar" : FAIXA_ROTULO[faixaDe(crisis.intensity)], 0)}
         {lin("Sintomas", sint ? `${sint} marcado${sint > 1 ? "s" : ""}` : "Adicionar", 2)}
-        {lin("Medicação", med || "Adicionar", 3)}
+        {lin("Medicação", med || "Adicionar", 4)}
       </ul>
       <button type="button" className="primary grande" disabled={busy} onClick={onEncerrar}>{!pulso && <IconPausa/>}{busy ? "Encerrando..." : "Encerrar crise"}</button>
     </section>

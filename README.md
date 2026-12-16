@@ -29,7 +29,7 @@ React + Vite (PWA) no front. Cloudflare Workers + D1 no servidor.
 ## Telas (design v3)
 - **Início**: saudação, ilustração do tema, "N dias sem crise", botão "Registrar enxaqueca agora" (1 toque), faixa da semana, última crise. Com crise em andamento (sem duração, hora real, últimas 24 h) mostra o cronômetro circular, linhas Intensidade/Sintomas/Medicação e "Encerrar crise"; depois, o cartão "Registro salvo".
 - **Bottom sheet** após registrar: hora editável, Leve/Moderada/Forte, Salvar, "Agora não", Desfazer (10 s) e "Detalhar tudo".
-- **Assistente de detalhes** (7 passos): intensidade, onde dói (rosto), sintomas, duração e remédio, gatilhos, alimentos, observações e revisão.
+- **Assistente de detalhes** (8 passos): intensidade, onde dói (rosto), sintomas, duração, medicação, gatilhos, alimentos, observações e revisão.
 - **Histórico**, **Resumo** e **Perfil** (seletor de tema Noite/Pulso/Brisa e animações Ligadas/Desligadas). Tema via atributo `data-tema` e animações via `data-anim` no `<html>`.
 - Editar a hora do registro envia `at` no PATCH; o worker precisa aceitar `at` e `day`.
 

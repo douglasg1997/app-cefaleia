@@ -1,3 +1,4 @@
+import { normalizarRegioes, REGIOES } from "../regioes";
 import { Hono } from "hono";
 
 type Env = { DB: D1Database; JWT_SECRET: string };
@@ -131,12 +132,13 @@ app.put("/api/profile", async (c) => {
 });
 
 const ENUMS = {
-  side: ["esquerdo", "direito", "ambos", "frontal", "topo", "nuca"],
-  pain_type: ["pulsatil", "pressao", "queimacao", "pontada"],
+  side: REGIOES,
+  pain_type: ["pulsatil", "pressao", "queimacao", "pontada", "outro"],
   med_relief: ["sim", "parcial", "nao"],
 } as const;
 const LISTS = {
-  irradiation: ["olho", "ouvido", "face", "mandibula", "dente", "pescoco", "ombro"],
+  sides: REGIOES,
+  irradiation: ["olho", "ouvido", "face", "mandibula", "dente", "pescoco", "ombro", "outro"],
   symptoms: ["nausea", "vomito", "fotofobia", "fonofobia", "osmofobia", "aura", "tontura"],
   habits: ["sono_ruim", "jejum", "pouca_agua", "excesso_cafe", "alcool", "tela", "exercicio",
     "menstruacao", "clima", "cheiro", "barulho", "luz"],
@@ -146,9 +148,9 @@ const LISTS = {
 const INT_FIELDS: Record<string, [number, number]> = {
   intensity: [0, 10], duration_min: [0, 4320], stress: [0, 10],
 };
-const TEXT_FIELDS: Record<string, number> = { medication: 200, foods_other: 200, notes: 1000 };
+const TEXT_FIELDS: Record<string, number> = { pain_type_other: 200, irradiation_other: 200, medication: 200, foods_other: 200, notes: 1000 };
 const LIST_KEYS = Object.keys(LISTS);
-const SELECT = "id, day, at, duration_min, intensity, side, pain_type, irradiation, symptoms, medication, " +
+const SELECT = "id, day, at, duration_min, intensity, side, sides, pain_type, pain_type_other, irradiation, irradiation_other, symptoms, medication, " +
   "med_relief, sleep_hours, stress, habits, foods, foods_other, notes";
 
 type Row = Record<string, unknown>;
@@ -198,6 +200,13 @@ function parseCrise(b: Row, patch: boolean): Parsed {
       return { ok: false, error: `Campo inválido: ${k}.` };
     cols[k] = JSON.stringify([...new Set(v as string[])]);
   }
+  if (has("sides") || has("side")) {
+    const regioes = normalizarRegioes(has("sides") ? (b.sides as string[] | null) ?? [] : cols.side ? [String(cols.side)] : []);
+    cols.sides = JSON.stringify(regioes);
+    cols.side = regioes[0] ?? null;
+  }
+  if ("pain_type" in cols && cols.pain_type !== "outro") cols.pain_type_other = null;
+  if ("irradiation" in cols && !JSON.parse(String(cols.irradiation)).includes("outro")) cols.irradiation_other = null;
   return { ok: true, cols };
 }
 

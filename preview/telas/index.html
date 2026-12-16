@@ -55,10 +55,10 @@ footer{text-align:center;color:#bdc3ce;font-size:14px;padding-bottom:22px}
 </main>
 <script>
 const telas = {
-historico:'Histórico',resumo:'Resumo',perfil:'Perfil',intensidade:'1 · Intensidade',local:'2 · Localização',sintomas:'3 · Sintomas',medicacao:'4 · Duração e remédio',gatilhos:'5 · Gatilhos e hábitos',alimentos:'6 · Alimentos',revisao:'7 · Observações e revisão',login:'Entrar',cadastro:'Criar conta'
+historico:'Histórico',resumo:'Resumo',perfil:'Perfil',intensidade:'1 · Intensidade',local:'2 · Localização',sintomas:'3 · Sintomas',duracao:'4 · Duração',medicacao:'5 · Medicação',gatilhos:'6 · Gatilhos e hábitos',alimentos:'7 · Alimentos',revisao:'8 · Observações e revisão',login:'Entrar',cadastro:'Criar conta'
 };
 const temas=[['brisa','Brisa','#e8d7b8'],['noite','Lume','#c4a6fc'],['pulso','Pulso','#96f3ca']];
-const ids=Object.keys(telas),longas=['historico','resumo','perfil','local','gatilhos','revisao'];
+const ids=Object.keys(telas),longas=['historico','resumo','perfil','intensidade','local','gatilhos','revisao'];
 const $=id=>document.getElementById(id);
 let inteira=false;
 for(const id of ids)$('lista').add(new Option(telas[id],id));

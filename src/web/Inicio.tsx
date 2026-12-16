@@ -102,8 +102,8 @@ export function Inicio({ k, folha, perfil, onSheet, onAssistente, onHistorico, s
           <p>{fmtTime(salvo.at)}{salvo.intensity != null && ` · Dor ${FAIXA_ROTULO[faixaDe(salvo.intensity)].toLowerCase()} ${salvo.intensity}/10`}{salvo.duration_min != null && ` · ${fmtDuration(salvo.duration_min)}`}</p>
           <div className="atalhos">
             <button type="button" className="secondary" onClick={() => onAssistente(salvo, 2)}>Adicionar sintomas</button>
-            <button type="button" className="secondary" onClick={() => onAssistente(salvo, 3)}>Adicionar medicação</button>
-            <button type="button" className="secondary" onClick={() => onAssistente(salvo, 4)}>Adicionar gatilhos</button>
+            <button type="button" className="secondary" onClick={() => onAssistente(salvo, 4)}>Adicionar medicação</button>
+            <button type="button" className="secondary" onClick={() => onAssistente(salvo, 5)}>Adicionar gatilhos</button>
           </div>
         </section>
       )}

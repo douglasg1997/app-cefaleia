@@ -27,11 +27,11 @@ main:has(.assistente) {padding-bottom:0}
 .mapa .arte-rosto:nth-child(2) {position:absolute;inset:0;transform:scaleX(-1)}
 .mapa .arte-rosto {width:100%}
 .mapa i {position:absolute;width:25%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(#ff8f4255 0 16%,#ffa05b33 17% 24%);top:16%;left:53%;display:none;z-index:1}
-.mapa:is(.esquerdo,.ambos,.direito,.frontal,.topo,.nuca) i:last-child,.mapa.ambos i:first-of-type {display:block}
-.mapa.direito i,.mapa.ambos i:first-of-type {left:22%}
-.mapa:is(.frontal,.topo,.nuca) i {left:37.5%}
-.mapa.topo i {top:-7%}
-.mapa.nuca i {top:72%}
+.mapa i {display:block}
+.mapa i.direito {left:22%}
+.mapa i:is(.frontal,.topo,.nuca) {left:37.5%}
+.mapa i.topo {top:-7%}
+.mapa i.nuca {top:72%}
 .radio {background:none;border-radius:40px;gap:16px;font-size:19px}
 .radio.on,.sint.on {background:var(--card-2)}
 [data-tema=brisa] :is(.radio.on,.sint.on) {background:linear-gradient(125deg,#e2e3c4,#cfd6ab);border:1px solid #bfc69e}

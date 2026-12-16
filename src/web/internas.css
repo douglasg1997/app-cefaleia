@@ -170,7 +170,7 @@ main.interna {max-width:540px;padding: max(18px,env(safe-area-inset-top)) 18px c
 .assistente:not(.rapido) .chips .chip.on {font-weight:600}
 .assistente[data-passo="3"] .ass-corpo>.chips:first-of-type {grid-template-columns:repeat(4,minmax(0,1fr))}
 .assistente[data-passo="3"] .ass-corpo>.chips:first-of-type .chip:last-child {grid-column:1/-1}
-.assistente[data-passo="3"] .ass-corpo>.chips:last-child {grid-template-columns:repeat(3,minmax(0,1fr))}
+.assistente[data-passo="4"] .ass-corpo>.chips {grid-template-columns:repeat(3,minmax(0,1fr))}
 .assistente:not(.rapido) .chips .chip.on span {position:absolute;right:9px;top:4px;font-size:13px;line-height:1}
 .assistente:not(.rapido) .ass-corpo details .chip:last-child:nth-child(odd) {grid-column:1/-1}
 .assistente:not(.rapido) details summary {list-style:none;display:flex;align-items:center;justify-content:space-between}
@@ -182,6 +182,30 @@ main.interna {max-width:540px;padding: max(18px,env(safe-area-inset-top)) 18px c
 .assistente:not(.rapido) .ass-corpo .sint {border-width:1px}
 .interna .cadastro .pair label {min-width:0}
 @media(max-width:362px){.assistente:not(.rapido) .chips .chip {font-size:14px}.acesso .cabecalho h1{font-size:32px}.interna .cadastro input {padding-inline:8px}}
+/* Seleção simultânea, campos complementares e alvos fixos. */
+.assistente .radios.regioes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0}
+.assistente .regioes .radio {min-height:54px;padding:8px 12px;gap:9px;line-height:1.2;font-size:clamp(15px,4.1cqw,18px);text-align:left;border-radius:17px}
+.marca-regiao {width:21px;height:21px;flex:none;display:grid;place-items:center;border:1.5px solid var(--muted);border-radius:7px}
+.radio.on .marca-regiao {background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.marca-regiao svg {width:18px;height:18px;stroke-width:3}
+.escolha {text-align:center}
+.assistente details label {margin-top:14px}
+.assistente:not(.rapido) .stepper {display:grid;grid-template-columns:56px minmax(70px,1fr) 56px 74px;gap:6px}
+.stepper span {min-width:0}
+.stepper .link:disabled {visibility:hidden}
+.assistente:not(.rapido) .chips.ilustradas .chip {display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;text-align:left;column-gap:10px;min-height:60px;padding:10px 14px 10px 12px}
+.ilustradas .chip svg {color:var(--accent)}
+.ilustradas .chip.on svg {color:inherit}
+.assistente:not(.rapido) .ilustradas .chip.on span {top:4px;right:6px}
+.assistente:not(.rapido) .tempos .chip {padding:14px 3px}
+@media(max-width:380px) {
+  .assistente .regioes .radio {font-size:14px;gap:6px;padding:7px}
+  .assistente:not(.rapido) .chips.ilustradas .chip {column-gap:5px;grid-template-columns:20px 1fr;padding-inline:6px;min-height:64px;font-size:14px}
+  .ilustradas svg {width:20px}
+  .assistente:not(.rapido) .stepper {grid-template-columns:48px 1fr 48px 64px;gap:4px}
+  .stepper button:not(.link) {width:48px}
+  .stepper .link {padding-inline:0;font-size:15px}
+}
 @media(max-width:380px) {
   main.interna {padding-inline:12px}
   .interna .card {padding:14px}

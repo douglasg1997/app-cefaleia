@@ -1,24 +1,25 @@
+import { alternarRegiao } from "../regioes";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { api, Crisis, dayKey, fmtDay, fmtDuration, Profile } from "./api";
 import { Chip } from "./Chip";
 import { ChipsMulti, ChipsSingle } from "./Chips";
 import { HoraPicker } from "./HoraPicker";
 import { Navegacao, Tab } from "./Navegacao";
-import { IconPulso, IconLocal, IconCrises, IconRemedio, IconOndas, IconPrato, IconMenu, IconDesfazer, IconSeta, IconAvancar, IconEditar, IconFechar, IconCheck } from "./Icons";
+import { IconRelogio, IconPulso, IconLocal, IconCrises, IconRemedio, IconOndas, IconPrato, IconMenu, IconDesfazer, IconSeta, IconAvancar, IconEditar, IconFechar, IconCheck } from "./Icons";
 import { IconeSintoma } from "./ilustracoes/IconesSintomas";
 import { Arte } from "./Arte";
 import { useTema } from "./theme";
 import { Rosto } from "./ilustracoes/Rosto";
-import { FAIXA_ROTULO, faixaDe, horaLocal, semHora } from "./logic";
-import { ALIMENTOS, ALIVIOS, HABITOS, IRRADIACOES, LADOS, rotulo, rotulos, SINTOMAS, TIPOS_DOR } from "./opcoes";
+import { emAndamento, FAIXA_ROTULO, faixaDe, horaLocal, semHora } from "./logic";
+import { tipoDor, irradiacao, ALIMENTOS, ALIVIOS, HABITOS, IRRADIACOES, LADOS, rotulo, rotulos, SINTOMAS, TIPOS_DOR } from "./opcoes";
 import { Pergunta } from "./Pergunta";
 import { Scale } from "./Scale";
 import { Titulo } from "./Section";
 import { Stepper } from "./Stepper";
 
 type Props = { navegar: (t: Tab) => void; desfazer?: () => void; crisis: Crisis; passoInicial?: number; onClose: (changed: boolean) => void };
-const TITULOS = ["Intensidade da dor", "Onde dói?", "O que você sente?", "Duração e remédio", "Gatilhos e hábitos", "Alimentos", "Observações"];
-const ICONES = [IconPulso, IconLocal, IconCrises, IconRemedio, () => <IconOndas n={2}/>, IconPrato, IconEditar];
+const TITULOS = ["Intensidade da dor", "Onde dói?", "O que você sente?", "Duração da crise", "Medicação", "Gatilhos e hábitos", "Alimentos", "Observações"];
+const ICONES = [IconPulso, IconLocal, IconCrises, IconRelogio, IconRemedio, () => <IconOndas n={2}/>, IconPrato, IconEditar];
 const DURACOES: [number, string][] = [[15, "15 min"], [30, "30 min"], [60, "1 h"], [120, "2 h"], [180, "3 h"], [360, "6 h"], [720, "12 h"], [1440, "1 dia"]];
 const text = (s: string) => s.trim() || null;
 type SetFn = <K extends keyof Crisis>(k: K, v: Crisis[K]) => void;
@@ -50,28 +51,38 @@ function Intensidade({ c, set }: { c: Crisis; set: SetFn }) {
         <button type="button" className="redondo" aria-label="Aumentar intensidade" onClick={() => mover(1)}>+</button>
       </div>
       <div className="scale-labels" aria-hidden="true"><span>0 = sem dor</span><span>10 = pior dor</span></div>
-      <details><summary>Tipo de dor</summary>
-      <ChipsSingle options={TIPOS_DOR} value={c.pain_type} onChange={(x) => set("pain_type", x)} /></details>
+      <details open={c.pain_type === "outro"}><summary>Tipo de dor</summary>
+      <ChipsSingle options={TIPOS_DOR} value={c.pain_type} onChange={(x) => set("pain_type", x)} />
+      {c.pain_type === "outro" && <label>Outro tipo de dor<input maxLength={200} placeholder="Descreva como é a dor" value={c.pain_type_other ?? ""} onChange={e => set("pain_type_other", e.target.value)}/></label>}
+      </details>
     </>
   );
 }
 
 function Onde({ c, set, rapido }: { c: Crisis; set: SetFn; rapido: boolean }) {
   const brisa = useTema() === "brisa";
-  const extras = ["frontal", "topo"];
-  const aberto = !brisa || !rapido || extras.includes(c.side ?? "");
+  const simples = c.sides.length === 1 ? c.sides[0] : "";
+  const pontos = c.sides.flatMap(id => id === "ambos" ? ["esquerdo","direito"] : [id]);
   return (
     <>
-      {brisa ? <div className={"mapa " + (c.side ?? "")}><Arte nome="rosto" /><Arte nome="rosto" /><i/><i/></div> : <Rosto lado={c.side} />}
-      <div role="radiogroup" aria-label="Onde dói" className="radios">
-        {LADOS.filter(o => aberto || !extras.includes(o.id)).map((o) => (
-          <button key={o.id} type="button" role="radio" aria-checked={c.side === o.id} className={`radio ${c.side === o.id ? "on" : ""}`} onClick={() => set("side", c.side === o.id ? null : o.id)}>
-            <span className="bola" aria-hidden="true" />{o.label}
-          </button>
-        ))}
+      {brisa ? <div className={"mapa " + simples} aria-hidden="true">
+        <Arte nome="rosto" /><Arte nome="rosto" />
+        {pontos.map(id => <i key={id} className={id}/>)}
+      </div> : <Rosto lados={c.sides} />}
+      <p className="hint solto escolha">Você pode marcar mais de uma região.</p>
+      <div role="group" aria-label="Onde dói" className="radios regioes">
+        {LADOS.map(o => {
+          const on = c.sides.includes(o.id);
+          return <button key={o.id} type="button" aria-pressed={on} className={on ? "radio on" : "radio"}
+            onClick={() => set("sides", alternarRegiao(c.sides, o.id))}>
+            <span className="marca-regiao" aria-hidden="true">{on && <IconCheck/>}</span>{o.label}
+          </button>;
+        })}
       </div>
-      <details><summary>Irradiou para?</summary>
-      <ChipsMulti options={IRRADIACOES} value={c.irradiation} onChange={(x) => set("irradiation", x)} /></details>
+      <details open={!rapido && c.irradiation.length > 0}><summary>Irradiou para?</summary>
+      <ChipsMulti options={IRRADIACOES} value={c.irradiation} onChange={(x) => set("irradiation", x)} />
+      {c.irradiation.includes("outro") && <label>Outro local de irradiação<input maxLength={200} placeholder="Para onde a dor se espalhou?" value={c.irradiation_other ?? ""} onChange={e => set("irradiation_other", e.target.value)}/></label>}
+      </details>
     </>
   );
 }
@@ -99,19 +110,34 @@ function Sente({ c, set }: { c: Crisis; set: SetFn }) {
 }
 
 function Duracao({ c, set }: { c: Crisis; set: SetFn }) {
+  const ativa = emAndamento([{ ...c, duration_min: null }], new Date()) !== null;
   return (
     <>
-      <Titulo t="Quanto tempo durou" />
-      <div className="chips">
+      <Titulo t="Quanto tempo a dor durou?" />
+      <div className="chips tempos">
         {DURACOES.map(([m, l]) => <Chip key={m} on={c.duration_min === m} onClick={() => set("duration_min", m)}>{l}</Chip>)}
-        <Chip on={c.duration_min == null} onClick={() => set("duration_min", null)}>Ainda em andamento</Chip>
+        <Chip on={c.duration_min == null} onClick={() => set("duration_min", null)}>{ativa ? "Ainda estou com dor" : "Não sei a duração"}</Chip>
       </div>
-      <label>Ou em minutos<span className="hint">Até 4.320 minutos. Deixe em branco se a crise continua ou se não souber.</span>
-        <input type="number" inputMode="numeric" min={0} max={4320} value={c.duration_min ?? ""} onChange={(e) => set("duration_min", e.target.value === "" ? null : Math.min(4320, Math.max(0, Math.round(Number(e.target.value)))))} />
+      <label>Outra duração, em minutos
+        <input type="number" inputMode="numeric" min={0} max={4320} placeholder="Ex.: 90" value={c.duration_min ?? ""}
+          onChange={e => set("duration_min", e.target.value === "" ? null : Math.min(4320, Math.max(0, Math.round(Number(e.target.value)))))} />
       </label>
-      <label>Qual remédio tomou<input maxLength={200} value={c.medication ?? ""} onChange={(e) => set("medication", e.target.value)} /></label>
-      <Titulo t="Melhorou?" />
-      <ChipsSingle options={ALIVIOS} value={c.med_relief} onChange={(x) => set("med_relief", x)} />
+      <p className="hint solto" aria-live="polite">{c.duration_min == null
+        ? ativa ? "Você pode encerrar a crise na tela inicial quando a dor passar." : "Se lembrar depois, você pode editar o registro."
+        : "Duração registrada: " + fmtDuration(c.duration_min) + (c.duration_min >= 60 && c.duration_min % 60 ? " min" : "") + "."}</p>
+    </>
+  );
+}
+
+function Medicacao({ c, set }: { c: Crisis; set: SetFn }) {
+  return (
+    <>
+      <label>Qual remédio você tomou?
+        <input maxLength={200} placeholder="Nome do remédio" value={c.medication ?? ""} onChange={e => set("medication", e.target.value)} />
+      </label>
+      <Titulo t="A dor melhorou depois do remédio?" />
+      <ChipsSingle options={ALIVIOS} value={c.med_relief} onChange={x => set("med_relief", x)} />
+      <p className="hint solto">Se não tomou remédio, pode pular esta etapa.</p>
     </>
   );
 }
@@ -121,7 +147,7 @@ function Gatilhos({ c, sex, set }: { c: Crisis; sex: string | null; set: SetFn }
   return (
     <>
       <Titulo t="Hábitos e ambiente" />
-      <ChipsMulti options={habitos} value={c.habits} onChange={(x) => set("habits", x)} />
+      <ChipsMulti icones options={habitos} value={c.habits} onChange={(x) => set("habits", x)} />
       <Titulo t="Sono" apoio="Horas dormidas na noite anterior" />
       <Stepper label="Horas de sono" value={c.sleep_hours} onChange={(x) => set("sleep_hours", x)} min={0} max={24} step={0.5} start={7} unit="h" />
       <Titulo t="Estresse" apoio="Nas 24 h antes, de 0 a 10" />
@@ -134,7 +160,7 @@ function Alimentos({ c, set }: { c: Crisis; set: SetFn }) {
   return (
     <>
       <p className="hint solto">O que você consumiu nas 24 horas antes da crise?</p>
-      <ChipsMulti options={ALIMENTOS} value={c.foods} onChange={(x) => set("foods", x)} />
+      <ChipsMulti icones options={ALIMENTOS} value={c.foods} onChange={(x) => set("foods", x)} />
       {c.foods.includes("outro") && <label>Qual outro alimento<input maxLength={200} value={c.foods_other ?? ""} onChange={(e) => set("foods_other", e.target.value)} /></label>}
     </>
   );
@@ -143,8 +169,8 @@ function Alimentos({ c, set }: { c: Crisis; set: SetFn }) {
 function Revisao({ c }: { c: Crisis }) {
   const l: [string, string][] = [
     ["Intensidade", c.intensity == null ? "" : `${c.intensity}/10 · ${FAIXA_ROTULO[faixaDe(c.intensity)]}`],
-    ["Tipo de dor", rotulo(TIPOS_DOR, c.pain_type)], ["Onde dói", rotulo(LADOS, c.side)], ["Irradiou para", rotulos(IRRADIACOES, c.irradiation)],
-    ["Sintomas", rotulos(SINTOMAS, c.symptoms)], ["Duração", c.duration_min == null ? "Em andamento ou não sei" : fmtDuration(c.duration_min)],
+    ["Tipo de dor", tipoDor(c)], ["Onde dói", rotulos(LADOS, c.sides)], ["Irradiou para", irradiacao(c)],
+    ["Sintomas", rotulos(SINTOMAS, c.symptoms)], ["Duração", c.duration_min == null ? (emAndamento([c], new Date()) ? "Em andamento" : "Não informada") : fmtDuration(c.duration_min)],
     ["Remédio", [c.medication?.trim(), c.med_relief ? `melhorou: ${rotulo(ALIVIOS, c.med_relief).toLowerCase()}` : ""].filter(Boolean).join(" · ")],
     ["Hábitos", rotulos(HABITOS, c.habits)], ["Sono", c.sleep_hours == null ? "" : `${String(c.sleep_hours).replace(".", ",")} h`], ["Estresse", c.stress == null ? "" : `${c.stress}/10`],
     ["Alimentos", [rotulos(ALIMENTOS, c.foods), c.foods.includes("outro") && c.foods_other].filter(Boolean).join(" · ")]
@@ -183,7 +209,9 @@ export function Assistente({ navegar, desfazer, crisis, passoInicial = 0, onClos
   async function salvar() {
     setBusy(true); setMsg("");
     const body: Record<string, unknown> = {
-      duration_min: c.duration_min, intensity: c.intensity, side: c.side, pain_type: c.pain_type,
+      duration_min: c.duration_min, intensity: c.intensity, sides: c.sides, pain_type: c.pain_type,
+      pain_type_other: c.pain_type === "outro" ? text(c.pain_type_other ?? "") : null,
+      irradiation_other: c.irradiation.includes("outro") ? text(c.irradiation_other ?? "") : null,
       irradiation: c.irradiation, symptoms: c.symptoms, medication: text(c.medication ?? ""), med_relief: c.med_relief,
       sleep_hours: c.sleep_hours, stress: c.stress, habits: c.habits, foods: c.foods,
       foods_other: c.foods.includes("outro") ? text(c.foods_other ?? "") : null, notes: text(c.notes ?? "")
@@ -201,7 +229,7 @@ export function Assistente({ navegar, desfazer, crisis, passoInicial = 0, onClos
   };
   const corpo: ReactNode[] = [
     <Intensidade c={c} set={set} />, <Onde c={c} set={set} rapido={rapido} />, <Sente c={c} set={set} />, <Duracao c={c} set={set} />,
-    <Gatilhos c={c} sex={sex} set={set} />, <Alimentos c={c} set={set} />,
+    <Medicacao c={c} set={set} />, <Gatilhos c={c} sex={sex} set={set} />, <Alimentos c={c} set={set} />,
     <>
       <label>Anotações<textarea rows={4} maxLength={1000} value={c.notes ?? ""} onChange={(e) => set("notes", e.target.value)} /></label>
       <Revisao c={c} />

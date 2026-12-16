@@ -1,6 +1,6 @@
 /** A esquerda da pessoa fica à direita na vista frontal. */
-export function Rosto({ lado }: { lado: string | null }) {
-  const nuca = lado === "nuca";
+export function Rosto({ lados }: { lados: string[] }) {
+  const nuca = lados.length === 1 && lados[0] === "nuca";
   const pontos: Record<string, number[][]> = {
     esquerdo: [[181,78]], direito: [[99,78]], ambos: [[99,78],[181,78]],
     frontal: [[140,66]], topo: [[140,25]], nuca: [[140,173]]
@@ -22,7 +22,7 @@ export function Rosto({ lado }: { lado: string | null }) {
         <path d="M91 88Q107 75 126 88Q135 96 132 117M152 89Q170 74 189 88M96 105Q108 112 122 105M158 105Q172 112 184 105M133 124Q140 127 147 124M125 141Q140 138 155 141M132 147Q140 150 148 147"/>
       </>}
     </g>
-    {(pontos[lado ?? ""] ?? []).map(([x,y]) => <g key={x} className="regiao">
+    {lados.flatMap(lado => pontos[lado] ?? []).map(([x,y]) => <g key={x + "-" + y} className="regiao">
       <circle cx={x} cy={y} r="42" fill="url(#foco-dor)"/>
       {[12,22,31].map(r => <circle key={r} cx={x} cy={y} r={r} fill="none" stroke="var(--accent)" strokeOpacity=".52"/>)}
     </g>)}

@@ -43,7 +43,7 @@ preview/diario-enxaqueca.html   prévia autocontida (localStorage), mesma UX; é
 - `App.tsx` abas Início, Histórico, Resumo, Perfil; `Auth.tsx` login/cadastro.
 - `Inicio.tsx` saudação, "N dias sem crise", botão grande, crise em andamento (`Cronometro.tsx`), faixa da semana (`WeekStrip.tsx`).
 - `Sheet.tsx` folha inferior pós-registro (dor Leve/Moderada/Forte, editar hora com `HoraPicker.tsx`, desfazer).
-- `Assistente.tsx` detalhes em 7 passos (intensidade, onde dói com `ilustracoes/Rosto.tsx`, sintomas, duração e remédio, gatilhos, alimentos, observações e revisão).
+- `Assistente.tsx` detalhes em 8 passos (intensidade, onde dói com `ilustracoes/Rosto.tsx`, sintomas, duração, medicação, gatilhos, alimentos, observações e revisão).
 - `Historico.tsx`, `DayCard.tsx`, `CrisisRow.tsx` lista e edição por dia.
 - `Resumo.tsx`, `ResumoCorpo.tsx`, `CardsResumo.tsx`, `Gatilhos.tsx`, `GraficosPadrao.tsx`, `Distribuicoes.tsx`, `EficaciaRemedio.tsx`, `BarChart.tsx`, `csv.ts`.
 - Lógica pura e testável com Node: `stats.ts`, `logic.ts` (rodar com `node --experimental-strip-types`).

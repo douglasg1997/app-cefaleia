@@ -8,7 +8,7 @@ export function Stepper({ value, onChange, min, max, step, start, unit, label }:
       <button type="button" aria-label="Diminuir" onClick={() => mover(-step)}>−</button>
       <span>{value == null ? "—" : `${String(value).replace(".", ",")} ${unit}`}</span>
       <button type="button" aria-label="Aumentar" onClick={() => mover(step)}>+</button>
-      {value != null && <button type="button" className="link" onClick={() => onChange(null)}>Limpar</button>}
+      <button type="button" className="link" disabled={value == null} onClick={() => onChange(null)}>Limpar</button>
     </div>
   );
 }

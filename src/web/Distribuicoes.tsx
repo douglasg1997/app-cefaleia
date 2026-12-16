@@ -6,7 +6,7 @@ import { distribution } from "./stats";
 export function Distribuicoes({ list }: { list: Crisis[] }) {
   return (
     <div className="cols">
-      <DistList title="Lado da dor" options={LADOS} rows={distribution(list, "side")} />
+      <DistList title="Regiões da dor" options={LADOS} rows={distribution(list, "sides")} />
       <DistList title="Irradiação" options={IRRADIACOES} rows={distribution(list, "irradiation")} />
       <DistList title="Tipo de dor" options={TIPOS_DOR} rows={distribution(list, "pain_type")} />
       <DistList title="Sintomas" options={SINTOMAS} rows={distribution(list, "symptoms")} />

@@ -83,11 +83,15 @@ export function perHourBand(list: Crisis[]): { buckets: Bucket[]; noTime: number
 }
 
 /** Contagem de cada id (campo lista ou campo unico) entre as crises, ordenada. */
-export function distribution(list: Crisis[], field: "side" | "pain_type" | "irradiation" | "symptoms"): { id: string; count: number; pct: number }[] {
+export function distribution(list: Crisis[], field: "sides" | "pain_type" | "irradiation" | "symptoms"): { id: string; count: number; pct: number }[] {
   const counts = new Map<string, number>();
   for (const c of list) {
     const v = c[field];
-    for (const id of Array.isArray(v) ? v : v ? [v] : []) counts.set(id, (counts.get(id) ?? 0) + 1);
+    for (const id of new Set(Array.isArray(v) ? v : v ? [v] : [])) {
+      const outro = field === "pain_type" ? c.pain_type_other : field === "irradiation" ? c.irradiation_other : null;
+      const chave = id === "outro" && outro?.trim() ? "Outro · " + outro.trim() : id;
+      counts.set(chave, (counts.get(chave) ?? 0) + 1);
+    }
   }
   return [...counts].map(([id, count]) => ({ id, count, pct: list.length ? (count / list.length) * 100 : 0 })).sort((a, b) => b.count - a.count);
 }
