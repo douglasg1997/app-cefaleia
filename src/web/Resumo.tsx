@@ -6,7 +6,7 @@ import { ResumoCorpo } from "./ResumoCorpo";
 
 const PERIODOS = [30, 90, 365];
 
-export function Resumo({ onIrParaCrises }: { onIrParaCrises: () => void }) {
+export function Resumo({ onIrParaInicio }: { onIrParaInicio: () => void }) {
   const [days, setDays] = useState(30);
   const [all, setAll] = useState<Crisis[] | null>(null);
   const [err, setErr] = useState("");
@@ -30,7 +30,7 @@ export function Resumo({ onIrParaCrises }: { onIrParaCrises: () => void }) {
       <p className="aviso">Padrões ajudam a conversar com o médico, não confirmam causa.</p>
       {err && <p className="err" role="alert">{err}</p>}
       {!all && !err && <p className="muted" role="status">Carregando...</p>}
-      {all && <ResumoCorpo list={list} prevTotal={prev.length} days={days} now={now} onIrParaCrises={onIrParaCrises} />}
+      {all && <ResumoCorpo list={list} prevTotal={prev.length} days={days} now={now} onIrParaInicio={onIrParaInicio} />}
     </>
   );
 }

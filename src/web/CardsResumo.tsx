@@ -1,4 +1,5 @@
 import { fmtDuration } from "./api";
+import { faixaDe } from "./logic";
 import { deltaLabel } from "./stats";
 import type { Cards } from "./stats";
 
@@ -19,7 +20,7 @@ export function CardsResumo({ c, prevTotal, days }: Props) {
   return (
     <div className="stat-grid">
       {itens.map(([l, v, extra]) => (
-        <div className="stat" key={l}><strong>{v}</strong><span>{l}</span>{extra && <span className="delta">{extra}</span>}</div>
+        <div className="stat" key={l}><strong style={l === "Intensidade média" && c.avgIntensity != null ? { color: `var(--${faixaDe(Math.round(c.avgIntensity))})` } : undefined}>{v}</strong><span>{l}</span>{extra && <span className="delta">{extra}</span>}</div>
       ))}
     </div>
   );

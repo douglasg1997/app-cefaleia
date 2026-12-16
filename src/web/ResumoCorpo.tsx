@@ -7,14 +7,14 @@ import { Gatilhos } from "./Gatilhos";
 import { GraficosPadrao } from "./GraficosPadrao";
 import { cards, efficacy, POUCOS_DADOS, triggerRanking } from "./stats";
 
-type Props = { list: Crisis[]; prevTotal: number; days: number; now: Date; onIrParaCrises: () => void };
+type Props = { list: Crisis[]; prevTotal: number; days: number; now: Date; onIrParaInicio: () => void };
 
-export function ResumoCorpo({ list, prevTotal, days, now, onIrParaCrises }: Props) {
+export function ResumoCorpo({ list, prevTotal, days, now, onIrParaInicio }: Props) {
   if (list.length === 0) {
     return (
       <section className="card vazio">
         <p>Nenhuma crise neste período.</p>
-        <button type="button" className="primary" onClick={onIrParaCrises}>Ir para Crises</button>
+        <button type="button" className="primary" onClick={onIrParaInicio}>Ir para o Início</button>
       </section>
     );
   }

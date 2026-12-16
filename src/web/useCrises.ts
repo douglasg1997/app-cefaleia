@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, ApiError, Crisis, dayKey, minutosDesde, noTimeAt } from "./api";
+import { addDays, api, ApiError, Crisis, dayKey, minutosDesde, noTimeAt } from "./api";
 import { contarPendentes, guardarPendente, reenviarPendentes } from "./pending";
 import { weekDays } from "./WeekStrip";
 
@@ -11,8 +11,9 @@ export function useCrises() {
   const [err, setErr] = useState("");
   const [pend, setPend] = useState(contarPendentes());
   const days = weekDays(today, extra);
-  const from = dayKey(days[0]);
-  const to = dayKey(days[days.length - 1]);
+  // Carrega ~13 meses de uma vez: o Inicio precisa da ultima crise, mesmo antiga.
+  const from = dayKey(addDays(today, -395));
+  const to = dayKey(addDays(today, 3));
 
   const load = useCallback(async () => { setList(await api<Crisis[]>(`/crises?from=${from}&to=${to}`)); }, [from, to]);
   useEffect(() => { load().catch((e) => setErr(e.message)); }, [load]);

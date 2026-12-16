@@ -15,7 +15,7 @@ export function DayCard({ day, today, list, onAdd, onEdit, onRemove, onFinish }:
       {list.map((c) => (
         <CrisisRow key={c.id} c={c} hoje={day === today} onEdit={() => onEdit(c)} onRemove={() => onRemove(c)} onFinish={() => onFinish(c)} />
       ))}
-      <button type="button" className="secondary" disabled={future} onClick={onAdd}>Adicionar crise neste dia</button>
+      <button type="button" className="secondary" disabled={future} onClick={onAdd}>Registrar crise neste dia</button>
       {future && <p className="muted">Dia futuro: registro bloqueado.</p>}
     </section>
   );
