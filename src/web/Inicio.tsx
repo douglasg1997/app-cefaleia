@@ -53,6 +53,12 @@ export function Inicio({ k, folha, perfil, onSheet, onAssistente, onHistorico, s
     if (n) { setSalvo(n); window.scrollTo(0, 0); }
   }
 
+  async function aliviar(nota: number) {
+    if (!salvo) return;
+    try { const r = await api<Crisis>(`/crises/${salvo.id}`, "PATCH", { med_relief_score: nota }); setSalvo({ ...salvo, ...r }); setFlash("Salvo"); k.load().catch(() => {}); }
+    catch (e) { setFlash((e as Error).message); }
+  }
+
   const n = diasSemCrise(k.list.filter(c => c.at <= agora.toISOString()), agora);
   const pulso = tema === "pulso", brisa = tema === "brisa";
   return (
@@ -100,6 +106,13 @@ export function Inicio({ k, folha, perfil, onSheet, onAssistente, onHistorico, s
         <section className="card salvo entra" aria-label="Registro salvo">
           <h3>Registro salvo</h3>
           <p>{fmtTime(salvo.at)}{salvo.intensity != null && ` · Dor ${FAIXA_ROTULO[faixaDe(salvo.intensity)].toLowerCase()} ${salvo.intensity}/10`}{salvo.duration_min != null && ` · ${fmtDuration(salvo.duration_min)}`}</p>
+          {salvo.medication && salvo.med_relief_score == null && <>
+            <p className="alivio-pergunta">Quanto o remédio ajudou?</p>
+            <div className="alivio-linha">
+              {([["Não ajudou", 2], ["Em parte", 5], ["Ajudou", 9]] as const).map(([r, v]) => <button key={v} type="button" className="secondary" onClick={() => aliviar(v)}>{r}</button>)}
+            </div>
+          </>}
+          {salvo.med_relief_score != null && <p className="muted">Alívio do remédio: {salvo.med_relief_score}/10</p>}
           <div className="atalhos">
             <button type="button" className="secondary" onClick={() => onAssistente(salvo, 2)}>Adicionar sintomas</button>
             <button type="button" className="secondary" onClick={() => onAssistente(salvo, 4)}>Adicionar medicação</button>

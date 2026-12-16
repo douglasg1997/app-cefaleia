@@ -1,5 +1,5 @@
 import { alternarRegiao } from "../regioes";
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { api, Crisis, dayKey, fmtDay, fmtDuration, Profile } from "./api";
 import { Chip } from "./Chip";
 import { ChipsMulti, ChipsSingle } from "./Chips";
@@ -8,6 +8,7 @@ import { Navegacao, Tab } from "./Navegacao";
 import { IconRelogio, IconPulso, IconLocal, IconCrises, IconRemedio, IconOndas, IconPrato, IconMenu, IconDesfazer, IconSeta, IconAvancar, IconEditar, IconFechar, IconCheck } from "./Icons";
 import { IconeSintoma } from "./ilustracoes/IconesSintomas";
 import { Arte } from "./Arte";
+import { apagarLocal, gravarLocal, lerLocal } from "./store";
 import { useTema } from "./theme";
 import { Rosto } from "./ilustracoes/Rosto";
 import { emAndamento, FAIXA_ROTULO, faixaDe, horaLocal, semHora } from "./logic";
@@ -18,8 +19,15 @@ import { Titulo } from "./Section";
 import { Stepper } from "./Stepper";
 
 type Props = { navegar: (t: Tab) => void; desfazer?: () => void; crisis: Crisis; passoInicial?: number; onClose: (changed: boolean) => void };
-const TITULOS = ["Intensidade da dor", "Onde dói?", "O que você sente?", "Duração da crise", "Medicação", "Gatilhos e hábitos", "Alimentos", "Observações"];
-const ICONES = [IconPulso, IconLocal, IconCrises, IconRelogio, IconRemedio, () => <IconOndas n={2}/>, IconPrato, IconEditar];
+// Ordem fixa dos passos. Os atalhos (Cronômetro, Início) usam estes índices; a Duração some quando a crise está em andamento.
+type Passo = "intensidade" | "onde" | "sente" | "duracao" | "medicacao" | "gatilhos" | "obs";
+const CANON: Passo[] = ["intensidade", "onde", "sente", "duracao", "medicacao", "gatilhos", "obs"];
+const TITULOS: Record<Passo, string> = { intensidade: "Intensidade da dor", onde: "Onde dói?", sente: "O que você sente?", duracao: "Duração da crise", medicacao: "Medicação", gatilhos: "Gatilhos e hábitos", obs: "Observações" };
+const ICONES: Record<Passo, () => ReactNode> = { intensidade: IconPulso, onde: IconLocal, sente: IconCrises, duracao: IconRelogio, medicacao: IconRemedio, gatilhos: () => <IconOndas n={2}/>, obs: IconEditar };
+const RASCUNHO = "rascunho_assistente", ULTIMO = "ultimo_remedio", MAIS_VISTO = "mais_sintomas_visto";
+type Ultimo = { medication: string; med_dose: string | null; med_qty: number | null };
+const lerJson = <T,>(k: string): T | null => { try { return JSON.parse(lerLocal(k) ?? "null"); } catch { return null; } };
+const lerRascunho = (id: number): Crisis | null => { const j = lerJson<{ id: number; t: number; c: Crisis }>(RASCUNHO); return j && j.id === id && Date.now() - j.t < 12 * 3600000 ? j.c : null; };
 const DURACOES: [number, string][] = [[15, "15 min"], [30, "30 min"], [60, "1 h"], [120, "2 h"], [180, "3 h"], [360, "6 h"], [720, "12 h"], [1440, "1 dia"]];
 const text = (s: string) => s.trim() || null;
 type SetFn = <K extends keyof Crisis>(k: K, v: Crisis[K]) => void;
@@ -89,26 +97,27 @@ function Onde({ c, set, rapido }: { c: Crisis; set: SetFn; rapido: boolean }) {
 
 function Sente({ c, set }: { c: Crisis; set: SetFn }) {
   const brisa = useTema() === "brisa";
-  const [mais, setMais] = useState(false);
-  const extras = ["vomito","osmofobia"];
-  const aberto = !brisa || mais || c.symptoms.some(s => extras.includes(s));
+  // No Brisa a grade tem 6 cartões; Cheiro incomoda vai para "Mais sintomas".
+  const principais = brisa ? SINTOMAS_PRINCIPAIS.filter(o => o.id !== "osmofobia") : SINTOMAS_PRINCIPAIS;
+  const mais = useMemo(() => [...(brisa ? SINTOMAS_PRINCIPAIS.filter(o => o.id === "osmofobia") : []), ...SINTOMAS_EXTRAS], [brisa]);
+  const [primeira] = useState(() => lerLocal(MAIS_VISTO) !== "1");
+  useEffect(() => { gravarLocal(MAIS_VISTO, "1"); }, []);
   const alt = (id: string) => set("symptoms", c.symptoms.includes(id) ? c.symptoms.filter((x) => x !== id) : [...c.symptoms, id]);
   return (
     <>
     <div className="grade-sint">
-      {SINTOMAS_PRINCIPAIS.filter(o => aberto || !extras.includes(o.id)).map((o) => {
+      {principais.map((o) => {
         const on = c.symptoms.includes(o.id);
         return (
           <button key={o.id} type="button" className={`sint ${on ? "on" : ""}`} aria-pressed={on} onClick={() => alt(o.id)}>
             {on && <span className="sint-check" aria-hidden="true"><IconCheck /></span>}
-            {brisa && !extras.includes(o.id) ? <Arte nome={o.id}/> : <IconeSintoma id={o.id} />}<span>{o.label}</span>
+            {brisa && o.id !== "vomito" ? <Arte nome={o.id}/> : <IconeSintoma id={o.id} />}<span>{o.label}</span>
           </button>
         );
       })}
-      {!aberto && <button className="sint outros" onClick={() => setMais(true)}><Arte nome="outro"/>Outro</button>}
     </div>
-    <details className="mais-sintomas" open={c.symptoms.some(s => SINTOMAS_EXTRAS.some(x => x.id === s))}><summary>Mais sintomas</summary>
-      <ChipsMulti options={SINTOMAS_EXTRAS} value={c.symptoms} onChange={(x) => set("symptoms", x)} />
+    <details className="mais-sintomas" open={primeira || c.symptoms.some(s => mais.some(x => x.id === s))}><summary>Mais sintomas</summary>
+      <ChipsMulti options={mais} value={c.symptoms} onChange={(x) => set("symptoms", x)} />
     </details>
     </>
   );
@@ -123,10 +132,12 @@ function Duracao({ c, set }: { c: Crisis; set: SetFn }) {
         {DURACOES.map(([m, l]) => <Chip key={m} on={c.duration_min === m} onClick={() => set("duration_min", m)}>{l}</Chip>)}
         <Chip on={c.duration_min == null} onClick={() => set("duration_min", null)}>{ativa ? "Ainda estou com dor" : "Não sei a duração"}</Chip>
       </div>
-      <label>Outra duração, em minutos
-        <input type="number" inputMode="numeric" min={0} max={4320} placeholder="Ex.: 90" value={c.duration_min ?? ""}
-          onChange={e => set("duration_min", e.target.value === "" ? null : Math.min(4320, Math.max(0, Math.round(Number(e.target.value)))))} />
-      </label>
+      <details open={c.duration_min != null && !DURACOES.some(([m]) => m === c.duration_min)}><summary>Outra duração, em minutos</summary>
+        <label>Minutos
+          <input type="number" inputMode="numeric" min={0} max={4320} placeholder="Ex.: 90" value={c.duration_min ?? ""}
+            onChange={e => set("duration_min", e.target.value === "" ? null : Math.min(4320, Math.max(0, Math.round(Number(e.target.value)))))} />
+        </label>
+      </details>
       <p className="hint solto" aria-live="polite">{c.duration_min == null
         ? ativa ? "Você pode encerrar a crise na tela inicial quando a dor passar." : "Se lembrar depois, você pode editar o registro."
         : "Duração registrada: " + fmtDuration(c.duration_min) + (c.duration_min >= 60 && c.duration_min % 60 ? " min" : "") + "."}</p>
@@ -136,56 +147,61 @@ function Duracao({ c, set }: { c: Crisis; set: SetFn }) {
 
 function EscolhaOutro({ rotulo, opcoes, valor, onChange, max, placeholder }: { rotulo: string; opcoes: string[]; valor: string | null; onChange: (v: string | null) => void; max: number; placeholder: string }) {
   const comum = valor != null && opcoes.includes(valor);
-  const [outro, setOutro] = useState(!!valor?.trim() && !comum);
+  const [outro, setOutro] = useState(false);
+  const mostrarOutro = outro || (!!valor?.trim() && !comum);
   const lista: Opcao[] = [...opcoes.map(x => ({ id: x, label: x })), { id: "outro", label: "Outro" }];
-  const atual = outro ? "outro" : comum ? valor : null;
+  const atual = mostrarOutro ? "outro" : comum ? valor : null;
   return (
     <>
       <ChipsSingle options={lista} value={atual} onChange={(x) => {
         if (x === "outro") { setOutro(true); if (comum) onChange(null); }
         else { setOutro(false); onChange(x); }
       }} />
-      {outro && <label>{rotulo}<input maxLength={max} placeholder={placeholder} value={valor ?? ""} onChange={e => onChange(e.target.value || null)} /></label>}
+      {mostrarOutro && <label>{rotulo}<input maxLength={max} placeholder={placeholder} value={valor ?? ""} onChange={e => onChange(e.target.value || null)} /></label>}
     </>
   );
 }
 
 function Medicacao({ c, set }: { c: Crisis; set: SetFn }) {
+  const ultimo = useMemo(() => lerJson<Ultimo>(ULTIMO), []);
+  const repetir = () => { if (!ultimo) return; set("medication", ultimo.medication); set("med_dose", ultimo.med_dose); set("med_qty", ultimo.med_qty ?? 1); };
   return (
     <>
+      {ultimo?.medication && !c.medication && (
+        <Chip on={false} onClick={repetir}>Repetir: {[ultimo.medication, ultimo.med_dose, ultimo.med_qty ? `× ${ultimo.med_qty}` : ""].filter(Boolean).join(" ")}</Chip>
+      )}
       <Titulo t="Qual remédio você tomou?" />
-      <EscolhaOutro rotulo="Nome do remédio" opcoes={REMEDIOS} valor={c.medication} onChange={(v) => set("medication", v)} max={200} placeholder="Nome do remédio" />
-      <Titulo t="Dose" apoio="Quanto tem cada comprimido" />
-      <EscolhaOutro rotulo="Outra dose" opcoes={DOSES} valor={c.med_dose} onChange={(v) => set("med_dose", v)} max={40} placeholder="Ex.: 100 mg ou 20 gotas" />
+      <EscolhaOutro rotulo="Nome do remédio" opcoes={REMEDIOS} valor={c.medication} onChange={(v) => { set("medication", v); if (v && c.med_qty == null) set("med_qty", 1); }} max={200} placeholder="Nome do remédio" />
+      <Titulo t="Dose" apoio="Por comprimido (ou outra medida)" />
+      <EscolhaOutro rotulo="Outra dose" opcoes={DOSES} valor={c.med_dose} onChange={(v) => set("med_dose", v)} max={40} placeholder="Ex.: 600 mg ou 20 gotas" />
       <Titulo t="Quantos comprimidos?" />
-      <Stepper label="Quantidade de comprimidos" value={c.med_qty} onChange={(x) => set("med_qty", x)} min={1} max={20} step={1} start={1} unit="×" />
-      <Titulo t="Quanto o remédio ajudou?" apoio="0 = não ajudou · 5 a 6 = em parte · 10 = aliviou tudo" />
-      <Scale label="Alívio do remédio" baixo="não ajudou" alto="aliviou tudo" value={c.med_relief_score} onChange={(x) => set("med_relief_score", x)} />
+      <Stepper label="Quantidade de comprimidos" value={c.med_qty} onChange={(x) => set("med_qty", x)} min={1} max={20} step={1} start={1} unit="comprimido(s)" />
+      <details open={c.med_relief_score != null}><summary>Quanto o remédio ajudou? (pode responder depois)</summary>
+        <p className="hint solto">0 = não ajudou · 5 a 6 = em parte · 10 = aliviou tudo</p>
+        <Scale label="Alívio do remédio" baixo="não ajudou" alto="aliviou tudo" value={c.med_relief_score} onChange={(x) => set("med_relief_score", x)} />
+      </details>
       <p className="hint solto">Se não tomou remédio, pode pular esta etapa.</p>
     </>
   );
 }
 
+const SONO_PRESETS = [4, 5, 6, 7, 8, 9];
 function Gatilhos({ c, sex, set }: { c: Crisis; sex: string | null; set: SetFn }) {
   const habitos = HABITOS.filter((h) => h.id !== "menstruacao" || sex === null || sex === "F" || c.habits.includes("menstruacao"));
   return (
     <>
-      <Titulo t="Hábitos e ambiente" apoio="Alimentos e bebidas ficam na próxima etapa" />
+      <Titulo t="Hábitos e ambiente" />
       <ChipsMulti icones options={habitos} value={c.habits} onChange={(x) => set("habits", x)} />
-      <Titulo t="Sono" apoio="Horas dormidas na noite anterior" />
-      <Stepper label="Horas de sono" value={c.sleep_hours} onChange={(x) => set("sleep_hours", x)} min={0} max={24} step={0.5} start={7} unit="h" />
-      <Titulo t="Estresse" apoio="Nas 24 h antes, de 0 a 10" />
-      <Scale label="Estresse" baixo="sem estresse" alto="muito estresse" value={c.stress} onChange={(x) => set("stress", x)} />
-    </>
-  );
-}
-
-function Alimentos({ c, set }: { c: Crisis; set: SetFn }) {
-  return (
-    <>
-      <p className="hint solto">O que você consumiu nas 24 horas antes da crise?</p>
+      <Titulo t="Alimentos e bebidas" apoio="Nas 24 horas antes da crise" />
       <ChipsMulti icones options={ALIMENTOS} value={c.foods} onChange={(x) => set("foods", x)} />
       {c.foods.includes("outro") && <label>Qual outro alimento<input maxLength={200} value={c.foods_other ?? ""} onChange={(e) => set("foods_other", e.target.value)} /></label>}
+      <Titulo t="Sono" apoio="Horas dormidas na noite anterior" />
+      <div className="chips">
+        {SONO_PRESETS.map(h => <Chip key={h} on={c.sleep_hours === h} onClick={() => set("sleep_hours", c.sleep_hours === h ? null : h)}>{h === 9 ? "9 h ou mais" : `${h} h`}</Chip>)}
+      </div>
+      <Stepper label="Ajuste fino das horas de sono" value={c.sleep_hours} onChange={(x) => set("sleep_hours", x)} min={0} max={24} step={0.5} start={7} unit="h" />
+      <Titulo t="Estresse" apoio="Nas 24 h antes, de 0 a 10" />
+      <Scale label="Estresse" baixo="sem estresse" alto="muito estresse" value={c.stress} onChange={(x) => set("stress", x)} />
     </>
   );
 }
@@ -208,8 +224,11 @@ function Revisao({ c }: { c: Crisis }) {
 }
 
 export function Assistente({ navegar, desfazer, crisis, passoInicial = 0, onClose }: Props) {
-  const [c, setC] = useState<Crisis>(crisis);
-  const [passo, setPasso] = useState(passoInicial);
+  const [rascunho] = useState(() => { const d = lerRascunho(crisis.id); return d && JSON.stringify(d) !== JSON.stringify(crisis) ? d : null; });
+  const [c, setC] = useState<Crisis>(rascunho ?? crisis);
+  const [semDuracao] = useState(() => emAndamento([crisis], new Date()) !== null);
+  const PASSOS = useMemo(() => CANON.filter(p => !(p === "duracao" && semDuracao)), [semDuracao]);
+  const [passo, setPasso] = useState(() => passoInicial < 3 ? passoInicial : Math.min(Math.max(PASSOS.indexOf(CANON[passoInicial]), 0) || passoInicial, PASSOS.length - 1));
   const tema = useTema();
   const [destino, setDestino] = useState<Tab | null>(null);
   const [menu, setMenu] = useState(false);
@@ -227,8 +246,13 @@ export function Assistente({ navegar, desfazer, crisis, passoInicial = 0, onClos
   useEffect(() => { topo.current?.focus(); window.scrollTo({ top: 0 }); }, [passo]);
   const set: SetFn = (k, v) => setC((x) => ({ ...x, [k]: v }));
   const alterado = JSON.stringify(c) !== inicial.current;
-  const Icone = ICONES[passo];
-  const ultimo = rapido ? passo !== 1 : passo === TITULOS.length - 1;
+  const Icone = ICONES[PASSOS[passo]];
+  const ultimo = rapido ? passo !== 1 : passo === PASSOS.length - 1;
+  // Rascunho: se o app fechar no meio da edição, ela volta ao reabrir este registro (até 12 h).
+  useEffect(() => {
+    if (JSON.stringify(c) !== inicial.current) gravarLocal(RASCUNHO, JSON.stringify({ id: c.id, t: Date.now(), c }));
+    else apagarLocal(RASCUNHO);
+  }, [c]);
 
   async function salvar() {
     setBusy(true); setMsg("");
@@ -241,7 +265,8 @@ export function Assistente({ navegar, desfazer, crisis, passoInicial = 0, onClos
       foods_other: c.foods.includes("outro") ? text(c.foods_other ?? "") : null, notes: text(c.notes ?? "")
     };
     if (c.at !== crisis.at) { body.at = c.at; body.day = dayKey(new Date(c.at)); }
-    try { await api(`/crises/${c.id}`, "PATCH", body); onClose(true); }
+    if (body.medication) gravarLocal(ULTIMO, JSON.stringify({ medication: body.medication, med_dose: body.med_dose ?? null, med_qty: body.med_qty ?? null }));
+    try { await api(`/crises/${c.id}`, "PATCH", body); apagarLocal(RASCUNHO); onClose(true); }
     catch (e) { setMsg((e as Error).message); setBusy(false); }
   }
   const sair = (t?: Tab) => {
@@ -251,14 +276,16 @@ export function Assistente({ navegar, desfazer, crisis, passoInicial = 0, onClos
     setDescartar(true);
     window.scrollTo(0,0);
   };
-  const corpo: ReactNode[] = [
-    <Intensidade c={c} set={set} />, <Onde c={c} set={set} rapido={rapido} />, <Sente c={c} set={set} />, <Duracao c={c} set={set} />,
-    <Medicacao c={c} set={set} />, <Gatilhos c={c} sex={sex} set={set} />, <Alimentos c={c} set={set} />,
-    <>
-      <label>Anotações<textarea rows={4} maxLength={1000} value={c.notes ?? ""} onChange={(e) => set("notes", e.target.value)} /></label>
-      <Revisao c={c} />
-    </>
-  ];
+  const corpo: Record<Passo, ReactNode> = {
+    intensidade: <Intensidade c={c} set={set} />, onde: <Onde c={c} set={set} rapido={rapido} />, sente: <Sente c={c} set={set} />, duracao: <Duracao c={c} set={set} />,
+    medicacao: <Medicacao c={c} set={set} />, gatilhos: <Gatilhos c={c} sex={sex} set={set} />,
+    obs: (
+      <>
+        <label>Anotações<textarea rows={4} maxLength={1000} value={c.notes ?? ""} onChange={(e) => set("notes", e.target.value)} /></label>
+        <Revisao c={c} />
+      </>
+    )
+  };
 
   return (
     <div className={rapido ? "assistente rapido" : "assistente"} data-passo={passo}>
@@ -279,17 +306,20 @@ export function Assistente({ navegar, desfazer, crisis, passoInicial = 0, onClos
       </div>}
       {hora && <HoraPicker at={c.at} max={new Date()} onOk={(iso) => { set("at", iso); setHora(false); }} onCancel={() => setHora(false)} />}
       {!rapido && <div className="segs" role="group" aria-label="Passos">
-        {TITULOS.map((t, i) => <button key={t} type="button" className={`seg ${i < passo ? "feito" : ""} ${i === passo ? "atual" : ""}`} aria-label={`Passo ${i + 1} de ${TITULOS.length}: ${t}`} aria-current={i === passo ? "step" : undefined} onClick={() => setPasso(i)}><span /></button>)}
+        {PASSOS.map((p, i) => <button key={p} type="button" className={`seg ${i < passo ? "feito" : ""} ${i === passo ? "atual" : ""}`} aria-label={`Passo ${i + 1} de ${PASSOS.length}: ${TITULOS[p]}`} aria-current={i === passo ? "step" : undefined} onClick={() => setPasso(i)}><span /></button>)}
       </div>}
-      {descartar && <Pergunta texto="Descartar alterações?" sim="Descartar" nao="Continuar editando" perigo onSim={() => destino ? navegar(destino) : onClose(false)} onNao={() => setDescartar(false)} />}
-      {!rapido && <div className="passo-atual"><Icone/>Detalhes da crise · {passo + 1} de {TITULOS.length}</div>}
-      <h2 ref={topo} tabIndex={-1} className="ass-titulo">{TITULOS[passo]}</h2>
-      <div className="ass-corpo card" key={passo}>{corpo[passo]}</div>
+      {descartar && <Pergunta texto="Descartar alterações?" sim="Descartar" nao="Continuar editando" perigo onSim={() => { apagarLocal(RASCUNHO); if (destino) navegar(destino); else onClose(false); }} onNao={() => setDescartar(false)} />}
+      {!rapido && <div className="passo-atual"><Icone/>Detalhes da crise · {passo + 1} de {PASSOS.length}</div>}
+      {rascunho && <p className="hint solto" role="status">Continuando de onde você parou. Toque em Salvar para guardar.</p>}
+      <h2 ref={topo} tabIndex={-1} className="ass-titulo">{TITULOS[PASSOS[passo]]}</h2>
+      <div className="ass-corpo card" key={passo}>{corpo[PASSOS[passo]]}</div>
       {rapido && tema === "brisa" && <Navegacao tab="inicio" ir={sair}/>}
       {msg && <p className="err" role="alert">{msg}</p>}
       <div className="ass-rodape">
         {!rapido && <button type="button" className="secondary" disabled={passo === 0} onClick={() => setPasso(passo - 1)} aria-label="Voltar"><IconAvancar/></button>}
-        {!ultimo && <button type="button" className="link" onClick={() => setPasso(passo + 1)}>Pular</button>}
+        {!ultimo && (rapido
+          ? <button type="button" className="link" onClick={() => setPasso(passo + 1)}>Pular</button>
+          : <button type="button" className="link salvar-fixo" disabled={busy} onClick={salvar}>{busy ? "Salvando..." : "Salvar"}</button>)}
         {ultimo
           ? <button type="button" className="primary" disabled={busy} onClick={salvar}>{busy ? "Salvando..." : rapido && passo === 0 ? "Salvar" : "Salvar registro"}</button>
           : <button type="button" className="primary" onClick={() => setPasso(passo + 1)}>Continuar</button>}

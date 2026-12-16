@@ -97,3 +97,6 @@ main:has(.assistente) {padding-bottom:0}
 .mais-sintomas {margin-top:14px}
 .mais-sintomas summary {min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:650}
 .mais-sintomas .chip {min-height:48px}
+.ass-rodape .salvar-fixo {min-height:56px;padding:0 16px;border:1.5px solid var(--accent);border-radius:18px;background:transparent;color:var(--accent);font-weight:700;text-decoration:none;white-space:nowrap}
+.sheet .salvo-ok {display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 8px;color:var(--ok,var(--accent));font-weight:700}
+.sheet .salvo-ok svg {width:20px;height:20px}

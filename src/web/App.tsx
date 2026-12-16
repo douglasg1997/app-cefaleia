@@ -49,7 +49,7 @@ function Logado({ onSair }: { onSair: () => void }) {
       {sheet && (
         <Sheet crisis={sheet} hoje={dayKey(new Date())} onDesfazer={desfazer}
           onDetalhar={(c) => { setSheet(null); void k.load().catch(() => {}); setAss({ c, passo: 0 }); }}
-          onClose={(c, msg) => { setSheet(null); if (msg && msg !== "Salvo") setFlash(msg); k.load().catch(() => {}); void c; }} />
+          onClose={(c, msg) => { setSheet(null); if (msg) setFlash(msg); k.load().catch(() => {}); void c; }} />
       )}
     </>
   );

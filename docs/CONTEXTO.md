@@ -14,6 +14,17 @@ Douglas pediu ajustes no registro de crise. A entrega foi testada e publicada no
 
 ## O que mudou
 
+Menos toques (avaliação de usabilidade de 16/12/2026, relatório em docs/avaliacao-usabilidade.html):
+- Folha do Lume grava a faixa de dor e a hora ao tocar, mostra "Salvo" e fecha com "Pronto". Não há mais botão Salvar nem perda de dados ao fechar.
+- Assistente: "Salvar" fixo no rodapé (no lugar de "Pular"). Sete passos: Hábitos e Alimentos viraram "Gatilhos e hábitos", com sono em atalhos (4 a 9 h) e o ajuste fino. A Duração some quando a crise está em andamento. Os atalhos do Cronômetro e do Início usam os índices 0 a 6 (Duração = 3, Medicação = 4, Gatilhos = 5).
+- Rascunho do assistente em localStorage (chave rascunho_assistente, 12 h, um registro por vez). Descartar ou salvar apaga.
+- Medicação: chip "Repetir: ..." com o último remédio (chave ultimo_remedio), quantidade 1 ao escolher o nome, alívio 0 a 10 recolhido.
+- Ao encerrar a crise, o cartão "Registro salvo" pergunta o alívio em três botões (2, 5 ou 9).
+- "Mais sintomas" aberto na primeira vez, extras em ordem de frequência. No Brisa, Vômito entra na grade e Cheiro incomoda vai para "Mais sintomas".
+- Histórico apaga na hora e mostra "Desfazer" por 10 s (recria o registro com id novo). Lápis e lixeira ficaram mais afastados.
+
+Não feito: botão Voltar do celular ainda sai do app sem aviso; ideias menores do relatório (CSV no topo, atalhos "Agora" e "Há 1 h", "Encerrar" desfazível).
+
 Ajustes pedidos pela nutricionista Dani (16/12/2026): doze sintomas novos em "Mais sintomas"; remédio com opções Dipirona, Ibuprofeno, Paracetamol e Outro, dose (500 mg, 750 mg, 1 g, Outro) e quantidade de comprimidos; alívio do remédio em escala de 0 a 10; hábitos "Excesso de cafeína", "Excesso de telas", "Exercício físico intenso" e "Uso excessivo de analgésicos"; alimentos "Ultraprocessados", "Fast food" e "Molhos prontos" no lugar de Glutamato. Migração 0004 aplicada só ao D1 local. As capturas em preview/telas e preview/comparacao ainda mostram a versão anterior.
 
 - A tela de detalhes tem oito etapas opcionais. Duração e Medicação são independentes. Os atalhos usam índices a partir de zero em `Inicio.tsx` e `Cronometro.tsx`.

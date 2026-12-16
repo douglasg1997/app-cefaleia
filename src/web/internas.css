@@ -228,3 +228,9 @@ main.interna {max-width:540px;padding: max(18px,env(safe-area-inset-top)) 18px c
   .resumo .graficos .chart + .chart {padding-top:0}
   .resumo .alternar,.resumo .periodos {max-width:480px;margin:12px auto}
 }
+.dia-card .actions {gap:18px}
+.desfazer-barra {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0;padding:6px 8px 6px 16px;background:var(--card);border:1px solid var(--borda,var(--line));border-radius:16px}
+.desfazer-barra .link {min-height:48px;padding:0 14px;font-weight:700;color:var(--accent)}
+.alivio-pergunta {margin:12px 0 6px;font-weight:650}
+.alivio-linha {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.alivio-linha .secondary {min-height:52px;padding:6px 4px}

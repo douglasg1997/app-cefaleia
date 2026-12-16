@@ -20,7 +20,8 @@ export function Sheet({ crisis, hoje, onClose, onDetalhar, onDesfazer }: Props) 
   const [dy, setDy] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
   const y0 = useRef<number | null>(null);
-  const fechar = () => onClose(c);
+  const [gravou, setGravou] = useState(false);
+  const fechar = () => onClose(c, gravou ? "Salvo" : undefined);
 
   useEffect(() => { const t = setTimeout(() => setJanela(false), 10000); return () => clearTimeout(t); }, []);
   useEffect(() => {
@@ -42,24 +43,24 @@ export function Sheet({ crisis, hoje, onClose, onDetalhar, onDesfazer }: Props) 
     return () => document.removeEventListener("keydown", h);
   });
 
-  async function salvar() {
+  // Cada toque grava na hora: não há botão Salvar e fechar a folha não perde nada.
+  async function gravar(body: Record<string, unknown>, desfazer: () => void) {
     setBusy(true); setMsg("");
-    const body: Record<string, unknown> = {};
-    if (faixa) body.intensity = FAIXA_VALOR[faixa];
-    if (c.at !== crisis.at) { body.at = c.at; body.day = dayKey(new Date(c.at)); }
-    try {
-      const n = Object.keys(body).length ? await api<Crisis>(`/crises/${c.id}`, "PATCH", body) : c;
-      onClose({ ...c, ...n }, "Salvo");
-    } catch (e) { setMsg((e as Error).message); setBusy(false); }
+    try { const n = await api<Crisis>(`/crises/${c.id}`, "PATCH", body); setC((x) => ({ ...x, ...n })); setGravou(true); }
+    catch (e) { desfazer(); setMsg((e as Error).message); }
+    setBusy(false);
   }
-  async function detalhar() {
-    setBusy(true); setMsg("");
-    try {
-      const patch = { ...(faixa && { intensity: FAIXA_VALOR[faixa] }), ...(c.at !== crisis.at && {at: c.at, day: c.day}) };
-      onDetalhar(Object.keys(patch).length ? await api<Crisis>(`/crises/${c.id}`, "PATCH", patch) : c);
-    }
-    catch (e) { setMsg((e as Error).message); setBusy(false); }
+  function escolher(f: Faixa) {
+    const anterior = faixa, novo = faixa === f ? null : f;
+    setFaixa(novo);
+    void gravar({ intensity: novo ? FAIXA_VALOR[novo] : null }, () => setFaixa(anterior));
   }
+  function trocarHora(iso: string) {
+    const anterior = c;
+    setC({ ...c, at: iso, day: dayKey(new Date(iso)) }); setHora(false);
+    void gravar({ at: iso, day: dayKey(new Date(iso)) }, () => setC(anterior));
+  }
+  const detalhar = () => onDetalhar(c);
   const quando = `${c.day === hoje ? "Hoje" : fmtDay(c.day)}, ${horaLocal(c.at)}`;
 
   return (
@@ -74,19 +75,19 @@ export function Sheet({ crisis, hoje, onClose, onDetalhar, onDesfazer }: Props) 
         <button type="button" className="sheet-x" aria-label="Mais opções" aria-expanded={menu} onClick={() => setMenu(!menu)}><IconMenu /></button>
         <h2 id="sheet-t"><span className="sheet-check" aria-hidden="true"><IconCheck /></span>Crise iniciada</h2>
         {hora
-          ? <HoraPicker at={c.at} max={new Date()} onOk={(iso) => { setC({ ...c, at: iso, day: c.day }); setHora(false); }} onCancel={() => setHora(false)} />
+          ? <HoraPicker at={c.at} max={new Date()} onOk={trocarHora} onCancel={() => setHora(false)} />
           : <button type="button" className="link quando" onClick={() => setHora(true)}>{quando} <IconEditar /></button>}
         <h3 id="sheet-p">Como está a dor?</h3>
         <div className="faixas" role="radiogroup" aria-labelledby="sheet-p">
           {FAIXAS.map(([f, n]) => (
-            <button key={f} type="button" role="radio" aria-checked={faixa === f} className={`faixa f-${f} ${faixa === f ? "on" : ""}`} onClick={() => setFaixa(faixa === f ? null : f)}>
+            <button key={f} type="button" role="radio" aria-checked={faixa === f} className={`faixa f-${f} ${faixa === f ? "on" : ""}`} onClick={() => escolher(f)}>
               <IconOndas n={n} /><span>{FAIXA_ROTULO[f]}</span>
             </button>
           ))}
         </div>
         {msg && <p className="err" role="alert">{msg}</p>}
-        <button type="button" className="primary grande" disabled={busy} onClick={salvar}>{busy ? "Salvando..." : "Salvar"}</button>
-        <button type="button" className="link" onClick={fechar}>Agora não</button>
+        {gravou && !msg && <p className="salvo-ok" role="status"><IconCheck /> Salvo</p>}
+        <button type="button" className="primary grande" onClick={fechar}>Pronto</button>
         {menu && <div className="card menu-acoes">
           <button type="button" className="secondary" disabled={busy} onClick={detalhar}>Detalhar tudo</button>
           {janela && <button type="button" className="secondary" onClick={() => onDesfazer(c)}><IconDesfazer /> Desfazer</button>}

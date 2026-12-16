@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avaliação de usabilidade — Diário de Enxaqueca</title>
+<style>
+  :root { color-scheme: dark; --bg:#14112a; --card:#1e1a3a; --card2:#28234a; --fg:#ece9f7; --muted:#a9a3c9; --line:#5a5385; --accent:#b9a2f5; --ok:#8ef0c4; --warn:#e6d28a; --bad:#f59a8c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; padding:24px 16px 64px; }
+  main { max-width:960px; margin:0 auto; }
+  h1 { font-size:28px; margin:0 0 4px; }
+  h2 { font-size:21px; margin:36px 0 12px; color:var(--accent); }
+  h3 { font-size:17px; margin:20px 0 8px; }
+  p, li { color:var(--fg); }
+  .muted { color:var(--muted); font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 18px; }
+  .resumo li { margin:6px 0; }
+  .tabela { overflow-x:auto; border:1px solid var(--line); border-radius:14px; }
+  table { border-collapse:collapse; width:100%; min-width:640px; font-size:15px; }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:var(--card2); font-weight:650; position:sticky; top:0; }
+  tr:last-child td { border-bottom:0; }
+  td.n { text-align:center; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .tag { display:inline-block; padding:1px 9px; border-radius:999px; font-size:13px; font-weight:650; border:1px solid currentColor; }
+  .P { color:var(--ok); } .M { color:var(--warn); } .G { color:var(--bad); }
+  ul { padding-left:20px; }
+  .bom li::marker { color:var(--ok); }
+  code { background:var(--card2); padding:1px 6px; border-radius:6px; font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Avaliação de usabilidade em crise</h1>
+  <p class="muted">Diário de Enxaqueca · 16/12/2026 · análise feita só lendo o código (nada rodado). Alturas de tela e rolagem são estimativas, não medidas.</p>
+
+  <h2>Resumo</h2>
+  <div class="card resumo">
+    <ol>
+      <li>Registrar crise agora custa <strong>1 toque</strong>. É o melhor ponto do app e deve ficar como está.</li>
+      <li>O remédio completo (nome, dose, quantidade, alívio) custa <strong>9 a 10 toques</strong>. É o pior fluxo em crise. Nome, dose e quantidade se repetem a cada crise, e o alívio só se sabe horas depois.</li>
+      <li>Nos passos 1 a 7 do assistente, o <strong>Salvar</strong> fica no topo (link pequeno), longe do polegar.</li>
+      <li>Há risco de <strong>perder dados</strong> em dois pontos: a faixa escolhida na folha do Lume e os 8 passos do assistente, que não salvam nada até o fim.</li>
+      <li>Preencher os 8 passos custa <strong>21 a 34 toques</strong>. Dá para cortar de 6 a 10 com poucas mudanças.</li>
+    </ol>
+  </div>
+
+  <h2>Toques por tarefa</h2>
+  <p class="muted">Contados a partir do app aberto e logado, no tema Lume (padrão). “Mín” é o mínimo; “Típ” é o caso comum.</p>
+  <div class="tabela"><table>
+    <thead><tr><th>Tarefa</th><th>Mín</th><th>Típ</th><th>Caminho</th></tr></thead>
+    <tbody>
+      <tr><td>Registrar crise agora</td><td class="n">1</td><td class="n">2</td><td>“Iniciar crise” grava na hora e abre a folha. Fechar a folha é +1 (“Agora não”). Dentro de 60 s do registro anterior vem a pergunta “Registrar outra?” (+1).</td></tr>
+      <tr><td>Registrar com intensidade (Leve/Moderada/Forte)</td><td class="n">3</td><td class="n">3</td><td>Iniciar, faixa, Salvar. A faixa grava só 2, 5 ou 8.</td></tr>
+      <tr><td>Intensidade exata 0 a 10</td><td class="n">5</td><td class="n">5</td><td>Iniciar, ⋮, “Detalhar tudo”, barra, Salvar (link no topo).</td></tr>
+      <tr><td>Adicionar sintomas</td><td class="n">4+N</td><td class="n">5+N</td><td>Iniciar, “Agora não”, linha “Sintomas”, N sintomas, Salvar no topo. “Mais sintomas” soma 1 toque para abrir.</td></tr>
+      <tr><td>Remédio com nome, dose, quantidade e alívio</td><td class="n">9</td><td class="n">10</td><td>Iniciar, “Agora não”, “Medicação”, nome, dose, quantidade, alívio, Salvar. Nome ou dose fora das listas obriga a digitar.</td></tr>
+      <tr><td>Encerrar crise</td><td class="n">1</td><td class="n">1</td><td>“Encerrar crise” na tela de crise ativa, sem confirmação. Também há “Terminou agora” no Histórico.</td></tr>
+      <tr><td>Registrar crise de dia passado (só criar)</td><td class="n">2</td><td class="n">3</td><td>“Registrar crise passada” (abre ontem), “Registrar crise neste dia”, fechar o assistente. Dia mais antigo: +1 a +3.</td></tr>
+      <tr><td>Crise passada com intensidade e salvar</td><td class="n">4</td><td class="n">6 a 10</td><td>A hora vem “sem hora”. Acertar a hora custa 1 toque no rótulo, 3 a 8 de +/− e 1 de “Usar esta hora”.</td></tr>
+      <tr><td>Editar crise antiga</td><td class="n">4</td><td class="n">5 a 6</td><td>Histórico, dia (0 a 3), lápis, campo, Salvar no topo.</td></tr>
+      <tr><td>Apagar</td><td class="n">3</td><td class="n">3 a 5</td><td>Histórico, dia, lixeira, “Apagar” na confirmação.</td></tr>
+      <tr><td>Ver o Resumo</td><td class="n">2</td><td class="n">2</td><td>Histórico, aba Resumo. Trocar o período: +1.</td></tr>
+      <tr><td>Exportar CSV</td><td class="n">3</td><td class="n">3</td><td>Mesmo caminho do Resumo, rolagem longa até o fim, “Exportar CSV”.</td></tr>
+      <tr><td>Trocar tema</td><td class="n">2</td><td class="n">2</td><td>Perfil, rolar além do formulário, tema.</td></tr>
+      <tr><td>Preencher os 8 passos</td><td class="n">21</td><td class="n">34</td><td>Entrada 3 + 8 de navegação + campos (10 no mínimo, 23 no típico).</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Toques por passo do assistente</h3>
+  <p class="muted">Sem contar o “Continuar” de cada passo.</p>
+  <div class="tabela"><table>
+    <thead><tr><th>Passo</th><th>Mín</th><th>Típ</th><th>Observação</th></tr></thead>
+    <tbody>
+      <tr><td>1 Intensidade e tipo de dor</td><td class="n">1</td><td class="n">3</td><td>Tipo de dor fica num bloco fechado (+1).</td></tr>
+      <tr><td>2 Onde dói</td><td class="n">1</td><td class="n">3</td><td>“Irradiou para?” também fica fechado.</td></tr>
+      <tr><td>3 Sintomas</td><td class="n">1</td><td class="n">3</td><td>“Mais sintomas” é fechado, com 12 chips.</td></tr>
+      <tr><td>4 Duração</td><td class="n">1</td><td class="n">1</td><td>Tem campo numérico (abre o teclado).</td></tr>
+      <tr><td>5 Medicação</td><td class="n">4</td><td class="n">5</td><td>Nome, dose, quantidade (+1 por comprimido além do primeiro), alívio.</td></tr>
+      <tr><td>6 Hábitos</td><td class="n">1</td><td class="n">6</td><td>Chips, sono (3 toques para 6 h, partindo de 7 h) e estresse.</td></tr>
+      <tr><td>7 Alimentos</td><td class="n">1</td><td class="n">2</td><td></td></tr>
+      <tr><td>8 Observações</td><td class="n">0</td><td class="n">0</td><td>Só digitação.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Pontos de atrito</h2>
+  <ul>
+    <li><strong>Perda de dados na folha (Lume).</strong> Tocar fora, arrastar ou “Agora não” descarta a faixa escolhida, sem aviso. “Agora não” sugere que nada foi salvo, mas a crise já foi criada.</li>
+    <li><strong>Sem rascunho no assistente.</strong> Se o app fechar ou a página recarregar no meio dos 8 passos, tudo se perde. O botão Voltar do celular pode sair do app com dados não salvos.</li>
+    <li><strong>Salvar no topo.</strong> Só aparece no rodapé no último passo. O link do canto superior tem 15 px de fonte e fica fora do alcance do polegar.</li>
+    <li><strong>Passo Duração em crise ativa.</strong> Não faz sentido, porque “Encerrar” já calcula a duração. Custa 1 toque e abre o teclado.</li>
+    <li><strong>Alívio (0 a 10) junto do remédio.</strong> Só se sabe depois. São 11 chips e um texto de apoio longo. É a parte que mais exige leitura.</li>
+    <li><strong>Tela de Medicação provavelmente passa de uma altura de tela</strong> (estimativa: 1 a 2 rolagens).</li>
+    <li><strong>Rótulos ambíguos na Medicação.</strong> “Dose: quanto tem cada comprimido” traz o exemplo “20 gotas”, que contradiz o texto. A quantidade mostra só “1 ×”. As doses fixas não cobrem ibuprofeno 600 mg nem gotas.</li>
+    <li><strong>Quantidade.</strong> O primeiro toque só define “1”. O valor mais comum poderia vir pré-preenchido.</li>
+    <li><strong>Sono.</strong> Passo de 0,5 h a partir de 7 h: 3 toques para 6 h, 5 para 5 h.</li>
+    <li><strong>“Mais sintomas”.</strong> Rótulos longos, cerca de 6 linhas de chips, sem ordem por frequência, e o bloco fechado esconde sintomas que o usuário talvez queira.</li>
+    <li><strong>Brisa: “Outro” e “Mais sintomas” competem.</strong> “Outro” revela Vômito e Cheiro incomoda, não um “outro” de verdade. Vômito é sintoma central e fica escondido.</li>
+    <li><strong>Barras de intensidade.</strong> 11 barras de cerca de 23 px de largura, abaixo dos 48 px. Os botões − e + ajudam.</li>
+    <li><strong>“Onde dói”.</strong> A ilustração do rosto vem antes das opções e empurra os botões para baixo da dobra (estimado).</li>
+    <li><strong>“Adicionar gatilhos”.</strong> Abre só Hábitos; Alimentos é outro passo.</li>
+    <li><strong>Lixeira colada no lápis</strong> (2 px de espaço). Em crise, o erro de toque é provável.</li>
+    <li><strong>Hora de crise passada.</strong> Fica “sem hora” e o seletor usa +/− (+5 min por toque), lento para horários distantes.</li>
+    <li><strong>“Encerrar crise” sem desfazer.</strong> Um toque acidental grava a duração; corrigir exige ir ao passo Duração.</li>
+    <li><strong>Exportar CSV no fim do Resumo</strong>, longe do topo.</li>
+    <li><strong>Sem aviso “Salvo”</strong> depois de salvar na folha, o que deixa dúvida se gravou.</li>
+  </ul>
+
+  <h2>Top 10 melhorias, por impacto</h2>
+  <div class="tabela"><table>
+    <thead><tr><th>#</th><th>Mudança</th><th>Arquivos</th><th>Economia</th><th>Esforço</th><th>Risco</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1</td><td><strong>Salvar fixo no rodapé</strong>, ao lado de “Continuar”, em todos os passos.</td><td><code>Assistente.tsx</code>, <code>detalhes.css</code></td><td>2 a 6 toques por edição parcial; fica ao alcance do polegar</td><td class="n"><span class="tag P">P</span></td><td>Baixo. “Salvar” e “Continuar” não podem ficar parecidos.</td></tr>
+      <tr><td class="n">2</td><td><strong>Autosalvar a faixa na folha</strong> ao tocar; trocar “Agora não” por “Pronto”; mostrar “Salvo”.</td><td><code>Sheet.tsx</code>, <code>App.tsx</code></td><td>1 toque (de 3 para 2) e some a perda silenciosa</td><td class="n"><span class="tag P">P</span></td><td>Baixo</td></tr>
+      <tr><td class="n">3</td><td><strong>Lembrar o último remédio</strong>: chip “Repetir: Dipirona 500 mg × 1”. Quantidade 1 já marcada ao escolher o nome.</td><td><code>Assistente.tsx</code>, <code>opcoes.ts</code></td><td>Remédio completo cai de 9 para cerca de 5</td><td class="n"><span class="tag M">M</span></td><td>Médio. Pode registrar o remédio errado; deixar visível e desfazível.</td></tr>
+      <tr><td class="n">4</td><td><strong>Alívio sai do remédio</strong> e vira pergunta ao encerrar: “Não ajudou / Em parte / Ajudou” (2, 5 ou 9). A escala 0 a 10 continua para quem quiser detalhe.</td><td><code>Inicio.tsx</code>, <code>opcoes.ts</code>, <code>Assistente.tsx</code></td><td>2 a 3 toques e menos leitura</td><td class="n"><span class="tag M">M</span></td><td>Baixo</td></tr>
+      <tr><td class="n">5</td><td><strong>Esconder Duração</strong> quando a crise está ativa. Em crise passada, deixar o campo dentro de um bloco recolhido.</td><td><code>Assistente.tsx</code></td><td>1 por fluxo (8 passos viram 7)</td><td class="n"><span class="tag P">P</span></td><td>Baixo</td></tr>
+      <tr><td class="n">6</td><td><strong>Rascunho do assistente</strong> em <code>localStorage</code> (com try/catch) e lembrar o passo ao reabrir.</td><td><code>Assistente.tsx</code>, <code>store.ts</code></td><td>Evita refazer 5 a 20 toques após queda do app</td><td class="n"><span class="tag M">M</span></td><td>Médio. Tratar rascunho velho e conflito.</td></tr>
+      <tr><td class="n">7</td><td><strong>Fundir Hábitos e Alimentos</strong> num passo “Gatilhos” com duas seções. Manter o aviso de que não afirma causa.</td><td><code>Assistente.tsx</code>, <code>opcoes.ts</code></td><td>1 toque e menos confusão</td><td class="n"><span class="tag M">M</span></td><td>Médio: passo longo.</td></tr>
+      <tr><td class="n">8</td><td><strong>Presets de sono</strong> (4, 5, 6, 7, 8, 9 h+) como chips, mantendo o stepper para ajuste fino.</td><td><code>Assistente.tsx</code>, <code>Stepper.tsx</code></td><td>2 a 4 toques</td><td class="n"><span class="tag P">P</span></td><td>Baixo</td></tr>
+      <tr><td class="n">9</td><td><strong>Reordenar “Mais sintomas”</strong> por frequência, encurtar “Sintomas visuais” e abrir o bloco na primeira vez. No Brisa, passar Vômito e Cheiro para a grade principal e tirar o “Outro”.</td><td><code>opcoes.ts</code>, <code>Assistente.tsx</code></td><td>1 a 2 toques e menos rolagem</td><td class="n"><span class="tag P">P</span></td><td>Baixo</td></tr>
+      <tr><td class="n">10</td><td><strong>Afastar apagar de editar</strong> e trocar a confirmação por “Apagado. Desfazer” por 10 s.</td><td><code>CrisisRow.tsx</code>, <code>Historico.tsx</code>, <code>useCrises.ts</code></td><td>1 toque e menos erro</td><td class="n"><span class="tag M">M</span></td><td>Médio: precisa de desfazer real.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Ideias menores</h3>
+  <ul>
+    <li>“Exportar CSV” no topo do Resumo (P, baixo risco).</li>
+    <li>Atalhos “Agora” e “Há 1 h” no seletor de hora, além de +/− (P).</li>
+    <li>Mover a ilustração do rosto para depois das opções em “Onde dói” (P).</li>
+    <li>Dose com apoio “Por comprimido ou gota” e unidade “comprimidos” na quantidade (P).</li>
+    <li>“Encerrar crise” desfazível por 10 s (P).</li>
+    <li>Atalho “Remédio de novo” na tela de crise ativa quando houver histórico (M).</li>
+  </ul>
+
+  <h2>O que já está bom e não deve mudar</h2>
+  <ul class="bom">
+    <li><strong>“Iniciar crise” em 1 toque</strong>, sem digitação, com a pergunta de duplicidade dentro de 60 s.</li>
+    <li><strong>Tela de crise ativa:</strong> cronômetro grande, linhas Intensidade, Sintomas e Medicação, e “Encerrar crise” em 1 toque, sem animação contínua.</li>
+    <li><strong>Atalhos pós-encerramento</strong> que abrem direto no passo certo.</li>
+    <li><strong>Chips</strong> em que tocar no item marcado desmarca, sem digitação no caso comum.</li>
+    <li><strong>Barra de passos clicável</strong> e a pergunta “Descartar alterações?” dentro da página, sem janela do navegador.</li>
+    <li><strong>Todos os botões com no mínimo 48 px</strong>, tema sem branco puro e animações desativáveis.</li>
+    <li><strong>Aviso</strong> de que o app mostra o que o usuário marcou e não afirma causa.</li>
+    <li><strong>Registro pendente offline</strong> com reenvio automático.</li>
+    <li><strong>Medicação em blocos</strong> (nome, dose, quantidade, alívio): a ordem é boa. O problema é repetição e leitura, não a estrutura.</li>
+    <li><strong>“Registrar crise passada”</strong> já abre o dia anterior.</li>
+  </ul>
+</main>
+</body>
+</html>

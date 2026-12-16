@@ -51,6 +51,12 @@ export function useCrises() {
     try { await api(`/crises/${c.id}`, "DELETE"); await load(); return true; }
     catch (e) { setErr((e as Error).message); return false; }
   }
+  /** Desfaz um apagar: recria o registro com os mesmos campos (recebe um id novo). */
+  async function restore(c: Crisis): Promise<boolean> {
+    const { id: _id, ...campos } = c;
+    try { await api("/crises", "POST", campos); await load(); return true; }
+    catch (e) { setErr((e as Error).message); return false; }
+  }
   /** "Terminou agora": duracao = agora - inicio. */
   async function finish(c: Crisis): Promise<Crisis | null> {
     try {
@@ -59,5 +65,5 @@ export function useCrises() {
       return n;
     } catch (e) { setErr((e as Error).message); return null; }
   }
-  return { list, today, err, setErr, pend, load, create, remove, finish };
+  return { list, today, err, setErr, pend, load, create, remove, restore, finish };
 }
