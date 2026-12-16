@@ -1,5 +1,5 @@
 import { normalizarRegioes } from "../regioes";
-import { addDays, dayKey, type Crisis, type Dia, type Profile } from "./api";
+import { novaCrise, addDays, dayKey, type Crisis, type Dia, type Profile } from "./api";
 import { gravarLocal, lerLocal } from "./store";
 
 // Pages usa os mesmos tipos do app, com armazenamento separado da demonstração.
@@ -21,9 +21,10 @@ function lerDados() {
     c.irradiation_other ??= null;
     c.med_dose ??= null; c.med_qty ??= null;
     c.med_at ??= null; c.intensity_approx ??= null; c.triggers_reviewed ??= null; c.period ??= null;
-    const antigo = (c as unknown as { med_relief?: string | null }).med_relief;
-    c.med_relief_score ??= antigo === "sim" ? 10 : antigo === "parcial" ? 5 : antigo === "nao" ? 0 : null;
-    delete (c as unknown as { med_relief?: unknown }).med_relief;
+    const legado = c as Crisis & { med_relief?: Crisis["med_relief_kind"] };
+    c.med_relief_score ??= null;
+    c.med_relief_kind ??= c.med_relief_score == null ? legado.med_relief ?? null : null;
+    delete legado.med_relief;
     c.foods = c.foods.map(f => f === "glutamato" ? "ultraprocessados" : f);
   }
 }
@@ -32,12 +33,9 @@ if (!local) { try { lerDados(); } catch { /* Prévia em memória. */ } }
 function adicionar(campos: Partial<Crisis>) {
   const agora = new Date();
   const c: Crisis = {
+    ...novaCrise(dayKey(agora), agora.toISOString()),
     id: Math.max(Date.now(), ...dados.crises.map(item => item.id + 1)),
-    day: dayKey(agora), at: agora.toISOString(), duration_min: null, intensity: null,
-    side: null, sides: [], pain_type: null, pain_types: [], pain_type_other: null, irradiation_other: null, irradiation: [], symptoms: [], medication: null,
-    med_dose: null, med_qty: null, med_at: null, med_relief_score: null,
-    intensity_approx: null, triggers_reviewed: null, period: null, sleep_hours: null, stress: null, habits: [], foods: [],
-    foods_other: null, notes: null, ...campos
+    ...campos
   };
   c.sides = normalizarRegioes(campos.sides ?? (c.side ? [c.side] : []));
   c.side = c.sides[0] ?? null;
@@ -98,6 +96,8 @@ export function consultar(path: string, method: string, body: unknown) {
       if (!c) throw new Error("Registro não encontrado.");
       const patch = body as Partial<Crisis>;
       Object.assign(c, patch);
+      if (patch.med_relief_kind != null) c.med_relief_score = null;
+      if (patch.med_relief_score != null) c.med_relief_kind = null;
       if (patch.sides || "side" in patch) {
         c.sides = normalizarRegioes(patch.sides ?? (c.side ? [c.side] : []));
         c.side = c.sides[0] ?? null;

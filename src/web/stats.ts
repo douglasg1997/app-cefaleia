@@ -179,12 +179,16 @@ export function efficacy(list: Crisis[]): Efficacy {
   const notas: number[] = [], tempos: number[] = [], cedo: number[] = [], tarde: number[] = [];
   for (const c of list) {
     const n = c.med_relief_score;
-    if (!c.medication?.trim() && n == null) continue;
+    if (!c.medication?.trim() && n == null && !c.med_relief_kind) continue;
     r.total++;
     // Só vale com hora real de início e remédio no mesmo dia da crise (até 24 h depois).
     const min = c.med_at && !isNoTime(new Date(c.at)) ? Math.round((new Date(c.med_at).getTime() - new Date(c.at).getTime()) / 60000) : null;
     if (min != null && min >= 0 && min <= 1440) { tempos.push(min); if (n != null) (min <= 60 ? cedo : tarde).push(n); }
-    if (n == null) { r.semResposta++; continue; }
+    if (n == null) {
+      if (c.med_relief_kind) r[c.med_relief_kind]++;
+      else r.semResposta++;
+      continue;
+    }
     notas.push(n);
     r[aliviouFaixa(n)]++;
   }

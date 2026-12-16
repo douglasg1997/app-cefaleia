@@ -77,7 +77,7 @@ export function proximaLacuna(list: Crisis[], now: Date, dispensadas: string[] =
   const recentes = list.filter((c) => !semHora(c.at) && new Date(c.at).getTime() <= ms && ms - new Date(c.at).getTime() < 7 * 24 * H)
     .sort((a, b) => b.at.localeCompare(a.at));
   const livre = (c: Crisis, tipo: Lacuna["tipo"]) => !dispensadas.includes(`${c.id}:${tipo}`);
-  const alivio = recentes.find((c) => c.medication?.trim() && c.med_relief_score == null && livre(c, "alivio")
+  const alivio = recentes.find((c) => c.medication?.trim() && c.med_relief_score == null && !c.med_relief_kind && livre(c, "alivio")
     && ms - new Date(c.med_at ?? c.at).getTime() >= 2 * H && ms - new Date(c.med_at ?? c.at).getTime() < 3 * 24 * H);
   if (alivio) return { crise: alivio, tipo: "alivio", passo: 4 };
   const duracao = recentes.find((c) => c.duration_min == null && ms - new Date(c.at).getTime() > JANELA_ANDAMENTO_MIN * 60000 && livre(c, "duracao"));

@@ -5,14 +5,16 @@
 As três pranchas fornecidas por Douglas têm prioridade sobre a [especificação original arquivada](https://github.com/douglasg1997/app-cefaleia/blob/af8b5b6/docs/DESIGN_V3.md). A aba Perfil permite trocar entre Lume (padrão), Brisa e Pulso. No Pulso, o ícone de pessoa abre o Perfil e a semana de Hoje vai de domingo a sábado. No Lume, o Resumo fica em Histórico. No Lume e no Brisa, o sino mostra avisos do app sem ativar notificações externas. O menu de três pontos contém Detalhar tudo e, nos primeiros dez segundos, Desfazer. A galeria de referência e capturas está em preview/comparacao/index.html.
 
 - Iniciar crise grava imediatamente nos três temas. Lume abre a folha de intensidade. Brisa abre localização e sintomas. Outro expande os sintomas adicionais. Pulso abre a escala de 0 a 10.
-- O Início ganhou o cartão de check-in diário e o cartão Completar. O Cronômetro tem faixa de dor inline, "Tomei remédio agora" e "A dor passou" com hora opcional.
+- No Início, as ações de registro vêm antes do check-in recolhível e de Completar. Sim abre a edição de ontem. O Diário permite editar e desfazer o check-in.
+- Lume fecha a folha ao gravar a intensidade e oferece Desfazer registro nos primeiros dez segundos. Brisa permite salvar já na localização. Pulso e a escala completa permitem deslizar pelas barras.
+- Durante a crise, mantenha as abas acessíveis e o encerramento acima da navegação. Depois, destaque Registro salvo, alívio e reabertura antes de iniciar outra crise. O Cronômetro tem faixa de dor inline, "Tomei remédio agora" e "A dor passou" com hora opcional.
 - Detalhar tudo dá acesso a sete passos (seis se a crise está em andamento, pois a Duração some). Hábitos e alimentos ficam juntos em Gatilhos e hábitos. O Salvar do rodapé grava em qualquer passo. Tipo de dor e irradiação aceitam uma descrição em Outro. Onde dói permite marcar várias regiões. Duração e Medicação têm telas separadas. Hábitos e alimentos combinam ícones e texto. O controle de sono reserva espaço para Limpar. O registro básico continua salvo se os detalhes forem dispensados.
 - O Resumo inclui o perfil atual e a quantidade de crises com alimentos anotados. No Brisa, a aba se chama Insights.
 - A prévia é gerada por npm run previa. Alterar os componentes React e regenerar o HTML.
 
 ### Páginas internas e histórico
 
-Cabecalho.tsx e internas.css definem o visual das páginas internas. A galeria em preview/telas/index.html mostra Histórico, Resumo, Perfil, os oito passos de edição e as duas telas de acesso nos três temas. As imagens são capturas estáticas com dados fictícios. A prévia HTML funciona separadamente e não pede login.
+Cabecalho.tsx e internas.css definem o visual das páginas internas. A galeria antiga em preview/telas/index.html corresponde à versão anterior com oito etapas. A comparação atual está em preview/revisao-fluxo.html. As imagens são capturas estáticas com dados fictícios. A prévia HTML funciona separadamente e não pede login.
 
 Semanas.tsx usa as 57 semanas disponíveis na consulta de useCrises, de 395 dias atrás até três dias à frente. A última semana é centrada em hoje. Arrastar a faixa, rolar com a roda do mouse ou usar os botões laterais muda a semana, mantendo o dia da semana. No teclado, as setas horizontais mudam o dia, Page Up e Page Down mudam a semana e Home volta para hoje. A faixa da página inicial do Pulso é independente.
 
@@ -25,9 +27,8 @@ A barra de progresso permite mudar de etapa. Voltar, Pular e Continuar preservam
 3. **O que você sente?** permite combinar sintomas. Em Brisa, Outro revela mais sintomas.
 4. **Duração da crise** oferece tempos predefinidos e entrada manual em minutos. Sem duração, a opção indica dor em andamento ou duração desconhecida conforme a data e a hora.
 5. **Medicação** pergunta qual remédio foi tomado e se houve melhora. É possível pular essa etapa.
-6. **Gatilhos e hábitos** reúne escolhas com ícones, horas de sono em intervalos de meia hora e estresse de 0 a 10. Limpar tem espaço reservado mesmo com o sono vazio.
-7. **Alimentos** mostra opções com ícones para as 24 horas anteriores e um campo livre em Outro.
-8. **Observações** reúne anotações e revisão antes de Salvar registro.
+6. **Gatilhos e hábitos** mostra a opção de nenhum hábito ou alimento fora do normal em linha inteira. Sono e estresse vêm antes de hábitos e alimentos. Outro alimento permite texto livre.
+7. **Observações** reúne anotações e revisão antes de Salvar registro.
 
 ## Referências de implementação
 

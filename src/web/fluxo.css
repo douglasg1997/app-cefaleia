@@ -1,0 +1,79 @@
+/* Ações essenciais e formulários nos três temas. */
+.home:not(.ativa) .intervalo + .entra, .home .sinal + .entra {padding-top:14px}
+.home details.checkin {display:block;padding-block:4px}
+.home .checkin > summary {cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-weight:650;min-height:48px}
+.checkin > summary::after {content:"+";font-size:24px;color:var(--accent)}
+.checkin[open] > summary::after {content:"−"}
+.checkin summary::-webkit-details-marker {display:none}
+.home .checkin[open] > :not(summary) {margin:8px 0 12px}
+.home .checkin > .secondary.wide {width:100%}
+.historico-dia {display:grid;gap:12px}
+.home .days .day {flex:1 1 0;min-width:0;padding-inline:0}
+.home .days .day strong {max-width:100%}
+.home .salvo {margin:12px auto;width:96.5%;gap:14px}
+.home .salvo h3 {display:flex;align-items:center;gap:10px;color:var(--accent);font-size:1.35rem}
+.home .salvo .atalhos {display:grid;grid-template-columns:1fr;gap:8px}
+.home .salvo .atalhos button {width:100%;min-height:48px}
+.home .nova-crise {width:96.5%;margin:12px auto 0;min-height:56px}
+.home .marca-app .desfazer-inicio {width:auto;min-height:48px;min-width:0;padding-inline:4px;font:600 15px/1.2 "DM Sans",sans-serif;letter-spacing:0;color:var(--accent)}
+.home.ativa .cron {padding-bottom:150px}
+.home.ativa .fim-acoes {position:fixed;z-index:6;bottom:calc(var(--rodape) + var(--base));left:50%;transform:translateX(-50%);width:min(100%,510px);background:var(--bg);padding:10px 14px 2px;border-top:1px solid var(--line)}
+[data-tema] .home.ativa .fim-acoes .grande {display:flex;min-height:clamp(54px,7.6svh,72px);font-size:clamp(22px,6.4vw,30px);margin:0;width:100%}
+.home.ativa .fim-acoes .link {min-height:48px;margin:auto;font-size:16px}
+.home.ativa .cron-fim {scroll-margin-bottom:calc(150px + var(--rodape) + var(--base))}
+[data-tema] .home.ativa .cron-anel {width:min(66cqw,26svh);aspect-ratio:1}
+[data-tema=noite] .home.ativa .cron-anel {width:min(calc(100% + 32px),36svh);aspect-ratio:475/357;mask:linear-gradient(transparent,#000 6% 90%,transparent),linear-gradient(90deg,transparent,#000 10% 90%,transparent);mask-composite:intersect}
+[data-tema] .home.ativa .cron-txt strong {font-size:min(11cqw,4.8svh)}
+[data-tema] .home.ativa .cron-txt span {font-size:clamp(13px,3.8cqw,17px)}
+[data-tema] .home.ativa .linhas {gap:8px;margin-top:4px}
+[data-tema] .home.ativa .linha-edit {min-height:50px}
+[data-tema] .home.ativa h1 {margin-block:6px 8px;font-size:clamp(24px,8cqw,36px)}
+[data-tema] .home.ativa .marca-app {margin-bottom:0}
+[data-tema=pulso] .home.ativa .ok {width:54px;margin-block:0}
+[data-tema] .home.ativa .cron {gap:8px}
+.barras {touch-action:pan-y}
+.hp .hora-direta {display:grid;gap:6px;text-align:center;width:100%}
+.hp .hora-direta input {min-width:0;width:100%;text-align:center;min-height:56px;font-size:22px;color-scheme:dark}
+[data-tema=brisa] .hp .hora-direta input {color-scheme:light}
+.chips .chip.largo,.assistente[data-etapa=gatilhos] .ass-corpo>.chips>.chip:only-child {grid-column:1/-1;width:100%;padding-inline:22px}
+.chips.ilustradas .chip {position:relative;overflow-wrap:anywhere}
+.chips.ilustradas .chip.on > span {position:absolute;right:4px;top:2px;font-size:13px;line-height:1}
+.assistente:not(.rapido) .chips.ilustradas .chip.on,.checkin-form .chips.ilustradas .chip.on {padding-right:15px}
+[data-tema=brisa] .rapido[data-passo="1"] .ass-rodape {flex-direction:row;gap:10px;padding-inline:16px}
+[data-tema=brisa] .rapido[data-passo="1"] .ass-rodape .primary {width:auto;flex:1;min-width:0;font-size:20px}
+[data-tema=brisa] .rapido[data-passo="1"] .ass-rodape .link {min-width:84px;min-height:54px}
+@media(max-height:740px){
+  [data-tema] .home.ativa .cron-anel {width:140px}
+  [data-tema=noite] .home.ativa .cron-anel {width:100%;aspect-ratio:auto;height:78px;background:none;mask:none;margin:0}
+  [data-tema=noite] .home.ativa .cron-txt {inset:0;padding:0;background:none}
+  [data-tema=noite] .home.ativa .cron-txt span {color:var(--accent)}
+  [data-tema=pulso] .home.ativa .ok {display:none}
+  [data-tema] .home.ativa .linhas {gap:4px}
+  [data-tema] .home.ativa .linha-edit {min-height:48px;padding-block:5px}
+}
+
+.home > .salvo + .entra:not(.salvo,.cron) {margin-top:8px}
+main:has(.home.ativa) > .flash {top:max(12px,env(safe-area-inset-top));left:auto;right:calc(50% - 38px);transform:none;padding:9px 12px;font-size:14px}
+@media(max-width:360px) {
+  main:has(.home.ativa) > .flash {right:68px}
+}
+[data-tema=brisa] .home.ativa .cron-txt {padding:0}
+@media(max-height:700px) {
+  [data-tema=brisa] .home.ativa .cron .cron-anel {height:68px;aspect-ratio:auto;width:100%}
+  [data-tema=brisa] .home.ativa .cron-anel svg {display:none}
+  [data-tema=brisa] .home.ativa .cron-txt strong {font-size:32px}
+  [data-tema=brisa] .home.ativa .cron {gap:4px}
+  [data-tema=brisa] .home.ativa .cron .linhas {margin-top:0}
+  [data-tema=brisa] .home.ativa .linha-faixa button {min-height:48px}
+}
+.home.ativa .linha-edit, .home.ativa .linhas button {scroll-margin-bottom:calc(150px + var(--rodape) + var(--base))}
+.home.ativa .cron:has(.cron-fim) {padding-bottom:70px}
+.home.ativa .fim-acoes:has([aria-expanded=true]) {padding-top:2px}
+@media(min-width:700px) {
+  .home.ativa .fim-acoes {max-width:clamp(360px,48svh,510px)}
+}
+@media(max-height:680px) {
+  [data-tema=brisa] .home.ativa .cron-anel {width:118px}
+  [data-tema=brisa] .home.ativa .cron-txt strong {font-size:27px}
+  [data-tema=brisa] .home.ativa .cron-txt span {font-size:13px}
+}

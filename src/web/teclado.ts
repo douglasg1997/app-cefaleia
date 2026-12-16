@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const CAMPO = 'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]), textarea, select';
+const CAMPO = 'input:not([type="time"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]), textarea, select';
 
 /** Esconde a navegacao enquanto um campo de texto esta em foco (teclado aberto) e centraliza o campo. */
 export function useTeclado() {

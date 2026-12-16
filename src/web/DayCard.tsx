@@ -4,11 +4,11 @@ import { CrisisRow } from "./CrisisRow";
 import { emAndamento } from "./logic";
 
 type Props = {
-  gravando: boolean; day: string; today: string; list: Crisis[];
+  retomar: boolean; day: string; today: string; list: Crisis[];
   onAdd: () => void; onEdit: (c: Crisis) => void; onRemove: (c: Crisis) => void; onFinish: (c: Crisis) => void;
 };
 
-export function DayCard({ gravando, day, today, list, onAdd, onEdit, onRemove, onFinish }: Props) {
+export function DayCard({ retomar, day, today, list, onAdd, onEdit, onRemove, onFinish }: Props) {
   const future = day > today;
   return (
     <section className="card dia-card" aria-live="polite">
@@ -17,7 +17,7 @@ export function DayCard({ gravando, day, today, list, onAdd, onEdit, onRemove, o
       {list.map((c) => (
         <CrisisRow key={c.id} c={c} hoje={day === today || emAndamento([c], new Date()) !== null} onEdit={() => onEdit(c)} onRemove={() => onRemove(c)} onFinish={() => onFinish(c)} />
       ))}
-      <button type="button" className="primary" disabled={future || gravando} onClick={onAdd}><IconMais/>{gravando ? "Registrando…" : "Registrar crise neste dia"}</button>
+      <button type="button" className="primary" disabled={future} onClick={onAdd}><IconMais/>{retomar ? "Retomar registro" : "Registrar crise neste dia"}</button>
       {future && <p className="muted">Dia futuro: registro bloqueado.</p>}
     </section>
   );

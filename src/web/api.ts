@@ -8,6 +8,7 @@ export type Crisis = {
   pain_type_other: string | null; irradiation_other: string | null;
   irradiation: string[]; symptoms: string[];
   medication: string | null; med_dose: string | null; med_qty: number | null; med_at: string | null; med_relief_score: number | null;
+  med_relief_kind: "nao" | "parcial" | "sim" | null;
   /** 1 = intensidade veio de uma faixa (Leve/Moderada/Forte), não da escala 0-10. */
   intensity_approx: number | null;
   /** 1 = a pessoa revisou hábitos e alimentos (inclusive "nenhum destes"). */
@@ -74,3 +75,14 @@ export const fmtDuration = (min: number) => (min < 60 ? `${min} min` : `${Math.f
 export const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 /** Minutos entre o inicio da crise e agora, dentro do limite do contrato (0 a 4320). */
 export const minutosDesde = (iso: string, agora = new Date()) => Math.min(4320, Math.max(0, Math.round((agora.getTime() - new Date(iso).getTime()) / 60000)));
+
+// Registro ainda sem persistência. O id zero é exclusivo da edição local.
+export function novaCrise(day: string, at = (day === dayKey(new Date()) ? new Date() : noTimeAt(day)).toISOString()): Crisis {
+  return {
+    id: 0, day, at, duration_min: null, intensity: null,
+    side: null, sides: [], pain_type: null, pain_types: [], pain_type_other: null, irradiation_other: null, irradiation: [], symptoms: [], medication: null,
+    med_dose: null, med_qty: null, med_at: null, med_relief_score: null, med_relief_kind: null,
+    intensity_approx: null, triggers_reviewed: null, period: null, sleep_hours: null, stress: null, habits: [], foods: [],
+    foods_other: null, notes: null,
+  };
+}

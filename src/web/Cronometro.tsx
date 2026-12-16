@@ -45,7 +45,7 @@ export function Cronometro({ crisis, onEditar, onEncerrar, busy, onFaixa, ultimo
   );
   const sint = crisis.symptoms.length, med = remedioTexto(crisis);
   const encerrarEm = (d: Date) => {
-    if (d.getTime() < inicio) { setErro("A hora do fim não pode ser antes do início."); return; }
+    if (d.getTime() < Math.floor(inicio / 60000) * 60000) { setErro("A hora do fim não pode ser antes do início."); return; }
     setErro(""); setFim(false); setHora(false); onEncerrar(d);
   };
   return (
@@ -82,21 +82,25 @@ export function Cronometro({ crisis, onEditar, onEncerrar, busy, onFaixa, ultimo
           </button></li>
         )}
       </ul>
-      <button type="button" className="primary grande" disabled={busy} onClick={() => onEncerrar()}>{!pulso && <IconPausa/>}{busy ? "Encerrando..." : "A dor passou"}</button>
-      <button type="button" className="link centro" aria-expanded={fim} onClick={() => { setFim(!fim); setHora(false); setErro(""); }}>Passou antes? Informar a hora</button>
+      <div className="fim-acoes">
+      {!fim && <button type="button" className="primary grande" disabled={busy} onClick={() => onEncerrar()}>{!pulso && <IconPausa/>}{busy ? "Encerrando..." : "A dor passou"}</button>}
+      <button type="button" className="link centro" aria-expanded={fim} onClick={() => {
+        if (!fim) requestAnimationFrame(() => document.querySelector(".cron-fim")?.scrollIntoView({ block: "center" }));
+        setFim(!fim); setHora(false); setErro(""); }}>{fim ? "Cancelar ajuste de horário" : "Passou antes? Informar a hora"}</button>
+      </div>
       {fim && (
         <div className="card cron-fim" role="group" aria-label="Quando a dor passou">
           {!hora ? (
             <>
               <div className="chips">
                 {ATRAS.map(([r, m]) => <button key={r} type="button" className="chip" disabled={busy || agora - m * 60000 < inicio} onClick={() => encerrarEm(new Date(Date.now() - m * 60000))}>{r}</button>)}
-                <button type="button" className="chip" onClick={() => setHora(true)}>Outra hora</button>
+                <button type="button" className="chip" onClick={() => { setHora(true); requestAnimationFrame(() => document.querySelector(".cron-fim")?.scrollIntoView({block:"center"})); }}>Outra hora</button>
               </div>
               {erro && <p className="err" role="alert">{erro}</p>}
             </>
           ) : (
             <>
-              <HoraPicker simples at={new Date().toISOString()} max={new Date()} onOk={(iso) => encerrarEm(new Date(iso))} onCancel={() => setHora(false)} />
+              <HoraPicker simples diaAnterior={crisis.day !== dayKey(new Date())} at={new Date().toISOString()} max={new Date()} onOk={(iso) => encerrarEm(new Date(iso))} onCancel={() => setHora(false)} />
               {erro && <p className="err" role="alert">{erro}</p>}
             </>
           )}

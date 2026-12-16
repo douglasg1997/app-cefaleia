@@ -21,7 +21,7 @@ export function Sheet({ crisis, hoje, onClose, onDetalhar, onDesfazer }: Props) 
   const ref = useRef<HTMLDivElement>(null);
   const y0 = useRef<number | null>(null);
   const [gravou, setGravou] = useState(false);
-  const fechar = () => onClose(c, gravou ? "Salvo" : undefined);
+  const fechar = () => { if (!busy) onClose(c, gravou ? "Salvo" : undefined); };
 
   useEffect(() => { const t = setTimeout(() => setJanela(false), 10000); return () => clearTimeout(t); }, []);
   useEffect(() => {
@@ -46,7 +46,8 @@ export function Sheet({ crisis, hoje, onClose, onDetalhar, onDesfazer }: Props) 
   // Cada toque grava na hora: não há botão Salvar e fechar a folha não perde nada.
   async function gravar(body: Record<string, unknown>, desfazer: () => void) {
     setBusy(true); setMsg("");
-    try { const n = await api<Crisis>(`/crises/${c.id}`, "PATCH", body); setC((x) => ({ ...x, ...n })); setGravou(true); }
+    try { const n = await api<Crisis>(`/crises/${c.id}`, "PATCH", body); setC((x) => ({ ...x, ...n })); setGravou(true);
+      if ("intensity" in body) onClose({ ...c, ...n }, "Intensidade salva"); }
     catch (e) { desfazer(); setMsg((e as Error).message); }
     setBusy(false);
   }
@@ -76,22 +77,22 @@ export function Sheet({ crisis, hoje, onClose, onDetalhar, onDesfazer }: Props) 
         <h2 id="sheet-t"><span className="sheet-check" aria-hidden="true"><IconCheck /></span>Crise iniciada</h2>
         {hora
           ? <HoraPicker at={c.at} max={new Date()} onOk={trocarHora} onCancel={() => setHora(false)} />
-          : <button type="button" className="link quando" onClick={() => setHora(true)}>{quando} <IconEditar /></button>}
+          : <button type="button" className="link quando" disabled={busy} onClick={() => setHora(true)}>{quando} <IconEditar /></button>}
         <h3 id="sheet-p">Como está a dor?</h3>
         <div className="faixas" role="radiogroup" aria-labelledby="sheet-p">
           {FAIXAS.map(([f, n]) => (
-            <button key={f} type="button" role="radio" aria-checked={faixa === f} className={`faixa f-${f} ${faixa === f ? "on" : ""}`} onClick={() => escolher(f)}>
+            <button key={f} type="button" disabled={busy} role="radio" aria-checked={faixa === f} className={`faixa f-${f} ${faixa === f ? "on" : ""}`} onClick={() => escolher(f)}>
               <IconOndas n={n} /><span>{FAIXA_ROTULO[f]}</span>
             </button>
           ))}
         </div>
         {msg && <p className="err" role="alert">{msg}</p>}
         {gravou && !msg && <p className="salvo-ok" role="status"><IconCheck /> Salvo</p>}
-        <button type="button" className="primary grande" onClick={fechar}>Pronto</button>
-        {janela && <button type="button" className="link" onClick={() => onDesfazer(c)}>Desfazer registro</button>}
+        <button type="button" className="primary grande" disabled={busy} onClick={fechar}>Pronto</button>
+        {janela && <button type="button" className="link" disabled={busy} onClick={() => onDesfazer(c)}>Desfazer registro</button>}
         {menu && <div className="card menu-acoes">
           <button type="button" className="secondary" disabled={busy} onClick={detalhar}>Detalhar tudo</button>
-          {janela && <button type="button" className="secondary" onClick={() => onDesfazer(c)}><IconDesfazer /> Desfazer</button>}
+          {janela && <button type="button" className="secondary" disabled={busy} onClick={() => onDesfazer(c)}><IconDesfazer /> Desfazer</button>}
         </div>}
       </div>
     </div>

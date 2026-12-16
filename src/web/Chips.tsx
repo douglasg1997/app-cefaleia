@@ -9,7 +9,7 @@ export function ChipsMulti({ icones, options, value, onChange }: Multi) {
   const toggle = (id: string) => onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id]);
   return (
     <div className={icones ? "chips ilustradas" : "chips"}>
-      {options.map((o) => <Chip key={o.id} on={value.includes(o.id)} onClick={() => toggle(o.id)}>{icones && <IconeOpcao id={o.id}/>}{o.label}</Chip>)}
+      {options.map((o) => <Chip key={o.id} className={o.id === "ultraprocessados" ? "largo" : ""} on={value.includes(o.id)} onClick={() => toggle(o.id)}>{icones && <IconeOpcao id={o.id}/>}{o.label}</Chip>)}
     </div>
   );
 }

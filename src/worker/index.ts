@@ -133,6 +133,7 @@ app.put("/api/profile", async (c) => {
 
 const ENUMS = {
   side: REGIOES,
+  med_relief_kind: ["nao", "parcial", "sim"],
   pain_type: ["pulsatil", "pressao", "queimacao", "pontada", "outro"],
   period: ["madrugada", "manha", "tarde", "noite"],
 } as const;
@@ -155,7 +156,7 @@ const INT_FIELDS: Record<string, [number, number]> = {
 const TEXT_FIELDS: Record<string, number> = { pain_type_other: 200, irradiation_other: 200, medication: 200, med_dose: 40, foods_other: 200, notes: 1000 };
 const LIST_KEYS = Object.keys(LISTS);
 const SELECT = "id, day, at, duration_min, intensity, side, sides, pain_type, pain_types, pain_type_other, irradiation, irradiation_other, symptoms, medication, " +
-  "med_dose, med_qty, med_at, med_relief_score, intensity_approx, triggers_reviewed, period, sleep_hours, stress, habits, foods, foods_other, notes";
+  "med_dose, med_qty, med_at, med_relief_kind, med_relief_score, intensity_approx, triggers_reviewed, period, sleep_hours, stress, habits, foods, foods_other, notes";
 
 type Row = Record<string, unknown>;
 type Parsed = { ok: true; cols: Record<string, string | number | null> } | { ok: false; error: string };
@@ -225,6 +226,10 @@ function parseCrise(b: Row, patch: boolean): Parsed {
     if (!tipos.includes("outro")) cols.pain_type_other = null;
   }
   if ("irradiation" in cols && !JSON.parse(String(cols.irradiation)).includes("outro")) cols.irradiation_other = null;
+  if (cols.med_relief_kind != null && cols.med_relief_score != null)
+    return { ok: false, error: "Escolha a resposta rápida ou a nota de alívio." };
+  if (cols.med_relief_kind != null) cols.med_relief_score = null;
+  if (cols.med_relief_score != null) cols.med_relief_kind = null;
   return { ok: true, cols };
 }
 

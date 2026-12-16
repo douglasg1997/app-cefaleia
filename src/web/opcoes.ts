@@ -33,4 +33,5 @@ export const intensidadeFaixa = (n: number): "leve" | "moderada" | "forte" => (n
 export const remedioTexto = (c: Crisis): string =>
   [c.medication?.trim(), c.med_dose?.trim(), c.med_qty ? `× ${c.med_qty}` : ""].filter(Boolean).join(" ");
 /** Faixas do alívio do remédio (mesmas da dor): 0-3 pouco ou nada, 4-6 em parte, 7-10 aliviou. */
+export const ALIVIO = { nao: "Não ajudou", parcial: "Em parte", sim: "Ajudou" } as const;
 export const aliviouFaixa = (n: number): "nao" | "parcial" | "sim" => (n <= 3 ? "nao" : n <= 6 ? "parcial" : "sim");

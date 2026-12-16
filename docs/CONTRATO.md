@@ -23,7 +23,8 @@ Todos opcionais, exceto `day` e `at`. Listas são arrays de ids (strings) abaixo
 | med_dose | texto ≤40 ou null | dose de cada comprimido (500 mg, 750 mg, 1 g ou texto livre) |
 | med_qty | inteiro 1–20 ou null | quantos comprimidos tomou |
 | med_at | ISO UTC ou null | hora em que tomou o remédio (até 24 h no futuro; "" ou null limpa) |
-| med_relief_score | 0–10 ou null | quanto o remédio ajudou: 0 não ajudou, 5 a 6 em parte, 10 aliviou tudo. Faixas do resumo: 0-3 pouco ou nada, 4-6 em parte, 7-10 aliviou |
+| med_relief_score | 0–10 ou null | nota de alívio. Faixas do resumo de 0 a 3, 4 a 6 e 7 a 10 |
+| med_relief_kind | string ou null | resposta rápida nao, parcial ou sim. Não entra nas médias numéricas |
 | intensity_approx | 0 ou 1, ou null | 1 = a intensidade veio de uma faixa (Leve/Moderada/Forte), não da escala 0-10. null = origem desconhecida (registros antigos) |
 | triggers_reviewed | 0 ou 1, ou null | 1 = a pessoa revisou hábitos e alimentos (inclusive "nenhum destes") |
 | period | string ou null | madrugada, manha, tarde, noite. Só tem sentido quando a hora é "sem hora"; a API não cruza os campos |
@@ -36,7 +37,9 @@ Todos opcionais, exceto `day` e `at`. Listas são arrays de ids (strings) abaixo
 
 Servidor guarda listas como JSON em colunas TEXT. A migração 0003_regioes_e_outros.sql copia side para sides. O PWA lê registros antigos do mesmo modo. Em gravações, sides tem prioridade e side espelha a primeira região ou null. O resumo conta cada região marcada uma vez por crise.
 
-A migração 0004_medicacao_e_sintomas.sql cria med_dose, med_qty e med_relief_score, converte o antigo med_relief (sim=10, parcial=5, nao=0) e troca glutamato por ultraprocessados. A coluna med_relief continua no banco, mas a API não a usa mais. O armazenamento local do navegador faz a mesma conversão ao ler.
+A migração 0004_medicacao_e_sintomas.sql cria med_dose, med_qty e med_relief_score, converte o antigo med_relief (sim=10, parcial=5, nao=0) e troca glutamato por ultraprocessados. A coluna med_relief continua no banco, mas a API não a usa mais. O navegador conserva respostas legadas ainda sem nota como categoria.
+
+A migração 0007_alivio_categoria.sql acrescenta med_relief_kind. A API recusa duas respostas simultâneas. Ao gravar uma categoria, a nota é limpa e vice-versa. O CSV mantém a coluna numérica e acrescenta a resposta rápida ao final. As notas antigas permanecem como foram gravadas, pois não há indicação segura de quais vieram de atalhos.
 
 A migração 0005_checkin_e_horarios.sql cria med_at, intensity_approx, triggers_reviewed e period em crises (todas NULL nos registros antigos) e a tabela `dias`. No PATCH, enviar `intensity` não altera `intensity_approx`; o cliente manda os dois.
 
@@ -65,7 +68,7 @@ Base de comparação para os gatilhos, com ou sem crise. Chave (user_id, day).
 
 ## Uso dos dados
 
-- O registro rápido grava a crise antes do detalhamento. O histórico permite selecionar a semana, editar, apagar e cadastrar crises anteriores.
+- O registro rápido grava a crise antes do detalhamento. No histórico e em “Ontem teve crise?”, o POST ocorre ao salvar. A data sozinha é válida. O histórico permite selecionar a semana, editar, apagar e cadastrar crises anteriores.
 - Os campos livres de tipo de dor e irradiação são opcionais. Ao salvar sem a opção Outro, o assistente envia null no texto correspondente.
 - O Resumo agrega crises em períodos de 30, 90 ou 365 dias. Uma crise pode contribuir para várias regiões. As porcentagens de regiões não precisam somar 100%. Os textos personalizados aparecem nas distribuições e na exportação CSV.
 - O ranking de hábitos e alimentos usa crises detalhadas e mantém o aviso sobre ausência de comprovação de causa.

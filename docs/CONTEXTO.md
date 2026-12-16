@@ -2,24 +2,33 @@
 
 ## Última entrega
 
+Douglas aprovou a publicação no GitHub Pages. A versão estática está em `gh-pages` no commit `e808d9f`. Veja [a comparação](../preview/revisao-fluxo.html) e [a prévia interativa](../preview/diario-enxaqueca.html).
+
+- Ações principais acima do check-in e da navegação. A intensidade no Lume fecha a folha, o Brisa salva a localização diretamente e a escala aceita arrastar. A confirmação prioriza alívio e reabertura.
+- O histórico cria registros apenas ao salvar. Cada edição usa uma chave por crise ou, para uma nova, por dia. Os rascunhos podem ser retomados por 12 horas. O histórico permite editar e remover check-ins. O botão Sim abre diretamente o registro de ontem.
+- Horários digitáveis. Tomei remédio agora preenche o horário ao abrir a primeira edição. A resposta rápida de alívio é uma categoria, separada das médias numéricas. A migração 0007 foi aplicada apenas ao D1 local.
+- Os testes usaram dados fictícios em Chrome isolado. Incluíram os três temas, tamanhos móveis emulados, armazenamento local, D1 local, rascunhos, check-in, uso offline e CSV. Ainda falta validar em aparelho físico.
+
+## Entrega anterior
+
 Nesta sessão o Douglas pediu, em ordem: ajustes da nutricionista Dani (sintomas, remédio, alívio 0 a 10, gatilhos), duas rodadas de usabilidade, correção visual, melhoria do fluxo de registro (check-in diário, fim da crise com hora, remédio com horário) e, por último, **vários tipos de dor no mesmo registro**. Tudo foi testado e publicado no [GitHub Pages](https://douglasg1997.github.io/app-cefaleia/). No [repositório](https://github.com/douglasg1997/app-cefaleia), a última entrega de código está em `main` no commit `9f3009b` e o PWA em `gh-pages` no commit `202adba`. Aguarde a próxima solicitação do Douglas antes de enviar algo ao GitHub ou publicar.
 
 **Pendências para o próximo passo (nenhuma foi pedida ainda):**
-- As migrações 0004, 0005 e 0006 só foram aplicadas ao D1 local. O D1 remoto e o `database_id` em `wrangler.jsonc` são do Douglas.
+- As migrações 0004 a 0007 só foram aplicadas ao D1 local. O D1 remoto e o `database_id` em `wrangler.jsonc` são do Douglas.
 - Confirmar com a Dani o limite do alerta de remédio (hoje: mais de 10 dias com remédio nos últimos 30).
 - Não feito: fila offline para alterações (PATCH) na versão com conta, lembrete diário, botão Voltar do celular sem aviso, PNG 192/512 e teste em aparelho físico.
-- Limites conhecidos: registro vazio pode sobrar se o app for fechado com o assistente aberto em "Registrar crise neste dia"; registros antigos sem `intensity_approx` entram na média como nota exata; `previa.ts` valida menos que o Worker; o rascunho do assistente guarda um registro por vez.
+- Limites conhecidos: registros antigos sem `intensity_approx` entram na média como nota exata; `previa.ts` valida menos que o Worker.
 - As capturas em `preview/telas` e `preview/comparacao` estão desatualizadas. Pulso e Brisa foram menos testados no navegador que o Lume.
 
 | Ambiente | Como executar | Onde ficam os dados |
 | --- | --- | --- |
 | PWA publicado | `npm run build:pages` gera `dist/` com base `/app-cefaleia/` | `localStorage` na chave `app-cefaleia.diario.v1`, sem login ou sincronização |
 | Prévia | `npm run previa` e abrir [o HTML](../preview/diario-enxaqueca.html) | `cefaleia.previa.v4`, com perfil de demonstração |
-| Versão com contas | `npm run db:local`, depois `npm run dev:api` e `npm run dev` em terminais separados | Worker Hono e D1 local. As três migrações já foram aplicadas neste PC |
+| Versão com contas | `npm run db:local`, depois `npm run dev:api` e `npm run dev` em terminais separados | Worker Hono e D1 local. As sete migrações já foram aplicadas neste PC |
 
 **Preserve os registros do Douglas.** Limpar os dados do site pode apagá-los. A exportação fica em Resumo → Exportar CSV. Não há restauração automática por CSV. Teste apenas com dados fictícios em perfil isolado. O Pages e a prévia usam `src/web/previa.ts` e `store.ts`. Mudanças no Worker não migram o armazenamento do navegador.
 
-## O que mudou
+## Histórico das alterações publicadas
 
 Fluxo de registro (avaliação de 16/12/2026, relatório em docs/avaliacao-fluxo.html). Migração 0005 e rotas /api/dias novas (só aplicadas ao D1 local):
 - **Check-in diário.** Cartão no Início: "Ontem teve crise?" (Sim abre o Histórico de ontem; Não grava o dia) e "Hoje foi sem crise". Depois dá para acrescentar sono, estresse, hábitos e alimentos. Os dias sem crise com alguma informação formam a base de comparação do Resumo (aparece "dias sem crise: X%" em cada gatilho, com pelo menos 5 dias).
@@ -84,7 +93,7 @@ AGENTS.md                 regras e comandos
 docs/CONTRATO.md          campos da crise, valores permitidos, API, telas
 docs/DESIGN_V3.md         temas, tokens, fluxos (Início, folha, assistente, Histórico, Resumo, Perfil)
 docs/AJUSTES.md           resultado das avaliações (usabilidade, layout, design); regras que continuam valendo
-migrations/               0001 usuários e crises; 0002 detalhes; 0003 regiões e campos livres; 0004 remédio e sintomas; 0005 check-in e horários; 0006 tipos de dor (vários)
+migrations/               0001 usuários e crises; 0002 detalhes; 0003 regiões e campos livres; 0004 remédio e sintomas; 0005 check-in e horários; 0006 tipos de dor (vários); 0007 categoria de alívio
 src/worker/index.ts       API Hono: /api/register, /login, /profile, /crises (GET, POST, PATCH, DELETE)
 src/web/                  app React (ver abaixo)
 preview/diario-enxaqueca.html   prévia autocontida (localStorage), separada do PWA publicado
@@ -94,7 +103,7 @@ preview/diario-enxaqueca.html   prévia autocontida (localStorage), separada do 
 - `App.tsx` abas Início, Histórico, Resumo, Perfil; `Auth.tsx` login/cadastro.
 - `Inicio.tsx` saudação, "N dias sem crise", botão grande, crise em andamento (`Cronometro.tsx`), faixa da semana (`WeekStrip.tsx`).
 - `Sheet.tsx` folha inferior pós-registro (dor Leve/Moderada/Forte, editar hora com `HoraPicker.tsx`, desfazer).
-- `Assistente.tsx` detalhes em 8 passos (intensidade, onde dói com `ilustracoes/Rosto.tsx`, sintomas, duração, medicação, gatilhos, alimentos, observações e revisão).
+- `Assistente.tsx` tem sete etapas, seis durante a crise. Veja `docs/DESIGN_V3.md`.
 - `Historico.tsx`, `DayCard.tsx`, `CrisisRow.tsx` lista e edição por dia.
 - `Resumo.tsx`, `ResumoCorpo.tsx`, `CardsResumo.tsx`, `Gatilhos.tsx`, `GraficosPadrao.tsx`, `Distribuicoes.tsx`, `EficaciaRemedio.tsx`, `BarChart.tsx`, `csv.ts`.
 - Lógica pura e testável com Node: `stats.ts`, `logic.ts` (rodar com `node --experimental-strip-types`).

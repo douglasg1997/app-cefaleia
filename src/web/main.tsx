@@ -8,6 +8,7 @@ import "./temas.css";
 import "./detalhes.css";
 import "./layout.css";
 import "./internas.css";
+import "./fluxo.css";
 aplicarTema(lerTema());
 aplicarAnimacoes(lerAnimacoes());
 createRoot(document.getElementById("root")!).render(<App />);

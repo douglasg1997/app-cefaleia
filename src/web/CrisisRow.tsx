@@ -1,3 +1,4 @@
+import { temRascunho } from "./rascunho";
 import { Crisis, fmtDuration, fmtTime } from "./api";
 import { IconApagar, IconEditar, IconRelogio } from "./Icons";
 import { Marca } from "./Marca";
@@ -24,6 +25,7 @@ export function CrisisRow({ c, hoje, onEdit, onRemove, onFinish }: Props) {
   return (
     <div className="row">
       <div className="texto">
+        {temRascunho(c) && <button type="button" className="link" onClick={onEdit}>Retomar rascunho</button>}
         <Detalhes c={c} hoje={hoje} />
         {hoje && c.duration_min == null && <button type="button" className="secondary slim" onClick={onFinish}>A dor passou</button>}
       </div>
