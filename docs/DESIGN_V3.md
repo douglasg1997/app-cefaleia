@@ -22,7 +22,7 @@ Semanas.tsx usa as 57 semanas disponíveis na consulta de useCrises, de 395 dias
 
 A barra de progresso permite mudar de etapa. Voltar, Pular e Continuar preservam as escolhas em memória. Salvar grava a edição. A hora pode ser ajustada pelo cabeçalho.
 
-1. **Intensidade da dor** usa a escala de 0 a 10, barras e controles de menos e mais. Em Tipo de dor, Outro abre uma descrição livre.
+1. **Intensidade da dor** usa a escala de 0 a 10, barras e controles de menos e mais. Tipos de dor exibe as cinco opções com ícones e uma contagem de escolhas. É possível marcar várias, desmarcar individualmente e combinar Outro com uma descrição livre.
 2. **Onde dói?** aceita várias regiões e destaca os pontos no rosto. Direita e frontal podem coexistir. Esquerda e direita juntas viram Ambos os lados. Irradiou para também aceita várias opções e Outro com texto.
 3. **O que você sente?** permite combinar sintomas. Em Brisa, Outro revela mais sintomas.
 4. **Duração da crise** oferece tempos predefinidos e entrada manual em minutos. Sem duração, a opção indica dor em andamento ou duração desconhecida conforme a data e a hora.

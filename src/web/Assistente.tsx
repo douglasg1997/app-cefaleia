@@ -92,11 +92,14 @@ function Intensidade({ c, set }: { c: Crisis; set: SetFn }) {
       </div>
       <div className="scale-labels" aria-hidden="true"><span>0 = sem dor</span><span>10 = pior dor</span></div>
       <p className="hint solto">Marque a pior dor até agora.</p>
-      <details open={c.pain_types.length > 1 || c.pain_types.includes("outro")}><summary>Tipo de dor</summary>
-      <p className="hint solto escolha">Pode marcar mais de um.</p>
-      <ChipsMulti options={TIPOS_DOR} value={c.pain_types} onChange={(x) => set("pain_types", x)} />
-      {c.pain_types.includes("outro") && <label>Outro tipo de dor<input maxLength={200} placeholder="Descreva como é a dor" value={c.pain_type_other ?? ""} onChange={e => set("pain_type_other", e.target.value)}/></label>}
-      </details>
+      <section className="tipos-dor" aria-labelledby="tipos-titulo">
+        <h3 id="tipos-titulo">Tipos de dor
+          <span role="status">{c.pain_types.length === 1 ? "1 marcado" : `${c.pain_types.length} marcados`}</span>
+        </h3>
+        <p className="hint solto">Marque todos os tipos que você sente.</p>
+        <ChipsMulti icones options={TIPOS_DOR} value={c.pain_types} onChange={x => set("pain_types", x)} />
+        {c.pain_types.includes("outro") && <label>Outro tipo de dor<input maxLength={200} placeholder="Descreva como é a dor" value={c.pain_type_other ?? ""} onChange={e => set("pain_type_other", e.target.value)}/></label>}
+      </section>
     </>
   );
 }
@@ -283,7 +286,7 @@ function Gatilhos({ c, sex, set }: { c: Crisis; sex: string | null; set: SetFn }
 function Revisao({ c }: { c: Crisis }) {
   const l: [string, string][] = [
     ["Intensidade", c.intensity == null ? "" : `${c.intensity}/10 · ${FAIXA_ROTULO[faixaDe(c.intensity)]}`],
-    ["Tipo de dor", tipoDor(c)], ["Onde dói", rotulos(LADOS, c.sides)], ["A dor foi para", irradiacao(c)],
+    ["Tipos de dor", tipoDor(c)], ["Onde dói", rotulos(LADOS, c.sides)], ["A dor foi para", irradiacao(c)],
     ["Sintomas", rotulos(SINTOMAS, c.symptoms)], ["Duração", c.duration_min == null ? (emAndamento([c], new Date()) ? "Em andamento" : "Não informada") : fmtDuration(c.duration_min)],
     ["Remédio", [remedioTexto(c), c.med_at && horaLocal(c.med_at), c.med_relief_kind && ALIVIO[c.med_relief_kind], c.med_relief_score == null ? "" : `alívio ${c.med_relief_score}/10`].filter(Boolean).join(" · ")],
     ["Hábitos", rotulos(HABITOS, c.habits)], ["Sono", c.sleep_hours == null ? "" : `${String(c.sleep_hours).replace(".", ",")} h`], ["Estresse", c.stress == null ? "" : `${c.stress}/10`],

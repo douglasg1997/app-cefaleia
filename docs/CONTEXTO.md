@@ -2,8 +2,9 @@
 
 ## Última entrega
 
-Douglas aprovou a publicação no GitHub Pages. A versão estática está em `gh-pages` no commit `e808d9f`. Veja [a comparação](../preview/revisao-fluxo.html) e [a prévia interativa](../preview/diario-enxaqueca.html).
+Douglas aprovou a publicação no GitHub Pages. A versão estática está em `gh-pages` no commit `ef206e1`. Veja [a comparação](../preview/revisao-fluxo.html) e [a prévia interativa](../preview/diario-enxaqueca.html).
 
+- Tipos de dor exibe ícones e contador de escolhas nos três temas. Veja [as capturas](../preview/tipos-de-dor.png). A lista pain_types continua compatível com registros antigos.
 - Ações principais acima do check-in e da navegação. A intensidade no Lume fecha a folha, o Brisa salva a localização diretamente e a escala aceita arrastar. A confirmação prioriza alívio e reabertura.
 - O histórico cria registros apenas ao salvar. Cada edição usa uma chave por crise ou, para uma nova, por dia. Os rascunhos podem ser retomados por 12 horas. O histórico permite editar e remover check-ins. O botão Sim abre diretamente o registro de ontem.
 - Horários digitáveis. Tomei remédio agora preenche o horário ao abrir a primeira edição. A resposta rápida de alívio é uma categoria, separada das médias numéricas. A migração 0007 foi aplicada apenas ao D1 local.

@@ -77,3 +77,21 @@ main:has(.home.ativa) > .flash {top:max(12px,env(safe-area-inset-top));left:auto
   [data-tema=brisa] .home.ativa .cron-txt strong {font-size:27px}
   [data-tema=brisa] .home.ativa .cron-txt span {font-size:13px}
 }
+
+/* A grade permanece aberta ao combinar ou desmarcar tipos de dor. */
+.tipos-dor {width:100%;text-align:left;min-width:0}
+.tipos-dor h3 {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;font-size:20px}
+.tipos-dor h3 span {font:600 14px/1.4 "DM Sans",sans-serif;color:var(--accent)}
+.tipos-dor .hint.solto {display:block;margin:4px 0 12px;text-align:left}
+.tipos-dor label {margin-top:12px;scroll-margin-bottom:150px}
+.tipos-dor button {scroll-margin-bottom:145px}
+.assistente.rapido:has(.tipos-dor) {padding-bottom:calc(152px + var(--base))}
+html.kb .assistente:has(.tipos-dor) .ass-rodape {position:fixed}
+.assistente .tipos-dor .chips.ilustradas {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.assistente .tipos-dor .chips.ilustradas .chip {display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:9px;align-items:center;min-width:0;min-height:62px;padding:9px 16px 9px 12px;line-height:1.25;text-align:left;font-size:16px}
+.assistente .tipos-dor .chips.ilustradas .chip:last-child {grid-column:1/-1;min-height:50px}
+.assistente .tipos-dor .chip.on>span {display:grid;place-items:center;position:absolute;top:4px;right:5px;font-size:14px;line-height:1}
+@media (max-width:374px) {
+  .assistente .tipos-dor .chips.ilustradas .chip {grid-template-columns:20px minmax(0,1fr);column-gap:6px;padding-inline:7px 11px;font-size:14px}
+  .tipos-dor .chip svg {width:20px}
+}

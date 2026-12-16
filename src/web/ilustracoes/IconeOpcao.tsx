@@ -3,6 +3,10 @@ const cafe = "M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M
 const vinho = "M6 3h12l1 6a7 7 0 0 1-14 0ZM6 8h12M12 16v5m-5 0h10";
 const sol = "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5";
 const formas: Record<string,string> = {
+  pulsatil: "M2 12h4l3-9 5 18 3-9h5",
+  pressao: "M2 12h7m-3-3 3 3-3 3m16-3h-7m3-3-3 3 3 3M12 5v14",
+  queimacao: "M12 22a8 8 0 0 1-8-8c0-3 1-5 3-7 0 2 1 3 2 4 3-3 4-6 3-9 5 3 8 8 8 12a8 8 0 0 1-8 8ZM9 19c0-2 2-3 3-6 1 3 3 4 3 6a3 3 0 0 1-6 0Z",
+  pontada: "M14 2 4 14h7l-1 8 10-12h-7Z",
   sono_ruim: "M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11ZM14 3h6l-6 7h6",
   jejum: "M3 4v5q0 4 3 4t3-4V4M6 4v17M19 21V4q-5 4-5 11h5",
   pouca_agua: "M12 2S5 11 5 15a7 7 0 0 0 14 0c0-4-7-13-7-13ZM9 15q0 2 2 3",
