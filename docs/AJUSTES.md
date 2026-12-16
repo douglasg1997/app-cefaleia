@@ -1,6 +1,6 @@
 # Ajustes v2.1 (resultado das avaliações de usabilidade, layout e design)
 
-Aplicar TUDO abaixo, em src/web (app) e preview/diario-enxaqueca.html (prévia), mantendo as duas coerentes.
+Esta avaliação é histórica. As orientações de usabilidade e acessibilidade continuam válidas onde forem compatíveis com [o design atual](DESIGN_V3.md). Para cores, navegação e etapas, siga os três temas atuais. Edite os componentes React e regenere a prévia com `npm run previa`.
 
 ## Design (tokens)
 - Paleta quente, sem branco puro, sem azul: --bg #14181f; --card #1c2129; --card-2 #252c36; --fg #e5e7eb; --muted #a1a8b3; --accent âmbar #e0a35a (texto sobre âmbar #1a1208); --brasa #8f3b2b com texto #f5efe6 e borda interna 2px #c4684f (SÓ no botão "Registrar enxaqueca agora" e intensidade forte); --line #6b7684 (bordas de campos/chips 1.5px).

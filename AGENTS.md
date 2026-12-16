@@ -8,8 +8,8 @@ PWA (mobile e desktop) para o Douglas registrar crises de enxaqueca e descobrir 
 ## Stack
 - Front: React 18 + Vite + TypeScript, PWA (`vite-plugin-pwa`), em `src/web/`.
 - Servidor: Hono em Cloudflare Workers + banco D1, em `src/worker/index.ts`. Migrações em `migrations/`.
-- Hospedagem: Cloudflare (Workers com assets estáticos). O Douglas faz o deploy dele mesmo.
-- Repositório: https://github.com/douglasg1997/app-cefaleia (o histórico local ainda não foi enviado; ver "Estado").
+- [PWA publicado](https://douglasg1997.github.io/app-cefaleia/) no GitHub Pages, sem conta. Os registros ficam no navegador. O Douglas cuida da eventual implantação da versão com servidor na Cloudflare.
+- [Repositório](https://github.com/douglasg1997/app-cefaleia) com código em `main` e arquivos estáticos em `gh-pages`.
 
 ## Regras de trabalho
 1. Responda ao Douglas em português, direto: resposta primeiro, frases curtas, sem enfeite.
@@ -21,13 +21,16 @@ PWA (mobile e desktop) para o Douglas registrar crises de enxaqueca e descobrir 
 
 ## Comandos
 ```
-npm install            # a rede do Douglas bloqueia registry.npmjs.org; veja "Bloqueios"
-npm run build          # tsc worker + tsc web + vite build (validado localmente)
-npm run dev:api        # wrangler dev na porta 8787
-npm run dev            # vite, com proxy /api para 8787
-npm run db:local       # aplica migrações no D1 local
+npm run db:local       # aplica migrações somente ao D1 local
+npm run dev:api        # Wrangler na porta 8787
+npm run dev            # Vite com proxy /api/ para 8787
+npm run build          # verifica Worker e web, gera a versão com servidor
+npm run previa         # gera preview/diario-enxaqueca.html
+npm run build:pages    # gera dist/ para GitHub Pages
 ```
-Primeira configuração: `npx wrangler d1 create cefaleia` e colocar o `database_id` em `wrangler.jsonc`; `.dev.vars` com `JWT_SECRET` (≥32 caracteres).
 
-## Estado em uma frase
-Compilação e migrações locais validadas. Fluxos testados em Chrome. Use npm run previa para atualizar a prévia HTML local. Para o GitHub Pages, use npm run build:pages. A versão Cloudflare com contas permanece separada.
+As dependências já estão instaladas neste PC. As duas compilações usam a mesma pasta `dist/`. Para preparar o PWA público, rode `build:pages` por último. Compilar não publica.
+
+## Cuidados com os dados
+
+Preserve a chave `app-cefaleia.diario.v1` e os registros antigos com `side`. Use um perfil de navegador isolado para testes. A prévia, o Pages e o D1 têm dados independentes. Consulte [o contexto](docs/CONTEXTO.md) antes de mudar a persistência.

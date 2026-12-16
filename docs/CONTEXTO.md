@@ -1,19 +1,39 @@
-# Contexto do projeto (para passar a outra IA)
+# Diário de Enxaqueca — continuidade em 16/12/2026
 
-## Distribuição
+## Última entrega
 
-GitHub Pages usa o modo pages do Vite, preparado por npm run build:pages. Funciona sem conta, guarda os registros no navegador e não envia os dados ao Worker. A publicação estática usa a branch gh-pages. A compilação padrão mantém contas, autenticação e D1. A prévia em arquivo continua separada.
+Douglas pediu ajustes no registro de crise. A entrega foi testada e publicada no [GitHub Pages](https://douglasg1997.github.io/app-cefaleia/). No [repositório](https://github.com/douglasg1997/app-cefaleia), o código da entrega está em `main` no commit `af8b5b6` e o PWA em `gh-pages` no commit `28d69ae`. O histórico já foi integrado. Esta atualização da documentação é local. Aguarde a próxima solicitação do Douglas.
 
-## Atualização de 16/12/2026
+| Ambiente | Como executar | Onde ficam os dados |
+| --- | --- | --- |
+| PWA publicado | `npm run build:pages` gera `dist/` com base `/app-cefaleia/` | `localStorage` na chave `app-cefaleia.diario.v1`, sem login ou sincronização |
+| Prévia | `npm run previa` e abrir [o HTML](../preview/diario-enxaqueca.html) | `cefaleia.previa.v4`, com perfil de demonstração |
+| Versão com contas | `npm run db:local`, depois `npm run dev:api` e `npm run dev` em terminais separados | Worker Hono e D1 local. As três migrações já foram aplicadas neste PC |
 
-O histórico abaixo descreve a versão anterior. O app já compila. Dependências instaladas pelo espelho do Yarn autorizado por Douglas, sem alterar configurações globais. O arquivo package-lock.json registra as versões. As duas migrações foram aplicadas só ao D1 local. O identificador de produção ainda é provisório.
+**Preserve os registros do Douglas.** Limpar os dados do site pode apagá-los. A exportação fica em Resumo → Exportar CSV. Não há restauração automática por CSV. Teste apenas com dados fictícios em perfil isolado. O Pages e a prévia usam `src/web/previa.ts` e `store.ts`. Mudanças no Worker não migram o armazenamento do navegador.
 
-Validação em Chrome com conta de teste no Worker local, em cadastro, início, intensidade, localização, sintomas, alimentos, encerramento e Resumo anual. A API aceita até 400 dias por consulta. O Resumo consulta o período atual e o anterior separadamente. O proxy de desenvolvimento usa /api/ com a barra final para permitir o carregamento de api.ts.
+## O que mudou
 
-Execute npm run previa para gerar preview/diario-enxaqueca.html, que usa a interface React e um armazenamento separado via src/web/previa.ts. Abra o HTML diretamente. A prévia usa perfil local sem senha e não importa contas da prévia antiga. Exemplos só pelo Perfil. A prévia não sincroniza com D1. A entrada para a versão com contas é npm run dev mais npm run dev:api.
+Ajustes pedidos pela nutricionista Dani (16/12/2026): doze sintomas novos em "Mais sintomas"; remédio com opções Dipirona, Ibuprofeno, Paracetamol e Outro, dose (500 mg, 750 mg, 1 g, Outro) e quantidade de comprimidos; alívio do remédio em escala de 0 a 10; hábitos "Excesso de cafeína", "Excesso de telas", "Exercício físico intenso" e "Uso excessivo de analgésicos"; alimentos "Ultraprocessados", "Fast food" e "Molhos prontos" no lugar de Glutamato. Migração 0004 aplicada só ao D1 local. As capturas em preview/telas e preview/comparacao ainda mostram a versão anterior.
 
-O tema interno noite chama-se Lume. Consulte docs/DESIGN_V3.md para os fluxos atualizados. As artes de Brisa e Lume usam regiões das imagens fornecidas, em public/. Pulso usa SVG. Continuam pendentes a validação em celular físico, a instalação como PWA, os ícones PNG específicos e a configuração da Cloudflare por Douglas.
+- A tela de detalhes tem oito etapas opcionais. Duração e Medicação são independentes. Os atalhos usam índices a partir de zero em `Inicio.tsx` e `Cronometro.tsx`.
+- Tipo de dor e Irradiou para aceitam Outro com até 200 caracteres. Os textos aparecem na revisão, no resumo e no CSV. Desmarcar Outro e salvar limpa o texto correspondente.
+- Onde dói aceita várias regiões. `src/regioes.ts` agrupa esquerda e direita em ambos, preservando as outras regiões. O campo `sides` guarda a lista. O campo antigo `side` espelha a primeira região. A migração 0003 e a leitura local preservam registros antigos.
+- `Stepper.tsx` reserva espaço para Limpar. O botão + do sono permanece no lugar. `ilustracoes/IconeOpcao.tsx` fornece ícones para hábitos e alimentos.
+- O histórico tem rolagem horizontal por toque, mouse e teclado em `Semanas.tsx`. Veja [as telas internas](../preview/telas/index.html) e [os fluxos rápidos](../preview/comparacao/index.html). As capturas são estáticas e precisam ser atualizadas separadamente da prévia.
 
+## Validação da entrega
+
+- Passaram `npm run build`, `npm run previa` e `npm run build:pages`. As duas compilações escrevem em `dist/`. Antes de uma publicação autorizada no Pages, gere a versão pages por último e confira o escopo `/app-cefaleia/` no manifesto. A branch estática recebe apenas o conteúdo dessa saída e `.nojekyll`.
+- Chrome com larguras de 320 e 420 px nos três temas. Testados o histórico, a edição de registro antigo, as regiões simultâneas, os campos livres, a posição do botão +, a revisão, o resumo e o perfil.
+- Testes no D1 local com conta fictícia cobriram criação, alteração, consulta e limpeza dos campos. Na URL pública, o Chrome não apontou erros de instalação. Após o carregamento online, o teste abriu o app offline, editou uma crise, reabriu e conferiu o resumo e o CSV. Ainda falta validar a instalação em aparelho físico.
+- Os scripts auxiliares em `.wrangler/test/` são locais e não versionados. Não execute scripts antigos de publicação. Para repetir a verificação pública em perfil temporário neste PC, use `node .wrangler/test/pwa.cjs https://douglasg1997.github.io/app-cefaleia/`.
+
+## Ambiente e pendências
+
+Dependências instaladas com o espelho do Yarn autorizado para esta instalação, após timeout do npm. A configuração global foi preservada. Há um `package-lock.json`. O proxy Vite usa `/api/` com barra final.
+
+O D1 remoto e o segredo de produção continuam sob responsabilidade de Douglas. O identificador em `wrangler.jsonc` é provisório. Antes de disponibilizar contas, revisar a limitação de tentativas de cadastro e login. Check-in de dias sem crise, lembretes, sincronização com contas e testes versionados são ideias para discutir.
 
 ## Pedido original do Douglas
 App mobile e desktop para registro de crises de enxaqueca. Objetivo: acompanhar crises para avaliar gatilhos e hábitos que possam causá-las.
@@ -24,7 +44,7 @@ App mobile e desktop para registro de crises de enxaqueca. Objetivo: acompanhar 
 - Página de Resumo com tudo publicado.
 - Decisões dele: tudo em **PWA**, código no **GitHub**, hospedagem na **Cloudflare** (ele mesmo faz o deploy).
 - Pediu avaliações de usabilidade, layout e design (feitas, aplicadas).
-- Referências visuais que ele enviou: **Lume** (roxo noturno, lua que vira cronômetro, folha inferior), **Pulso** (grafite e menta, número grande 6/10, barras em degradê) e **Brisa** (creme e verde, rosto ilustrado para marcar onde dói, cartões de sintomas). Virou três temas: Noite (padrão), Pulso, Brisa.
+- Referências visuais que ele enviou: **Lume** (roxo noturno, lua que vira cronômetro, folha inferior), **Pulso** (grafite e menta, número grande 6/10, barras em degradê) e **Brisa** (creme e verde, rosto ilustrado para marcar onde dói, cartões de sintomas). O tema padrão Lume usa o identificador interno `noite`.
 - Sugestões de animação dele: lua vira cronômetro; ondas/barras seguem a intensidade; região da cabeça preenche aos poucos; sintomas ganham destaque ao toque. Recomendação dele: modo escuro padrão, registro em um toque, animações suaves e desativáveis, botões grandes para uma mão, detalhes depois, nada piscando nem em movimento contínuo.
 
 ## Estrutura
@@ -33,10 +53,10 @@ AGENTS.md                 regras e comandos
 docs/CONTRATO.md          campos da crise, valores permitidos, API, telas
 docs/DESIGN_V3.md         temas, tokens, fluxos (Início, folha, assistente, Histórico, Resumo, Perfil)
 docs/AJUSTES.md           resultado das avaliações (usabilidade, layout, design); regras que continuam valendo
-migrations/               0001 usuários e crises; 0002 campos de detalhe (listas em JSON/TEXT)
+migrations/               0001 usuários e crises; 0002 detalhes; 0003 regiões e campos livres
 src/worker/index.ts       API Hono: /api/register, /login, /profile, /crises (GET, POST, PATCH, DELETE)
 src/web/                  app React (ver abaixo)
-preview/diario-enxaqueca.html   prévia autocontida (localStorage), mesma UX; é o que foi publicado como artefato
+preview/diario-enxaqueca.html   prévia autocontida (localStorage), separada do PWA publicado
 ```
 
 ### Front (`src/web`)
@@ -56,26 +76,7 @@ preview/diario-enxaqueca.html   prévia autocontida (localStorage), mesma UX; é
 - Registro rápido tem proteção contra toque duplo (pergunta se registrar de novo dentro de 60 s) e falha de rede vira pendente.
 - O ranking de gatilhos usa só crises com algum detalhe (hábito, alimento, sono ou estresse), mostra "X de Y", esmaece n<3 e avisa que não prova causa.
 - Login: PBKDF2-SHA256 (100000 iterações, o máximo do Workers), token HMAC de 90 dias, comparação em tempo constante, `JWT_SECRET` mínimo 32 caracteres.
-- Resumo é calculado no cliente a partir de `GET /api/crises` (até 400 dias).
-
-## Estado anterior
-- Feito: toda a API, migrações, app React, prévia, três rodadas de revisão (código, usabilidade, layout, design), design v3 com temas e animações.
-- **Nunca compilado**: `npm install` não funcionou na rede do Douglas, então `tsc` e `vite build` nunca rodaram. Primeira tarefa de quem assumir: instalar, rodar `npm run build`, corrigir erros de tipo.
-- **Não testado em execução**: worker contra D1 real, fluxo completo no navegador, PWA instalável, layout em celular real, arrastar da folha inferior.
-- Git: 5 commits locais em `main`. O remoto `origin` aponta para o repositório do GitHub, que já tem um commit inicial próprio; falta integrar (`git pull --allow-unrelated-histories` ou rebase) e dar push, só quando o Douglas autorizar.
-
-## Bloqueios conhecidos
-- `registry.npmjs.org` dá timeout na rede dele (proxy local na porta 3128). `registry.yarnpkg.com` responde, mas usar espelho precisa de autorização dele. Alternativas: rede sem proxy, ou configurar o proxy do npm (`npm config set proxy`), ou instalar em outro computador.
-- Cloudflare: criar o D1, colocar o `database_id` em `wrangler.jsonc`, `wrangler secret put JWT_SECRET`, rodar `npm run db:remote` e `npm run deploy`. É com o Douglas.
-- Ícones PNG 192/512 do PWA ainda não existem (só `public/icon.svg`); necessários para instalar no iOS/Android com ícone bom.
-
-## Próximos passos sugeridos na versão anterior
-1. Instalar dependências, `npm run build`, corrigir.
-2. Testar local: `npm run db:local`, `npm run dev:api`, `npm run dev`; percorrer cadastro, registrar agora, folha, assistente, encerrar, histórico, resumo, perfil, três temas, animações ligadas/desligadas.
-3. Gerar ícones PNG; conferir manifest e service worker.
-4. Limite de tentativas em `/api/login` e `/api/register` (regra de rate limiting da Cloudflare).
-5. Check-in diário "dia sem crise" (tabela nova) para dar linha de base real aos gatilhos; lembretes; modo offline completo.
-6. Testes automatizados do worker e de `stats.ts`/`logic.ts`.
+- O Resumo é calculado no cliente. A versão com servidor consulta o período atual e o anterior separadamente, com limite de 400 dias por consulta.
 
 ## Modelo 3D da cabeça
 `public/cabeca3d.html`: página única, sem dependências (WebGL próprio, malhas geradas por código). Camadas: pele, músculos, ossos e coluna, seios da face, meninges, cérebro, olhos, nervos (trigêmeo V1 a V3, facial, óptico, occipital), vasos. Gira por toque, pinça aproxima, toque numa parte mostra o texto. Link no Perfil (`ProfilePage.tsx`). Textos em `INFO` dentro do arquivo. Testado só no navegador do Claude (tela de celular emulada), não em aparelho real.

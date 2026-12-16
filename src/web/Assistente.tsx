@@ -11,7 +11,7 @@ import { Arte } from "./Arte";
 import { useTema } from "./theme";
 import { Rosto } from "./ilustracoes/Rosto";
 import { emAndamento, FAIXA_ROTULO, faixaDe, horaLocal, semHora } from "./logic";
-import { tipoDor, irradiacao, ALIMENTOS, ALIVIOS, HABITOS, IRRADIACOES, LADOS, rotulo, rotulos, SINTOMAS, TIPOS_DOR } from "./opcoes";
+import { type Opcao, tipoDor, irradiacao, remedioTexto, ALIMENTOS, DOSES, HABITOS, IRRADIACOES, LADOS, REMEDIOS, rotulos, SINTOMAS, SINTOMAS_EXTRAS, SINTOMAS_PRINCIPAIS, TIPOS_DOR } from "./opcoes";
 import { Pergunta } from "./Pergunta";
 import { Scale } from "./Scale";
 import { Titulo } from "./Section";
@@ -94,8 +94,9 @@ function Sente({ c, set }: { c: Crisis; set: SetFn }) {
   const aberto = !brisa || mais || c.symptoms.some(s => extras.includes(s));
   const alt = (id: string) => set("symptoms", c.symptoms.includes(id) ? c.symptoms.filter((x) => x !== id) : [...c.symptoms, id]);
   return (
+    <>
     <div className="grade-sint">
-      {SINTOMAS.filter(o => aberto || !extras.includes(o.id)).map((o) => {
+      {SINTOMAS_PRINCIPAIS.filter(o => aberto || !extras.includes(o.id)).map((o) => {
         const on = c.symptoms.includes(o.id);
         return (
           <button key={o.id} type="button" className={`sint ${on ? "on" : ""}`} aria-pressed={on} onClick={() => alt(o.id)}>
@@ -106,6 +107,10 @@ function Sente({ c, set }: { c: Crisis; set: SetFn }) {
       })}
       {!aberto && <button className="sint outros" onClick={() => setMais(true)}><Arte nome="outro"/>Outro</button>}
     </div>
+    <details className="mais-sintomas" open={c.symptoms.some(s => SINTOMAS_EXTRAS.some(x => x.id === s))}><summary>Mais sintomas</summary>
+      <ChipsMulti options={SINTOMAS_EXTRAS} value={c.symptoms} onChange={(x) => set("symptoms", x)} />
+    </details>
+    </>
   );
 }
 
@@ -129,14 +134,33 @@ function Duracao({ c, set }: { c: Crisis; set: SetFn }) {
   );
 }
 
+function EscolhaOutro({ rotulo, opcoes, valor, onChange, max, placeholder }: { rotulo: string; opcoes: string[]; valor: string | null; onChange: (v: string | null) => void; max: number; placeholder: string }) {
+  const comum = valor != null && opcoes.includes(valor);
+  const [outro, setOutro] = useState(!!valor?.trim() && !comum);
+  const lista: Opcao[] = [...opcoes.map(x => ({ id: x, label: x })), { id: "outro", label: "Outro" }];
+  const atual = outro ? "outro" : comum ? valor : null;
+  return (
+    <>
+      <ChipsSingle options={lista} value={atual} onChange={(x) => {
+        if (x === "outro") { setOutro(true); if (comum) onChange(null); }
+        else { setOutro(false); onChange(x); }
+      }} />
+      {outro && <label>{rotulo}<input maxLength={max} placeholder={placeholder} value={valor ?? ""} onChange={e => onChange(e.target.value || null)} /></label>}
+    </>
+  );
+}
+
 function Medicacao({ c, set }: { c: Crisis; set: SetFn }) {
   return (
     <>
-      <label>Qual remédio você tomou?
-        <input maxLength={200} placeholder="Nome do remédio" value={c.medication ?? ""} onChange={e => set("medication", e.target.value)} />
-      </label>
-      <Titulo t="A dor melhorou depois do remédio?" />
-      <ChipsSingle options={ALIVIOS} value={c.med_relief} onChange={x => set("med_relief", x)} />
+      <Titulo t="Qual remédio você tomou?" />
+      <EscolhaOutro rotulo="Nome do remédio" opcoes={REMEDIOS} valor={c.medication} onChange={(v) => set("medication", v)} max={200} placeholder="Nome do remédio" />
+      <Titulo t="Dose" apoio="Quanto tem cada comprimido" />
+      <EscolhaOutro rotulo="Outra dose" opcoes={DOSES} valor={c.med_dose} onChange={(v) => set("med_dose", v)} max={40} placeholder="Ex.: 100 mg ou 20 gotas" />
+      <Titulo t="Quantos comprimidos?" />
+      <Stepper label="Quantidade de comprimidos" value={c.med_qty} onChange={(x) => set("med_qty", x)} min={1} max={20} step={1} start={1} unit="×" />
+      <Titulo t="Quanto o remédio ajudou?" apoio="0 = não ajudou · 5 a 6 = em parte · 10 = aliviou tudo" />
+      <Scale label="Alívio do remédio" baixo="não ajudou" alto="aliviou tudo" value={c.med_relief_score} onChange={(x) => set("med_relief_score", x)} />
       <p className="hint solto">Se não tomou remédio, pode pular esta etapa.</p>
     </>
   );
@@ -146,7 +170,7 @@ function Gatilhos({ c, sex, set }: { c: Crisis; sex: string | null; set: SetFn }
   const habitos = HABITOS.filter((h) => h.id !== "menstruacao" || sex === null || sex === "F" || c.habits.includes("menstruacao"));
   return (
     <>
-      <Titulo t="Hábitos e ambiente" />
+      <Titulo t="Hábitos e ambiente" apoio="Alimentos e bebidas ficam na próxima etapa" />
       <ChipsMulti icones options={habitos} value={c.habits} onChange={(x) => set("habits", x)} />
       <Titulo t="Sono" apoio="Horas dormidas na noite anterior" />
       <Stepper label="Horas de sono" value={c.sleep_hours} onChange={(x) => set("sleep_hours", x)} min={0} max={24} step={0.5} start={7} unit="h" />
@@ -171,7 +195,7 @@ function Revisao({ c }: { c: Crisis }) {
     ["Intensidade", c.intensity == null ? "" : `${c.intensity}/10 · ${FAIXA_ROTULO[faixaDe(c.intensity)]}`],
     ["Tipo de dor", tipoDor(c)], ["Onde dói", rotulos(LADOS, c.sides)], ["Irradiou para", irradiacao(c)],
     ["Sintomas", rotulos(SINTOMAS, c.symptoms)], ["Duração", c.duration_min == null ? (emAndamento([c], new Date()) ? "Em andamento" : "Não informada") : fmtDuration(c.duration_min)],
-    ["Remédio", [c.medication?.trim(), c.med_relief ? `melhorou: ${rotulo(ALIVIOS, c.med_relief).toLowerCase()}` : ""].filter(Boolean).join(" · ")],
+    ["Remédio", [remedioTexto(c), c.med_relief_score == null ? "" : `alívio ${c.med_relief_score}/10`].filter(Boolean).join(" · ")],
     ["Hábitos", rotulos(HABITOS, c.habits)], ["Sono", c.sleep_hours == null ? "" : `${String(c.sleep_hours).replace(".", ",")} h`], ["Estresse", c.stress == null ? "" : `${c.stress}/10`],
     ["Alimentos", [rotulos(ALIMENTOS, c.foods), c.foods.includes("outro") && c.foods_other].filter(Boolean).join(" · ")]
   ].filter(([, v]) => v) as [string, string][];
@@ -212,7 +236,7 @@ export function Assistente({ navegar, desfazer, crisis, passoInicial = 0, onClos
       duration_min: c.duration_min, intensity: c.intensity, sides: c.sides, pain_type: c.pain_type,
       pain_type_other: c.pain_type === "outro" ? text(c.pain_type_other ?? "") : null,
       irradiation_other: c.irradiation.includes("outro") ? text(c.irradiation_other ?? "") : null,
-      irradiation: c.irradiation, symptoms: c.symptoms, medication: text(c.medication ?? ""), med_relief: c.med_relief,
+      irradiation: c.irradiation, symptoms: c.symptoms, medication: text(c.medication ?? ""), med_dose: text(c.med_dose ?? ""), med_qty: c.med_qty, med_relief_score: c.med_relief_score,
       sleep_hours: c.sleep_hours, stress: c.stress, habits: c.habits, foods: c.foods,
       foods_other: c.foods.includes("outro") ? text(c.foods_other ?? "") : null, notes: text(c.notes ?? "")
     };

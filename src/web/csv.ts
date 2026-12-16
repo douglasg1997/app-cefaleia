@@ -1,7 +1,7 @@
 import { Crisis } from "./api";
-import { ALIMENTOS, ALIVIOS, HABITOS, irradiacao, LADOS, SINTOMAS, tipoDor, rotulo, rotulos } from "./opcoes";
+import { ALIMENTOS, HABITOS, irradiacao, LADOS, SINTOMAS, tipoDor, rotulos } from "./opcoes";
 
-const HEADER = ["Dia", "Hora", "Duração (min)", "Intensidade", "Regiões da dor", "Tipo de dor", "Irradiação", "Sintomas", "Remédio", "Alívio", "Sono (h)", "Estresse", "Hábitos", "Alimentos", "Outro alimento", "Observações"];
+const HEADER = ["Dia", "Hora", "Duração (min)", "Intensidade", "Regiões da dor", "Tipo de dor", "Irradiação", "Sintomas", "Remédio", "Dose", "Comprimidos", "Alívio do remédio (0-10)", "Sono (h)", "Estresse", "Hábitos", "Alimentos", "Outro alimento", "Observações"];
 
 // Aspas duplas, e apostrofo antes de = + - @ para o Excel nao executar formula.
 function cell(v: string | number | null | undefined): string {
@@ -13,7 +13,7 @@ function cell(v: string | number | null | undefined): string {
 export function crisesParaCsv(list: Crisis[], hora: (iso: string) => string): string {
   const rows = [...list].sort((a, b) => a.at.localeCompare(b.at)).map((c) => [
     c.day, hora(c.at), c.duration_min, c.intensity, rotulos(LADOS, c.sides), tipoDor(c),
-    irradiacao(c), rotulos(SINTOMAS, c.symptoms), c.medication, rotulo(ALIVIOS, c.med_relief),
+    irradiacao(c), rotulos(SINTOMAS, c.symptoms), c.medication, c.med_dose, c.med_qty, c.med_relief_score,
     c.sleep_hours, c.stress, rotulos(HABITOS, c.habits), rotulos(ALIMENTOS, c.foods), c.foods_other, c.notes
   ]);
   return [HEADER, ...rows].map((r) => r.map(cell).join(";")).join("\r\n");

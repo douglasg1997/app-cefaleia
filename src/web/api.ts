@@ -7,7 +7,7 @@ export type Crisis = {
   side: string | null; sides: string[]; pain_type: string | null;
   pain_type_other: string | null; irradiation_other: string | null;
   irradiation: string[]; symptoms: string[];
-  medication: string | null; med_relief: string | null;
+  medication: string | null; med_dose: string | null; med_qty: number | null; med_relief_score: number | null;
   sleep_hours: number | null; stress: number | null;
   habits: string[]; foods: string[]; foods_other: string | null;
   notes: string | null;

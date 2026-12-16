@@ -17,6 +17,11 @@ function lerDados() {
     c.sides ??= c.side ? [c.side] : [];
     c.pain_type_other ??= null;
     c.irradiation_other ??= null;
+    c.med_dose ??= null; c.med_qty ??= null;
+    const antigo = (c as unknown as { med_relief?: string | null }).med_relief;
+    c.med_relief_score ??= antigo === "sim" ? 10 : antigo === "parcial" ? 5 : antigo === "nao" ? 0 : null;
+    delete (c as unknown as { med_relief?: unknown }).med_relief;
+    c.foods = c.foods.map(f => f === "glutamato" ? "ultraprocessados" : f);
   }
 }
 if (!local) { try { lerDados(); } catch { /* Prévia em memória. */ } }
@@ -27,7 +32,7 @@ function adicionar(campos: Partial<Crisis>) {
     id: Math.max(Date.now(), ...dados.crises.map(item => item.id + 1)),
     day: dayKey(agora), at: agora.toISOString(), duration_min: null, intensity: null,
     side: null, sides: [], pain_type: null, pain_type_other: null, irradiation_other: null, irradiation: [], symptoms: [], medication: null,
-    med_relief: null, sleep_hours: null, stress: null, habits: [], foods: [],
+    med_dose: null, med_qty: null, med_relief_score: null, sleep_hours: null, stress: null, habits: [], foods: [],
     foods_other: null, notes: null, ...campos
   };
   c.sides = normalizarRegioes(campos.sides ?? (c.side ? [c.side] : []));

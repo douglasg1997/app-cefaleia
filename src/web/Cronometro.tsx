@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { remedioTexto } from "./opcoes";
 import { Crisis, dayKey } from "./api";
 import { Pulso } from "./Arte";
 import { useTema } from "./theme";
@@ -23,7 +24,7 @@ export function Cronometro({ crisis, onEditar, onEncerrar, busy }: Props) {
         <><span>{rot}</span><strong>{val}</strong><IconEditar/></>}
     </button></li>
   );
-  const sint = crisis.symptoms.length, med = crisis.medication?.trim();
+  const sint = crisis.symptoms.length, med = remedioTexto(crisis);
   return (
     <section className="cron entra" aria-label="Crise em andamento">
       {pulso ? <button className="comprovante" onClick={() => onEditar(0)}><Pulso mini registro/><span>{crisis.day === dayKey(new Date()) ? "Hoje," : "Ontem,"} {horaLocal(crisis.at)}<b>{crisis.intensity == null ? "Adicionar intensidade" : "Dor " + FAIXA_ROTULO[faixaDe(crisis.intensity)].toLowerCase()}</b>{crisis.intensity != null && <strong>{crisis.intensity}<small>/10</small></strong>}</span></button> : <div className="cron-anel" role="timer" aria-label={`Crise em andamento há ${Math.floor(min / 60)} horas e ${min % 60} minutos`}>

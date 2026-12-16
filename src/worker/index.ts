@@ -134,24 +134,25 @@ app.put("/api/profile", async (c) => {
 const ENUMS = {
   side: REGIOES,
   pain_type: ["pulsatil", "pressao", "queimacao", "pontada", "outro"],
-  med_relief: ["sim", "parcial", "nao"],
 } as const;
 const LISTS = {
   sides: REGIOES,
   irradiation: ["olho", "ouvido", "face", "mandibula", "dente", "pescoco", "ombro", "outro"],
-  symptoms: ["nausea", "vomito", "fotofobia", "fonofobia", "osmofobia", "aura", "tontura"],
+  symptoms: ["nausea", "vomito", "fotofobia", "fonofobia", "osmofobia", "aura", "tontura",
+    "desmaio", "sintomas_visuais", "sono_excessivo", "insonia", "tremores", "formigamento", "confusao",
+    "perda_apetite", "desejos_alimentares", "agitacao", "congestao_nasal", "dor_face"],
   habits: ["sono_ruim", "jejum", "pouca_agua", "excesso_cafe", "alcool", "tela", "exercicio",
-    "menstruacao", "clima", "cheiro", "barulho", "luz"],
-  foods: ["chocolate", "queijo", "cafe", "vinho", "cerveja", "embutidos", "glutamato", "adocante",
+    "analgesicos", "menstruacao", "clima", "cheiro", "barulho", "luz"],
+  foods: ["chocolate", "queijo", "cafe", "vinho", "cerveja", "embutidos", "glutamato", "ultraprocessados", "fast_food", "molhos_prontos", "adocante",
     "citricos", "fritura", "refrigerante", "leite", "trigo", "outro"],
 } as const;
 const INT_FIELDS: Record<string, [number, number]> = {
-  intensity: [0, 10], duration_min: [0, 4320], stress: [0, 10],
+  intensity: [0, 10], duration_min: [0, 4320], stress: [0, 10], med_relief_score: [0, 10], med_qty: [1, 20],
 };
-const TEXT_FIELDS: Record<string, number> = { pain_type_other: 200, irradiation_other: 200, medication: 200, foods_other: 200, notes: 1000 };
+const TEXT_FIELDS: Record<string, number> = { pain_type_other: 200, irradiation_other: 200, medication: 200, med_dose: 40, foods_other: 200, notes: 1000 };
 const LIST_KEYS = Object.keys(LISTS);
 const SELECT = "id, day, at, duration_min, intensity, side, sides, pain_type, pain_type_other, irradiation, irradiation_other, symptoms, medication, " +
-  "med_relief, sleep_hours, stress, habits, foods, foods_other, notes";
+  "med_dose, med_qty, med_relief_score, sleep_hours, stress, habits, foods, foods_other, notes";
 
 type Row = Record<string, unknown>;
 type Parsed = { ok: true; cols: Record<string, string | number | null> } | { ok: false; error: string };

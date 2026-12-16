@@ -93,3 +93,7 @@ main:has(.assistente) {padding-bottom:0}
   .sinal svg {margin-top:12px}
 }
 
+
+.mais-sintomas {margin-top:14px}
+.mais-sintomas summary {min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:650}
+.mais-sintomas .chip {min-height:48px}

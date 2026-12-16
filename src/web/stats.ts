@@ -1,5 +1,6 @@
 // Funcoes puras do Resumo. Sem dependencias de runtime (testavel direto no node).
 import type { Crisis } from "./api";
+import { aliviouFaixa } from "./opcoes";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 export const dayKeyOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -122,17 +123,19 @@ export function triggerRanking(list: Crisis[]): TriggerResult {
   return { rows, detailed: det.length, total: list.length };
 }
 
-export type Efficacy = { sim: number; parcial: number; nao: number; semResposta: number; total: number };
+export type Efficacy = { sim: number; parcial: number; nao: number; semResposta: number; total: number; media: number | null };
 /** Entre as crises com remedio informado. */
 export function efficacy(list: Crisis[]): Efficacy {
-  const r: Efficacy = { sim: 0, parcial: 0, nao: 0, semResposta: 0, total: 0 };
+  const r: Efficacy = { sim: 0, parcial: 0, nao: 0, semResposta: 0, total: 0, media: null };
+  const notas: number[] = [];
   for (const c of list) {
-    if (!c.medication?.trim() && !c.med_relief) continue;
+    const n = c.med_relief_score;
+    if (!c.medication?.trim() && n == null) continue;
     r.total++;
-    if (c.med_relief === "sim") r.sim++;
-    else if (c.med_relief === "parcial") r.parcial++;
-    else if (c.med_relief === "nao") r.nao++;
-    else r.semResposta++;
+    if (n == null) { r.semResposta++; continue; }
+    notas.push(n);
+    r[aliviouFaixa(n)]++;
   }
+  r.media = mean(notas);
   return r;
 }
