@@ -2,7 +2,14 @@
 
 ## Última entrega
 
-Douglas pediu ajustes no registro de crise. A entrega foi testada e publicada no [GitHub Pages](https://douglasg1997.github.io/app-cefaleia/). No [repositório](https://github.com/douglasg1997/app-cefaleia), o código da entrega está em `main` no commit `af8b5b6` e o PWA em `gh-pages` no commit `28d69ae`. O histórico já foi integrado. Esta atualização da documentação é local. Aguarde a próxima solicitação do Douglas.
+Nesta sessão o Douglas pediu, em ordem: ajustes da nutricionista Dani (sintomas, remédio, alívio 0 a 10, gatilhos), duas rodadas de usabilidade, correção visual, melhoria do fluxo de registro (check-in diário, fim da crise com hora, remédio com horário) e, por último, **vários tipos de dor no mesmo registro**. Tudo foi testado e publicado no [GitHub Pages](https://douglasg1997.github.io/app-cefaleia/). No [repositório](https://github.com/douglasg1997/app-cefaleia), a última entrega de código está em `main` no commit `9f3009b` e o PWA em `gh-pages` no commit `202adba`. Aguarde a próxima solicitação do Douglas antes de enviar algo ao GitHub ou publicar.
+
+**Pendências para o próximo passo (nenhuma foi pedida ainda):**
+- As migrações 0004, 0005 e 0006 só foram aplicadas ao D1 local. O D1 remoto e o `database_id` em `wrangler.jsonc` são do Douglas.
+- Confirmar com a Dani o limite do alerta de remédio (hoje: mais de 10 dias com remédio nos últimos 30).
+- Não feito: fila offline para alterações (PATCH) na versão com conta, lembrete diário, botão Voltar do celular sem aviso, PNG 192/512 e teste em aparelho físico.
+- Limites conhecidos: registro vazio pode sobrar se o app for fechado com o assistente aberto em "Registrar crise neste dia"; registros antigos sem `intensity_approx` entram na média como nota exata; `previa.ts` valida menos que o Worker; o rascunho do assistente guarda um registro por vez.
+- As capturas em `preview/telas` e `preview/comparacao` estão desatualizadas. Pulso e Brisa foram menos testados no navegador que o Lume.
 
 | Ambiente | Como executar | Onde ficam os dados |
 | --- | --- | --- |
@@ -40,6 +47,7 @@ Não feito: botão Voltar do celular ainda sai do app sem aviso; ideias menores 
 Ajustes pedidos pela nutricionista Dani (16/12/2026): doze sintomas novos em "Mais sintomas"; remédio com opções Dipirona, Ibuprofeno, Paracetamol e Outro, dose (500 mg, 750 mg, 1 g, Outro) e quantidade de comprimidos; alívio do remédio em escala de 0 a 10; hábitos "Excesso de cafeína", "Excesso de telas", "Exercício físico intenso" e "Uso excessivo de analgésicos"; alimentos "Ultraprocessados", "Fast food" e "Molhos prontos" no lugar de Glutamato. Migração 0004 aplicada só ao D1 local. As capturas em preview/telas e preview/comparacao ainda mostram a versão anterior.
 
 - A tela de detalhes tem oito etapas opcionais. Duração e Medicação são independentes. Os atalhos usam índices a partir de zero em `Inicio.tsx` e `Cronometro.tsx`.
+- **Tipo de dor aceita vários** (latejante e queimação juntos). Campo novo `pain_types` (lista); `pain_type` espelha o primeiro por compatibilidade. Migração 0006 converte os registros antigos. `tipoDor()` junta os rótulos; o Resumo conta cada tipo.
 - Tipo de dor e Irradiou para aceitam Outro com até 200 caracteres. Os textos aparecem na revisão, no resumo e no CSV. Desmarcar Outro e salvar limpa o texto correspondente.
 - Onde dói aceita várias regiões. `src/regioes.ts` agrupa esquerda e direita em ambos, preservando as outras regiões. O campo `sides` guarda a lista. O campo antigo `side` espelha a primeira região. A migração 0003 e a leitura local preservam registros antigos.
 - `Stepper.tsx` reserva espaço para Limpar. O botão + do sono permanece no lugar. `ilustracoes/IconeOpcao.tsx` fornece ícones para hábitos e alimentos.
@@ -76,7 +84,7 @@ AGENTS.md                 regras e comandos
 docs/CONTRATO.md          campos da crise, valores permitidos, API, telas
 docs/DESIGN_V3.md         temas, tokens, fluxos (Início, folha, assistente, Histórico, Resumo, Perfil)
 docs/AJUSTES.md           resultado das avaliações (usabilidade, layout, design); regras que continuam valendo
-migrations/               0001 usuários e crises; 0002 detalhes; 0003 regiões e campos livres; 0006 tipos de dor (vários)
+migrations/               0001 usuários e crises; 0002 detalhes; 0003 regiões e campos livres; 0004 remédio e sintomas; 0005 check-in e horários; 0006 tipos de dor (vários)
 src/worker/index.ts       API Hono: /api/register, /login, /profile, /crises (GET, POST, PATCH, DELETE)
 src/web/                  app React (ver abaixo)
 preview/diario-enxaqueca.html   prévia autocontida (localStorage), separada do PWA publicado
