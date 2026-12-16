@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Diário de Enxaqueca (prévia)</title>
+<style>
+:root { color-scheme: dark; --bg:#111827; --card:#1f2937; --fg:#f3f4f6; --muted:#9ca3af; --red:#ef4444; --blue:#3b82f6; }
+* { box-sizing: border-box; }
+html { background:#111827; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.4 system-ui,sans-serif; min-height:100vh; }
+main { max-width:560px; margin:0 auto; padding:16px 16px 90px; }
+.card { background:var(--card); border-radius:14px; padding:16px; margin:16px auto; max-width:560px; display:flex; flex-direction:column; gap:12px; }
+.auth { margin-top:8vh; width:calc(100% - 32px); }
+h1,h2,h3 { margin:0; }
+label { display:flex; flex-direction:column; gap:4px; font-size:14px; color:var(--muted); }
+input,select { font:inherit; padding:12px; border-radius:10px; border:1px solid #374151; background:#111827; color:var(--fg); }
+button { font:inherit; cursor:pointer; border:0; border-radius:10px; color:var(--fg); }
+.primary { background:var(--blue); padding:14px; font-weight:600; }
+.link { background:none; color:var(--muted); text-decoration:underline; padding:8px; }
+.big { width:100%; min-height:30vh; background:var(--red); font-size:clamp(26px,8vw,40px); font-weight:800; border-radius:20px; padding:20px; }
+.big:active { filter:brightness(.8); }
+.flash { text-align:center; font-weight:600; color:#fca5a5; }
+.days { display:flex; gap:6px; overflow-x:auto; padding:8px 0; }
+.day { flex:1 0 46px; display:flex; flex-direction:column; align-items:center; background:var(--card); padding:8px 4px; gap:2px; }
+.day.today { outline:2px solid var(--blue); } .day.sel { background:#374151; } .day.has em { color:var(--red); }
+.day em { font-style:normal; font-size:12px; min-height:16px; }
+.row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid #374151; }
+.muted { color:var(--muted); margin:0; } .err { color:#fca5a5; margin:0; }
+.imc { background:#111827; padding:12px; border-radius:10px; }
+form { display:flex; flex-direction:column; gap:12px; }
+nav { position:fixed; bottom:0; left:0; right:0; display:flex; background:#0b1220; padding-bottom:env(safe-area-inset-bottom); }
+nav button { flex:1; padding:16px; background:none; color:var(--muted); border-radius:0; }
+nav button.on { color:var(--fg); font-weight:700; border-top:2px solid var(--red); }
+.demo { background:#0b1220; color:var(--muted); font-size:12px; text-align:center; padding:6px 12px; border-bottom:1px solid #374151; }
+</style>
+</head>
+<body>
+<div class="demo">Prévia de consulta: contas e dados ficam só neste navegador (localStorage). Não use senhas reais.</div>
+<div id="app"></div>
+<script>
+/*PURE_START*/
+const pad = (n) => String(n).padStart(2, "0");
+const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const addDays = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0); x.setDate(x.getDate() + n); return x; };
+const bmi = (kg, cm) => kg / Math.pow(cm / 100, 2);
+function bmiClass(v) {
+  if (v < 18.5) return "Abaixo do peso";
+  if (v < 25) return "Peso normal";
+  if (v < 30) return "Sobrepeso";
+  if (v < 35) return "Obesidade grau I";
+  if (v < 40) return "Obesidade grau II";
+  return "Obesidade grau III";
+}
+// semana: hoje-3 .. hoje+3; extra = dias adicionais anteriores
+function buildDays(today, extra) {
+  const start = addDays(today, -3 - extra);
+  return Array.from({ length: 7 + extra }, (_, i) => addDays(start, i));
+}
+function parseIntensity(s) {
+  if (s === "" || s == null) return null;
+  const n = Number(s);
+  if (!Number.isInteger(n) || n < 0 || n > 10) return NaN;
+  return n;
+}
+const fmtTime = (iso) => { const d = new Date(iso); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const fmtDay = (k) => k.split("-").reverse().join("/");
+/*PURE_END*/
+
+const WD = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const $app = document.getElementById("app");
+const store = {
+  get(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} }
+};
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const hash = (s) => { let h = 5381; for (const c of s) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return String(h); };
+
+let state = { email: store.get("cef_session", null), tab: "crises", mode: "login", err: "", extra: 0, sel: dayKey(new Date()), flash: "", msg: "" };
+const users = () => store.get("cef_users", {});
+const crKey = () => "cef_crises_" + state.email;
+const crises = () => store.get(crKey(), []);
+
+function render() {
+  $app.innerHTML = state.email ? (state.tab === "crises" ? viewMain(viewCrises()) : viewMain(viewProfile())) + nav() : viewAuth();
+  bind();
+}
+const viewMain = (h) => `<main>${h}</main>`;
+const nav = () => `<nav><button data-tab="crises" class="${state.tab === "crises" ? "on" : ""}">Crises</button><button data-tab="perfil" class="${state.tab === "perfil" ? "on" : ""}">Perfil</button></nav>`;
+
+function viewAuth() {
+  const reg = state.mode === "register";
+  return `<form class="card auth" id="auth"><h1>Diário de Enxaqueca</h1>
+  ${reg ? `<label>Nome<input name="name" required></label>` : ""}
+  <label>E-mail<input name="email" type="email" required autocomplete="email"></label>
+  <label>Senha<input name="password" type="password" required minlength="8" autocomplete="${reg ? "new-password" : "current-password"}"></label>
+  ${state.err ? `<p class="err">${esc(state.err)}</p>` : ""}
+  <button class="primary">${reg ? "Criar conta" : "Entrar"}</button>
+  <button type="button" class="link" id="swap">${reg ? "Já tenho conta" : "Não tenho conta"}</button></form>`;
+}
+
+function viewCrises() {
+  const today = new Date(), tk = dayKey(today);
+  const list = crises();
+  const days = buildDays(today, state.extra);
+  const count = (k) => list.filter((c) => c.day === k).length;
+  const selList = list.filter((c) => c.day === state.sel).sort((a, b) => a.at.localeCompare(b.at));
+  return `<button class="big" id="now">Registrar enxaqueca agora</button>
+  ${state.flash ? `<p class="flash" role="status">${esc(state.flash)}</p>` : ""}
+  <div class="days">${days.map((d) => { const k = dayKey(d), n = count(k);
+    return `<button class="day ${k === state.sel ? "sel" : ""} ${k === tk ? "today" : ""} ${n ? "has" : ""}" data-day="${k}"><span>${WD[d.getDay()]}</span><strong>${d.getDate()}</strong><em>${n ? "●".repeat(Math.min(n, 3)) : "·"}</em></button>`; }).join("")}</div>
+  <button class="link" id="more">Mostrar mais 7 dias anteriores</button>
+  ${state.extra > 0 ? `<button class="link" id="back">Voltar para a semana</button>` : ""}
+  <section class="card"><h3>${fmtDay(state.sel)}</h3>
+  ${selList.length === 0 ? `<p class="muted">Nenhuma crise registrada neste dia.</p>` : ""}
+  ${selList.map((c) => `<div class="row"><span>${fmtTime(c.at)}${c.intensity != null ? ` · intensidade ${c.intensity}` : ""}${c.notes ? ` · ${esc(c.notes)}` : ""}</span><button class="link" data-del="${c.id}">Apagar</button></div>`).join("")}
+  <form id="addday"><label>Intensidade (0 a 10, opcional)<input name="intensity" type="number" min="0" max="10" inputmode="numeric"></label>
+  <label>Observação (opcional)<input name="notes" maxlength="1000"></label>
+  ${state.err ? `<p class="err">${esc(state.err)}</p>` : ""}
+  <button class="primary">Registrar neste dia</button></form></section>`;
+}
+
+function viewProfile() {
+  const u = users()[state.email];
+  const v = u.weight_kg && u.height_cm ? bmi(u.weight_kg, u.height_cm) : null;
+  return `<form class="card" id="prof"><h2>Perfil</h2><p class="muted">${esc(state.email)}</p>
+  <label>Nome<input name="name" required value="${esc(u.name)}"></label>
+  <label>Sexo<select name="sex"><option value="">Não informar</option>${[["F", "Feminino"], ["M", "Masculino"], ["O", "Outro"]].map(([k, t]) => `<option value="${k}" ${u.sex === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+  <label>Peso (kg)<input name="weight" type="number" inputmode="decimal" step="0.1" min="0" value="${u.weight_kg ?? ""}"></label>
+  <label>Altura (cm)<input name="height" type="number" inputmode="decimal" step="0.1" min="0" value="${u.height_cm ?? ""}"></label>
+  <div class="imc" id="imc">${imcHtml(v)}</div>
+  ${state.msg ? `<p class="muted">${esc(state.msg)}</p>` : ""}
+  <button class="primary">Salvar</button><button type="button" class="link" id="logout">Sair</button></form>`;
+}
+const imcHtml = (v) => `IMC: <strong>${v ? v.toFixed(1) : "—"}</strong>${v ? ` · ${bmiClass(v)}` : ""}`;
+
+const $ = (s) => $app.querySelector(s);
+function bind() {
+  $app.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; state.err = ""; state.msg = ""; render(); });
+  const auth = $("#auth");
+  if (auth) {
+    $("#swap").onclick = () => { state.mode = state.mode === "login" ? "register" : "login"; state.err = ""; render(); };
+    auth.onsubmit = (e) => {
+      e.preventDefault();
+      const f = Object.fromEntries(new FormData(auth)); const email = f.email.trim().toLowerCase();
+      const all = users();
+      if (state.mode === "register") {
+        if (all[email]) { state.err = "E-mail já cadastrado."; return render(); }
+        all[email] = { name: f.name.trim(), pw: hash(f.password), sex: null, weight_kg: null, height_cm: null };
+        store.set("cef_users", all);
+      } else if (!all[email] || all[email].pw !== hash(f.password)) { state.err = "E-mail ou senha inválidos."; return render(); }
+      state.email = email; state.err = ""; state.tab = "crises"; store.set("cef_session", email); render();
+    };
+  }
+  const now = $("#now");
+  if (now) {
+    now.onclick = () => {
+      const d = new Date(); const list = crises();
+      list.push({ id: Date.now() + Math.random(), day: dayKey(d), at: d.toISOString(), intensity: null, notes: null });
+      store.set(crKey(), list);
+      state.flash = `Registrado às ${fmtTime(d.toISOString())}`; state.sel = dayKey(d);
+      setTimeout(() => { state.flash = ""; if (state.email && state.tab === "crises") render(); }, 4000);
+      render();
+    };
+    $app.querySelectorAll("[data-day]").forEach((b) => b.onclick = () => { state.sel = b.dataset.day; state.err = ""; render(); });
+    $("#more").onclick = () => { state.extra += 7; render(); };
+    const back = $("#back"); if (back) back.onclick = () => { state.extra = 0; render(); };
+    $app.querySelectorAll("[data-del]").forEach((b) => b.onclick = () => {
+      if (!confirm("Apagar este registro?")) return;
+      store.set(crKey(), crises().filter((c) => String(c.id) !== b.dataset.del)); render();
+    });
+    $("#addday").onsubmit = (e) => {
+      e.preventDefault();
+      const f = Object.fromEntries(new FormData(e.target)); const it = parseIntensity(f.intensity);
+      if (Number.isNaN(it)) { state.err = "Intensidade deve ser um inteiro de 0 a 10."; return render(); }
+      const [y, m, d] = state.sel.split("-").map(Number); const n = new Date();
+      const at = state.sel === dayKey(n) ? n : new Date(y, m - 1, d, 12, 0);
+      const list = crises();
+      list.push({ id: Date.now() + Math.random(), day: state.sel, at: at.toISOString(), intensity: it, notes: f.notes.trim() || null });
+      store.set(crKey(), list); state.err = ""; render();
+    };
+  }
+  const prof = $("#prof");
+  if (prof) {
+    const upd = () => { const f = Object.fromEntries(new FormData(prof)); const w = +f.weight, h = +f.height; $("#imc").innerHTML = imcHtml(w > 0 && h > 0 ? bmi(w, h) : null); };
+    prof.oninput = upd;
+    prof.onsubmit = (e) => {
+      e.preventDefault();
+      const f = Object.fromEntries(new FormData(prof)); const all = users();
+      all[state.email] = { ...all[state.email], name: f.name.trim(), sex: f.sex || null, weight_kg: f.weight === "" ? null : +f.weight, height_cm: f.height === "" ? null : +f.height };
+      store.set("cef_users", all); state.msg = "Salvo."; render();
+    };
+    $("#logout").onclick = () => { store.del("cef_session"); state.email = null; state.msg = ""; render(); };
+  }
+}
+if (state.email && !users()[state.email]) state.email = null;
+render();
+</script>
+</body>
+</html>

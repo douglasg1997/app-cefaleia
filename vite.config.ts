@@ -11,6 +11,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
+      includeAssets: ["icon.svg"],
       manifest: {
         name: "Diário de Enxaqueca",
         short_name: "Enxaqueca",
@@ -20,8 +21,10 @@ export default defineConfig({
         display: "standalone",
         background_color: "#111827",
         theme_color: "#111827",
+        scope: "/",
         icons: [
-          { src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }
+          { src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+          { src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" }
         ]
       },
       workbox: { navigateFallbackDenylist: [/^\/api\//] }

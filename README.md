@@ -13,3 +13,6 @@ React + Vite (PWA) no front. Cloudflare Workers + D1 no servidor.
     npx wrangler secret put JWT_SECRET
     npm run db:remote
     npm run deploy
+
+## Pendências
+- Rate limiting em /api/login e /api/register: configurar regra de rate limiting da Cloudflare (WAF > Rate limiting rules) no painel. Ainda não feito.

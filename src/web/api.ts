@@ -11,10 +11,10 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
     headers: { "Content-Type": "application/json", ...(getToken() ? { Authorization: "Bearer " + getToken() } : {}) },
     body: body ? JSON.stringify(body) : undefined
   });
-  const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && getToken()) { setToken(null); location.reload(); }
+  const data: { error?: string } = await res.json().catch(() => ({}));
+  if (res.status === 401 && getToken()) { setToken(null); window.dispatchEvent(new Event("auth-expired")); }
   if (!res.ok) throw new Error(data.error ?? "Erro inesperado.");
-  return data as T;
+  return data as unknown as T;
 }
 
 export const pad = (n: number) => String(n).padStart(2, "0");

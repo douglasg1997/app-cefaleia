@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, getToken, setToken } from "./api";
 import { Crises } from "./Crises";
 import { ProfilePage } from "./ProfilePage";
@@ -35,6 +35,11 @@ function Auth({ onDone }: { onDone: () => void }) {
 export function App() {
   const [authed, setAuthed] = useState(!!getToken());
   const [tab, setTab] = useState<"crises" | "perfil">("crises");
+  useEffect(() => {
+    const h = () => setAuthed(false);
+    window.addEventListener("auth-expired", h);
+    return () => window.removeEventListener("auth-expired", h);
+  }, []);
   if (!authed) return <Auth onDone={() => setAuthed(true)} />;
   return (
     <>
