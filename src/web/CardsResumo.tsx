@@ -14,7 +14,7 @@ export function CardsResumo({ c, comAlimentos, prevTotal, days }: Props) {
   const itens: [string, string, string?][] = [
     ["Crises", String(c.total), deltaLabel(c.total, prevTotal, days)],
     ["Dias com crise", String(c.daysWithCrisis)],
-    ["Intensidade média", num(c.avgIntensity)],
+    ["Intensidade média", num(c.avgIntensity), c.nIntensidadeExata < c.total ? `Leve ${c.faixas.leve} · Moderada ${c.faixas.moderada} · Forte ${c.faixas.forte}` : undefined],
     ["Duração média", c.avgDurationMin == null ? "—" : fmtDuration(Math.round(c.avgDurationMin))],
     ["Dias com remédio", String(c.daysWithMedication)],
     ["Sono médio", c.avgSleep == null ? "—" : `${num(c.avgSleep)} h`],

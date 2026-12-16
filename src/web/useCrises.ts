@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { addDays, api, ApiError, Crisis, dayKey, minutosDesde, noTimeAt } from "./api";
+import { addDays, api, ApiError, Crisis, dayKey, noTimeAt } from "./api";
+import { minutosEntre } from "./logic";
 import { contarPendentes, guardarPendente, reenviarPendentes } from "./pending";
 export const DIAS_ANTERIORES = 395; // 57 semanas, incluindo hoje e os próximos três dias.
 
@@ -29,8 +30,10 @@ export function useCrises() {
     const visivel = () => { if (!document.hidden) { setToday(new Date()); enviarPendentes(); } };
     document.addEventListener("visibilitychange", visivel);
     window.addEventListener("online", visivel);
+    // Aba aberta na virada da meia-noite: atualiza "hoje".
+    const relogio = setInterval(() => setToday((t) => (dayKey(t) === dayKey(new Date()) ? t : new Date())), 60000);
     enviarPendentes();
-    return () => { document.removeEventListener("visibilitychange", visivel); window.removeEventListener("online", visivel); };
+    return () => { document.removeEventListener("visibilitychange", visivel); window.removeEventListener("online", visivel); clearInterval(relogio); };
   }, [enviarPendentes]);
 
   async function create(day: string): Promise<Crisis | "pendente" | null> {
@@ -47,23 +50,28 @@ export function useCrises() {
       return null;
     }
   }
+  /** "A dor voltou": reabre a crise (duração em branco). */
+  async function reopen(c: Crisis): Promise<Crisis | null> {
+    try { const n = await api<Crisis>(`/crises/${c.id}`, "PATCH", { duration_min: null }); await load().catch(() => {}); return n; }
+    catch (e) { setErr((e as Error).message); return null; }
+  }
   async function remove(c: Crisis): Promise<boolean> {
-    try { await api(`/crises/${c.id}`, "DELETE"); await load(); return true; }
+    try { await api(`/crises/${c.id}`, "DELETE"); await load().catch(() => {}); return true; }
     catch (e) { setErr((e as Error).message); return false; }
   }
   /** Desfaz um apagar: recria o registro com os mesmos campos (recebe um id novo). */
   async function restore(c: Crisis): Promise<boolean> {
     const { id: _id, ...campos } = c;
-    try { await api("/crises", "POST", campos); await load(); return true; }
+    try { await api("/crises", "POST", campos); await load().catch(() => {}); return true; }
     catch (e) { setErr((e as Error).message); return false; }
   }
-  /** "Terminou agora": duracao = agora - inicio. */
-  async function finish(c: Crisis): Promise<Crisis | null> {
+  /** "A dor passou": duracao = fim - inicio (fim = agora, se não for informado). */
+  async function finish(c: Crisis, fim: Date = new Date()): Promise<Crisis | null> {
     try {
-      const n = await api<Crisis>(`/crises/${c.id}`, "PATCH", { duration_min: minutosDesde(c.at) });
-      await load();
+      const n = await api<Crisis>(`/crises/${c.id}`, "PATCH", { duration_min: minutosEntre(c.at, fim) });
+      await load().catch(() => {});
       return n;
     } catch (e) { setErr((e as Error).message); return null; }
   }
-  return { list, today, err, setErr, pend, load, create, remove, restore, finish };
+  return { list, today, err, setErr, pend, load, create, remove, restore, finish, reopen };
 }

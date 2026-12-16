@@ -15,6 +15,8 @@ nav .ico {width:clamp(24px,6vw,30px);height:auto;stroke-width:1.7}
 [data-tema=pulso] nav button:last-child svg {stroke-width:3}
 main:has(.home),main:has(.rapido) {padding-top:max(10px,env(safe-area-inset-top));padding-bottom:0}
 [data-tema]:not([data-tema=brisa]) main:has(.home.ativa) {--rodape:0px}
+/* Reserva o espaço da barra inferior: o conteúdo mais alto que a tela (cartão Registro salvo) não fica por baixo dela. */
+main:has(.home) {padding-bottom:calc(var(--rodape) + var(--base))}
 [data-tema]:not([data-tema=brisa]) main:has(.home.ativa) + nav {display:none}
 .home {min-height:calc(100svh - max(10px,env(safe-area-inset-top)) - var(--rodape) - var(--base));gap:0;padding-bottom:clamp(20px,5svh,50px)}
 .home .marca-app {padding:0 0 0 12px;font-size:clamp(22px,5.8cqw,27px);margin-bottom:clamp(14px,2.5svh,26px)}

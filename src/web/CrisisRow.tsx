@@ -25,7 +25,7 @@ export function CrisisRow({ c, hoje, onEdit, onRemove, onFinish }: Props) {
     <div className="row">
       <div className="texto">
         <Detalhes c={c} hoje={hoje} />
-        {hoje && c.duration_min == null && <button type="button" className="secondary slim" onClick={onFinish}>Terminou agora</button>}
+        {hoje && c.duration_min == null && <button type="button" className="secondary slim" onClick={onFinish}>A dor passou</button>}
       </div>
       <span className="actions">
         <button type="button" className="mini" aria-label={`Editar crise de ${hora}`} onClick={onEdit}><IconEditar /></button>

@@ -19,7 +19,7 @@ function Logado({ onSair }: { onSair: () => void }) {
   const [tab, setTab] = useState<Tab>("inicio");
   const [sel, setSel] = useState(dayKey(new Date()));
   const [sheet, setSheet] = useState<Crisis | null>(null);
-  const [ass, setAss] = useState<{ c: Crisis; passo: number; rapido?: boolean } | null>(null);
+  const [ass, setAss] = useState<{ c: Crisis; passo: number; rapido?: boolean; nova?: boolean } | null>(null);
   const [flash, setFlash] = useState("");
   useTeclado();
   const tema = useTema();
@@ -28,20 +28,25 @@ function Logado({ onSair }: { onSair: () => void }) {
 
   const irHistorico = (dia: string) => { setSel(dia); setTab("historico"); };
   async function desfazer(c: Crisis) { setSheet(null); if (await k.remove(c)) setFlash("Registro desfeito"); }
-  async function fecharAss(mudou: boolean) { setAss(null); if (mudou) { await k.load().catch(() => {}); } }
+  async function fecharAss(mudou: boolean) {
+    const era = ass; setAss(null);
+    // Crise criada em "Registrar crise neste dia" e fechada sem nada preenchido: não deixa registro vazio.
+    if (era?.nova && !mudou) { await k.remove(era.c); return; }
+    if (mudou) { setFlash("Salvo"); await k.load().catch(() => {}); }
+  }
 
   if (ass) return <main><Assistente navegar={t => { setAss(null); setTab(t); }} desfazer={ass.rapido ? () => { setAss(null); void desfazer(ass.c); } : undefined} crisis={ass.c} passoInicial={ass.passo} onClose={fecharAss} /></main>;
   return (
     <>
       <main className={tab === "inicio" ? undefined : "interna " + tab}>
-        {tab !== "inicio" && <Cabecalho titulo={tab === "historico" ? "Histórico" : tab === "perfil" ? "Perfil" : "Resumo"}/>}
+        {tab !== "inicio" && <Cabecalho titulo={tab === "historico" ? (tema === "noite" ? "Histórico" : "Diário") : tab === "perfil" ? "Perfil" : tema === "brisa" ? "Insights" : "Resumo"}/>}
         {flash && <p className="flash" role="status">{flash}</p>}
         {tab === "inicio" && <Inicio k={k} folha={!!sheet} perfil={() => setTab("perfil")} onSheet={c => tema === "noite" ? setSheet(c) : setAss({ c, passo: tema === "pulso" ? 0 : 1, rapido: true })} onAssistente={(c, passo) => setAss({ c, passo })} onHistorico={irHistorico} setFlash={setFlash} />}
         {tema === "noite" && (tab === "historico" || tab === "resumo") && <div className="alternar">
           <button aria-pressed={tab === "historico"} onClick={() => setTab("historico")}><IconCalendario/>Histórico</button>
           <button aria-pressed={tab === "resumo"} onClick={() => setTab("resumo")}><IconResumo/>Resumo</button>
         </div>}
-        {tab === "historico" && <Historico k={k} sel={sel} setSel={setSel} onEditar={(c) => setAss({ c, passo: 0 })} setFlash={setFlash} />}
+        {tab === "historico" && <Historico k={k} sel={sel} setSel={setSel} onEditar={(c, nova) => setAss({ c, passo: 0, nova })} setFlash={setFlash} />}
         {tab === "resumo" && <Resumo onIrParaInicio={() => setTab("inicio")} />}
         {tab === "perfil" && <ProfilePage onLogout={onSair} />}
       </main>

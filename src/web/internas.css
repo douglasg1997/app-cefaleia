@@ -168,9 +168,12 @@ main.interna {max-width:540px;padding: max(18px,env(safe-area-inset-top)) 18px c
 .assistente:not(.rapido) .chips {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .assistente:not(.rapido) .chips .chip {position:relative;gap:3px;padding:13px 6px;min-width:0;overflow-wrap:normal}
 .assistente:not(.rapido) .chips .chip.on {font-weight:600}
-.assistente[data-passo="3"] .ass-corpo>.chips:first-of-type {grid-template-columns:repeat(4,minmax(0,1fr))}
-.assistente[data-passo="3"] .ass-corpo>.chips:first-of-type .chip:last-child {grid-column:1/-1}
-.assistente[data-passo="4"] .ass-corpo>.chips {grid-template-columns:repeat(3,minmax(0,1fr))}
+/* Regras por etapa (data-etapa), não por posição: a Duração some em crise em andamento e muda os índices. */
+.assistente[data-etapa="duracao"] .ass-corpo>.chips:first-of-type {grid-template-columns:repeat(4,minmax(0,1fr))}
+.assistente[data-etapa="duracao"] .ass-corpo>.chips:first-of-type .chip:last-child {grid-column:1/-1}
+.assistente[data-etapa="medicacao"] .ass-corpo>.chips {grid-template-columns:repeat(3,minmax(0,1fr))}
+.assistente[data-etapa="medicacao"] .ass-corpo>.chips .chip:last-child:nth-child(3n+1) {grid-column:1/-1}
+.assistente[data-etapa="gatilhos"] .ass-corpo>.chips:not(.ilustradas) {grid-template-columns:repeat(3,minmax(0,1fr))}
 .assistente:not(.rapido) .chips .chip.on span {position:absolute;right:9px;top:4px;font-size:13px;line-height:1}
 .assistente:not(.rapido) .ass-corpo details .chip:last-child:nth-child(odd) {grid-column:1/-1}
 .assistente:not(.rapido) details summary {list-style:none;display:flex;align-items:center;justify-content:space-between}
@@ -209,13 +212,12 @@ main.interna {max-width:540px;padding: max(18px,env(safe-area-inset-top)) 18px c
 @media(max-width:380px) {
   main.interna {padding-inline:12px}
   .interna .card {padding:14px}
-  .calendario {margin-inline:-8px}
   .mes strong,.periodos button,.alternar button {font-size:14px}
   .mes {padding-inline:2px}
   .resumo .stat {padding:12px 10px}
   .resumo .stat svg {width:17px;right:8px}
   .resumo .stat span {font-size:14px}
-  .assistente:not(.rapido) .scale {grid-template-columns:repeat(5,1fr)}
+  .assistente:not(.rapido) .scale {grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
   .assistente:not(.rapido) .ass-topo {grid-template-columns:48px minmax(0,1fr) 56px}
   .assistente:not(.rapido) .ass-quando .link {font-size:14px;gap:4px}
 }
@@ -234,3 +236,111 @@ main.interna {max-width:540px;padding: max(18px,env(safe-area-inset-top)) 18px c
 .alivio-pergunta {margin:12px 0 6px;font-weight:650}
 .alivio-linha {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .alivio-linha .secondary {min-height:52px;padding:6px 4px}
+
+/* Escala 0 a 10 sem item solto: 6 colunas no corpo; 4 dentro de "Quanto o remédio ajudou"; 5 só em telas muito estreitas. */
+.assistente:not(.rapido) .ass-corpo details .scale .chip:last-child:nth-child(odd) {grid-column:auto}
+@media(max-width:430px) {
+  .assistente:not(.rapido) details .scale {grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+}
+@media(max-width:339px) {
+  .assistente:not(.rapido) .scale {grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+
+/* Faixa de 7 passos: cada botão com pelo menos 48 px de largura, sem mudar o tamanho das barras. */
+.assistente:not(.rapido) .segs {gap:0;margin-inline:-8px}
+.assistente:not(.rapido) .seg span {width:calc(100% - 6px);margin-inline:auto}
+/* Valor do Stepper (ex.: 1 comprimido(s)): sem quebrar palavra no meio. */
+.assistente:not(.rapido) .stepper span {font-size:17px;line-height:1.2;overflow-wrap:normal}
+/* Link com aparência de botão (Abrir modelo 3D). */
+.interna a.secondary {text-decoration:none;display:flex!important;align-items:center;justify-content:center}
+/* Calendário só sai da coluna quando 7 colunas de 48 px não cabem. */
+@media(max-width:350px) {
+  .calendario {margin-inline:-8px}
+}
+/* Barra Desfazer: o botão não quebra a palavra ("Desfa/zer") e a barra respira entre calendário e cartão. */
+.desfazer-barra {margin:12px 0}
+.desfazer-barra .link {flex:none;white-space:nowrap;overflow-wrap:normal;padding-inline:14px}
+
+/* ===== Novos blocos do Início: check-in, completar registro, cronômetro ampliado ===== */
+.home .checkin,.home .completar,.home .cron-longa,.home .cron-fim {width:96.5%;margin:8px auto;padding:14px;gap:12px;border:1px solid var(--borda);background:var(--painel);border-radius:22px;text-align:left;min-width:0}
+.home .checkin p,.home .completar p,.home .cron-longa p {margin:0;font-size:17px;line-height:1.35;overflow-wrap:break-word}
+.checkin-linha {display:flex;flex-direction:column;gap:10px}
+.checkin-linha .muted {font-size:15px}
+.checkin .duo button,.cron-longa .duo button {min-height:52px;font-size:17px;padding:8px 10px}
+.checkin .secondary.wide,.completar .secondary.wide {margin:0;min-height:52px;font-size:17px}
+.checkin-ok {display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;color:var(--fg)}
+.checkin-ok svg {width:22px;height:22px;color:var(--accent);flex:none}
+.checkin-ok .link {min-height:48px;padding:4px 6px;color:var(--accent);font-weight:650;text-align:left}
+.checkin-form {display:flex;flex-direction:column;gap:12px;text-align:left}
+.checkin-form h4 {color:var(--fg);font-size:18px;margin:4px 0 0}
+.checkin-form .chips {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.checkin-form .chips .chip {min-width:0;min-height:48px;padding:8px 4px;font-size:16px;line-height:1.25}
+.checkin-form .chips.ilustradas {grid-template-columns:repeat(2,minmax(0,1fr))}
+.checkin-form .chips.ilustradas .chip {display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;column-gap:8px;text-align:left;padding:8px 10px;min-height:56px;font-size:15px}
+.checkin-form .chips.ilustradas .chip svg {color:var(--accent)}
+.checkin-form .chips.ilustradas .chip.on svg {color:inherit}
+.checkin-form .scale {grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.checkin-form .scale .chip {padding:8px 0}
+.checkin-form .scale-labels {font-size:14px}
+.checkin-form details summary {cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:650;line-height:1.35}
+.checkin-form details summary::after {content:"+";font-size:24px;color:var(--accent);flex:none}
+.checkin-form details[open] summary::after {content:"−"}
+.checkin-form details .chips {margin-top:8px}
+.checkin-form .primary {min-height:54px;border-radius:18px;font-size:18px}
+.completar .link.centro {min-height:48px;margin:0 auto}
+.completar .alivio-linha {margin:0}
+/* Crise aberta há muito tempo */
+.cron-longa .duo {gap:8px}
+.cron .linhas .linha-faixa {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.linha-faixa button {min-height:52px;padding:6px 4px;font-size:16px;font-weight:650;border-bottom:4px solid var(--line);min-width:0}
+.linha-faixa .f-leve {border-bottom-color:var(--leve)}
+.linha-faixa .f-moderada {border-bottom-color:var(--moderada)}
+.linha-faixa .f-forte {border-bottom-color:var(--forte)}
+/* "Tomei remédio agora": a linha usa a grade das outras, mas o texto do último remédio desce para uma segunda linha */
+.home.ativa .linha-edit.tomei {display:grid;grid-template-columns:1.6em minmax(0,1fr);align-items:center;column-gap:10px;row-gap:0;border-style:dashed;padding-block:8px;text-align:left}
+.home.ativa .linha-edit.tomei span {grid-column:2;min-width:0}
+.home.ativa .linha-edit.tomei strong {grid-column:2;display:block;font-size:.85em;line-height:1.25;overflow-wrap:anywhere}
+.home.ativa .linha-edit.tomei strong::before {content:none}
+.home.ativa .linha-edit.tomei svg {grid-row:1/span 2;grid-column:1;align-self:center}
+[data-tema=pulso] .home.ativa .linha-edit.tomei {border-style:none}
+.cron .link.centro {min-height:48px;margin:0 auto}
+.cron .cron-fim .chips {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cron .cron-fim .chip {min-height:52px;font-size:16px;padding:8px 6px;border-radius:16px;min-width:0}
+.cron .cron-fim .hp {background:none;padding:0}
+/* Seletor de hora: compacto, com atalhos e período */
+.hp {gap:8px;padding:10px;text-align:left}
+.hp .chips,.hp-atalhos,.hp-dia {display:grid;gap:6px}
+.hp-atalhos {grid-template-columns:repeat(4,minmax(0,1fr))}
+.hp-dia {grid-template-columns:repeat(2,minmax(0,1fr))}
+.hp .chip,.hp-atalhos .chip,.hp-dia .chip {min-width:0;min-height:48px;padding:6px 2px;font-size:15px;line-height:1.2;border-radius:14px}
+.hp-periodo .chips {grid-template-columns:repeat(2,minmax(0,1fr))}
+.hp-periodo .hint {margin:0 0 6px;font-size:15px}
+.hp-rel {font-size:28px;gap:10px}
+.hp-col button {width:56px;min-height:48px}
+.hp .duo button {min-height:50px;font-size:16px;padding:6px}
+.sheet .hp {margin-block:4px}
+/* Assistente: rascunho, "A que horas?", topo com espaço vazio no lugar do Salvar */
+.assistente p.rascunho {margin:6px 0 0;padding:8px 12px;background:var(--card);border-radius:14px;font-size:15px;line-height:1.4}
+.assistente p.rascunho .link {display:inline-flex;min-height:48px;padding:0 6px;color:var(--accent);font-weight:650}
+.assistente:not(.rapido) .ass-topo>span:empty {display:block}
+/* Cartão Registro salvo e folha do Lume */
+.salvo>.link {align-self:flex-start;min-height:48px;padding:6px 4px;color:var(--accent);font-weight:650;text-align:left}
+.sheet .grande + .link {min-height:48px;align-self:center}
+/* Resumo: linhas mais longas */
+.resumo .card .muted.small {font-size:14px;line-height:1.4;overflow-wrap:break-word}
+.resumo .dist .l {overflow-wrap:break-word;min-width:0}
+.resumo .dist .c {font-size:14px;line-height:1.35;text-align:right;min-width:0;overflow-wrap:break-word}
+.resumo .stat .delta {display:block;font-size:13px;line-height:1.35;overflow-wrap:break-word}
+.hp-atalhos .chip {font-size:14px;padding-inline:1px;white-space:nowrap}
+.hp-rel {margin-block:-2px}
+.hp-col {gap:2px}
+.hp-col button {border:1.5px solid var(--line)}
+/* Topo do assistente completo simétrico: a data fica no centro mesmo com o terceiro item vazio. */
+.assistente:not(.rapido) .ass-topo {grid-template-columns:56px minmax(0,1fr) 56px}
+@media(max-width:380px) {
+  .assistente:not(.rapido) .ass-topo {grid-template-columns:48px minmax(0,1fr) 48px}
+}
+.assistente:not(.rapido) .hp .hp-atalhos .chip {font-size:14px;padding:6px 1px;white-space:nowrap}
+.assistente:not(.rapido) .hp .hp-dia .chip {font-size:15px;padding:6px 4px}
+.assistente:not(.rapido) .hp .hp-periodo .chip {padding:6px 4px;font-size:15px}
+.assistente[data-etapa="gatilhos"] .ass-corpo>.chip {width:100%;min-height:52px}

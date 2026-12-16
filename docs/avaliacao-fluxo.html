@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avaliação do fluxo de registro — Diário de Enxaqueca</title>
+<style>
+  :root { color-scheme: dark; --bg:#14112a; --card:#1e1a3a; --card2:#28234a; --fg:#ece9f7; --muted:#a9a3c9; --line:#5a5385; --accent:#b9a2f5; --ok:#8ef0c4; --warn:#e6d28a; --bad:#f59a8c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; padding:24px 16px 64px; }
+  main { max-width:980px; margin:0 auto; }
+  h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:21px; margin:36px 0 12px; color:var(--accent); } h3 { font-size:17px; margin:20px 0 8px; }
+  .muted { color:var(--muted); font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 18px; }
+  .tabela { overflow-x:auto; border:1px solid var(--line); border-radius:14px; margin:8px 0; }
+  table { border-collapse:collapse; width:100%; min-width:620px; font-size:15px; }
+  th,td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:var(--card2); font-weight:650; } tr:last-child td { border-bottom:0; }
+  td.n { text-align:center; white-space:nowrap; }
+  .tag { display:inline-block; padding:1px 9px; border-radius:999px; font-size:13px; font-weight:650; border:1px solid currentColor; white-space:nowrap; }
+  .P { color:var(--ok); } .M { color:var(--warn); } .G { color:var(--bad); }
+  .sim { color:var(--bad); } .nao { color:var(--ok); }
+  code { background:var(--card2); padding:1px 6px; border-radius:6px; font-size:14px; }
+  ul { padding-left:20px; } .bom li::marker { color:var(--ok); }
+  .item { margin:14px 0; padding:14px 16px; background:var(--card); border:1px solid var(--line); border-radius:14px; }
+  .item h3 { margin:0 0 6px; } .item p { margin:4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Avaliação do fluxo de registro</h1>
+  <p class="muted">Diário de Enxaqueca · 16/12/2026 · feita só lendo o código. Não vi o app rodando nem o CSS, então layout e rolagem são suposição. Limites clínicos citados vêm de conhecimento geral e precisam da confirmação da Dani.</p>
+
+  <h2>Resumo</h2>
+  <div class="card"><ol>
+    <li>O registro em um toque está certo. O maior problema para achar gatilhos é outro: <strong>o app só tem dados de dias com crise</strong>. Sem dia sem crise não há linha de base, e o ranking mostra o que a pessoa mais marca, não o que se associa à crise.</li>
+    <li>Os três temas coletam <strong>dados diferentes no pico</strong>. Lume grava só a faixa (2, 5 ou 8). Pulso grava de 0 a 10. Brisa grava onde dói e sintomas, e não pergunta a intensidade.</li>
+    <li>Há buracos de qualidade: duração inflada se esquecer de encerrar, hora de início igual à hora do toque, remédio sem horário e só um por crise, e a hora não pode voltar para antes da meia-noite.</li>
+    <li>Há <strong>dois erros de lógica</strong>: o alerta "remédio em 10 ou mais dias" usa 10 fixo mesmo no período de 365 dias, e o Salvar do assistente envia todos os campos, então um rascunho velho pode apagar a duração.</li>
+    <li>Só 3 das 10 melhorias mexem no contrato de dados: check-in diário, hora do remédio e, opcionalmente, período do dia.</li>
+  </ol></div>
+
+  <h2>Momentos do registro</h2>
+  <div class="tabela"><table>
+    <thead><tr><th>Momento</th><th>O que o app pede hoje</th><th>O que deveria pedir</th><th>Problemas</th></tr></thead>
+    <tbody>
+      <tr><td><strong>No pico</strong></td><td>Lume: faixa de dor e hora. Pulso: escala 0 a 10. Brisa: onde dói, irradiação e sintomas, sem intensidade.</td><td>Hora automática, faixa de dor em 3 botões nos três temas e um "Tomei remédio agora" opcional.</td><td>Brisa pede leitura demais. Pulso tem 11 barras. "Descartar alterações?" parece apagar a crise. O Desfazer fica atrás do menu e dura 10 s. Não há "começou há X": a hora é a do toque.</td></tr>
+      <tr><td><strong>Logo depois</strong></td><td>"Encerrar crise" grava duração = agora − início. Cartão com alívio em 3 botões e atalhos.</td><td>Um cartão: "Quando a dor passou?" (Agora, há 30 min, 1 h, 2 h), "Qual foi a pior dor?" e "O remédio ajudou?".</td><td><strong>Duração inflada</strong>: se a dor passou às 17h e o app abre às 21h, grava 4 h a mais, e o passo Duração fica oculto por 24 h. O cartão some se o app fechar. Os atalhos aparecem mesmo com o campo já preenchido.</td></tr>
+      <tr><td><strong>Horas depois</strong></td><td>Nada. Sem lembrete nem fila de pendências.</td><td>Cartão "Completar" no Início: "Ontem 14:20: faltam sono e estresse", abrindo direto o passo.</td><td>Completar custa 4 ou mais toques e abre o passo errado. Só o Brisa tem "Última crise" no Início, e ele só abre o dia.</td></tr>
+      <tr><td><strong>Dias depois</strong></td><td>Editar pelo Histórico, passo 1.</td><td>Poder dizer "começou ontem às 23h" e escolher período do dia.</td><td>O seletor de hora só muda hora e minuto <em>no mesmo dia</em>. Para corrigir o dia é preciso apagar e recriar, perdendo os detalhes. O minuto 59 vira 00 sem avançar a hora. Sono e alimentos lembrados dias depois são pouco confiáveis.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Incoerências entre os temas</h2>
+  <div class="tabela"><table>
+    <thead><tr><th>Ponto</th><th>Lume</th><th>Pulso</th><th>Brisa</th></tr></thead>
+    <tbody>
+      <tr><td>O que grava no pico</td><td>faixa (2/5/8) e hora</td><td>intensidade 0 a 10 e tipo de dor</td><td>lados, irradiação e sintomas (sem intensidade)</td></tr>
+      <tr><td>Salva sozinho?</td><td>sim, a cada toque</td><td>não, no "Salvar"</td><td>não, no "Salvar registro"</td></tr>
+      <tr><td>Pergunta "Descartar?"</td><td>não</td><td>sim</td><td>sim</td></tr>
+      <tr><td>Nome da aba do histórico</td><td>Histórico</td><td>Diário</td><td>Diário</td></tr>
+      <tr><td>Resumo</td><td>dentro do Histórico</td><td>Resumo</td><td>Insights</td></tr>
+      <tr><td>Link de crise passada</td><td>Registrar crise passada</td><td>Registro anterior</td><td>Registrar depois</td></tr>
+      <tr><td>Título com crise ativa</td><td>Crise em andamento</td><td><span class="sim">Registro salvo</span></td><td>Crise em andamento</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><strong>Intensidade imputada:</strong> o Lume grava 2, 5 ou 8, que depois aparece como "Dor moderada 5/10". A "Intensidade média" do Resumo mistura esses valores com valores exatos de 0 a 10, e a precisão é falsa.</li>
+    <li><strong>Brisa nunca coleta intensidade</strong> no registro rápido. Para adicionar, é preciso abrir o assistente completo.</li>
+    <li><strong>Crise em andamento:</strong> "Onde dói" e "Gatilhos" não têm atalho no cronômetro.</li>
+    <li><strong>Repetição:</strong> no Lume, a folha pergunta a faixa e "Detalhar tudo" pergunta a intensidade de novo. A hora é editável em dois lugares.</li>
+    <li><strong>Pulso</strong> mostra "Registro salvo" enquanto a crise ainda está aberta, o que parece que acabou.</li>
+    <li>Três nomes para o fim da crise: "Encerrar crise", "Terminou agora" e "Ainda estou com dor".</li>
+  </ul>
+  <p><strong>Proposta:</strong> o núcleo do registro rápido igual nos três temas (um toque que grava, faixa de dor em 3 botões, "Tomei remédio agora"). O tema muda só a aparência. Onde dói e sintomas ficam num segundo passo opcional ou em "Completar".</p>
+
+  <h2>Qualidade dos dados para achar gatilhos</h2>
+  <ul>
+    <li><strong>Sem linha de base.</strong> "Dormiu mal em 60% das crises" não diz nada sem saber quantos dias <em>sem</em> crise tiveram o mesmo hábito.</li>
+    <li><strong>"N dias sem crise" é falso positivo.</strong> Conta a falta de registro como ausência de crise. Se a pessoa parar de usar o app, o número só sobe.</li>
+    <li><strong>Sono e estresse só existem em dias com crise</strong>, então as médias não têm com o que comparar.</li>
+    <li><strong>Hora de início = hora do toque.</strong> O gráfico por faixa de hora mistura início da dor com abertura do app. Crises "sem hora" ficam de fora.</li>
+    <li><strong>Remédio sem horário e um só por crise.</strong> Uma segunda dose sobrescreve a primeira.</li>
+    <li><strong>Atribuição por memória.</strong> Não se sabe se a pessoa marcou "nenhum" ou nem abriu a tela.</li>
+    <li><strong>Itens que contam duas vezes:</strong> Álcool com Vinho e Cerveja; Excesso de cafeína com Café; Dormiu mal com horas de sono; Uso excessivo de analgésicos com a medicação.</li>
+    <li><strong>Sintoma antes da crise:</strong> "Desejos alimentares", "Agitação" e "Sono excessivo" podem ser pródromo. O desejo de chocolate aparece como "possível gatilho" quando é sintoma, não causa.</li>
+  </ul>
+  <h3>Erros de lógica encontrados</h3>
+  <div class="card"><ul>
+    <li><strong>Alerta de remédio.</strong> Compara os dias com remédio do período (30, 90 ou 365) com 10 fixo. Em 365 dias, 10 dias já disparam "fale com seu médico". O critério clínico é por mês, então deveria usar janela móvel de 30 dias. Isso é um falso alarme de saúde. <span class="muted">Confirmar o limite exato com a Dani.</span></li>
+    <li><strong>Salvar do assistente envia todos os campos.</strong> Um rascunho antigo pode apagar a duração gravada depois. Exemplo: marca sintomas no Brisa, encerra a crise no Início, reabre a edição e salva com a duração em branco.</li>
+  </ul></div>
+
+  <h2>Casos de borda</h2>
+  <div class="tabela"><table>
+    <thead><tr><th>Situação</th><th>Lacuna</th></tr></thead>
+    <tbody>
+      <tr><td>Sem rede (versão Cloudflare)</td><td>O registro pendente não aparece na lista nem no cronômetro. Alterações offline (encerrar, alívio, assistente) dão erro e não entram na fila. Pendente recusado pelo servidor é descartado sem aviso. O guarda de 60 s não enxerga pendentes e duplica.</td></tr>
+      <tr><td>Crise duplicada</td><td>Uma crise esquecida aberta esconde o botão "Iniciar crise" por até 24 h. Falta um "A dor voltou".</td></tr>
+      <tr><td>Virada da meia-noite</td><td>A crise ativa do dia anterior não mostra "em andamento" nem "Terminou agora" no Histórico. A hora não volta para antes de 00:00. Com o app aberto na virada, "Hoje" fica desatualizado.</td></tr>
+      <tr><td>Ativa há mais de 24 h</td><td>Some do Início em silêncio, com duração nula para sempre.</td></tr>
+      <tr><td>Editar crise antiga</td><td>Não muda o dia. Em dois aparelhos, o último a salvar apaga o que o outro mudou.</td></tr>
+      <tr><td>"Sem hora"</td><td>O rótulo não diz "hora não informada". Não há como informar o período do dia. Depende do fuso do aparelho.</td></tr>
+      <tr><td>Desfazer</td><td>No Início é invisível (atrás do menu). "Encerrar" não tem desfazer.</td></tr>
+      <tr><td>Crise criada sem querer no Histórico</td><td>"Registrar crise neste dia" cria na hora. Fechar sem preencher deixa uma crise vazia que conta no Resumo.</td></tr>
+      <tr><td>Salvar no assistente</td><td>Não mostra "Salvo".</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Texto da interface</h2>
+  <ul>
+    <li>"Registrar depois" (Brisa) parece adiar o registro atual. Melhor "Registrar crise passada" nos três temas.</li>
+    <li>Unificar o fim da crise num verbo só, como "A dor passou".</li>
+    <li>Aba "Diário" com título "Histórico". "Insights" no Brisa e "Resumo" nos outros.</li>
+    <li>Pulso: "Registro salvo" com a crise aberta. Melhor "Crise em andamento".</li>
+    <li>"Irradiou para?" e "Latejante" são termos médicos. Melhor "A dor foi para…".</li>
+    <li>"Intensidade" não diz se é o pico ou a dor agora. Melhor "Pior dor até agora".</li>
+    <li>"Sintomas visuais (vertigem, visão embaçada, pontos brilhantes)": vertigem não é visual. Rótulos longos em "Ultraprocessados" e "Laticínios".</li>
+    <li>Dois "Salvar" na mesma tela do assistente. Datas em três formatos diferentes.</li>
+    <li>"Descartar alterações?" com botão "Descartar" soa como apagar a crise. Melhor "Sair sem salvar as edições?".</li>
+  </ul>
+
+  <h2>As 10 melhorias de fluxo, em ordem sugerida</h2>
+  <p class="muted">Ordem: 5, 1 e 8 primeiro (rápidas, sem mexer no contrato). Depois 4, 6, 7, 9 e 10. Por último as que pedem contrato: 3 e 2.</p>
+
+  <div class="item"><h3>5. Corrigir o alerta de remédio e a intensidade média <span class="tag P">P</span></h3>
+    <p><strong>Problema:</strong> alerta de 10 dias fixo; média mistura 2/5/8 com valores exatos.</p>
+    <p><strong>Proposta:</strong> alerta em janela móvel de 30 dias; mostrar contagem por faixa; média numérica só para valores exatos; cruzamento "com X / sem X" nos gatilhos.</p>
+    <p class="muted">Arquivos: stats.ts, EficaciaRemedio.tsx, CardsResumo.tsx, Gatilhos.tsx · Contrato: não · Risco: baixo</p></div>
+
+  <div class="item"><h3>1. "Quando a dor passou?" ao encerrar, com Duração visível <span class="tag P">P</span> <span class="tag M">M</span></h3>
+    <p><strong>Problema:</strong> encerrar só aceita "agora" e o passo Duração some por 24 h.</p>
+    <p><strong>Proposta:</strong> o botão abre Agora, Há 30 min, Há 1 h, Há 2 h, Outra hora. `finish` aceita o horário. Mostrar Duração (ao menos recolhida) mesmo em crise recente.</p>
+    <p class="muted">Arquivos: Inicio.tsx, Cronometro.tsx, useCrises.ts, Assistente.tsx, CrisisRow.tsx, logic.ts · Contrato: não · Risco: baixo. Mantém 1 toque no caso comum.</p></div>
+
+  <div class="item"><h3>8. Salvar mais seguro no assistente e no Histórico <span class="tag P">P</span> <span class="tag M">M</span></h3>
+    <p><strong>Proposta:</strong> enviar só os campos alterados; avisar se a crise mudou desde o rascunho; botão "Descartar rascunho" visível; no Histórico, criar a crise só ao salvar; mostrar "Salvo".</p>
+    <p class="muted">Arquivos: Assistente.tsx, Historico.tsx, App.tsx · Contrato: não · Risco: baixo</p></div>
+
+  <div class="item"><h3>4. Cartão "Completar" no Início <span class="tag M">M</span></h3>
+    <p><strong>Proposta:</strong> lista as lacunas (crise sem duração há mais de 24 h, remédio sem alívio, crise de ontem sem sono e estresse). Um toque abre direto o passo que falta. Usa também o sino, hoje vazio.</p>
+    <p class="muted">Arquivos: Inicio.tsx, App.tsx, Assistente.tsx, logic.ts · Contrato: não · Risco: baixo · Impacto: mais crises com sono, estresse e remédio preenchidos</p></div>
+
+  <div class="item"><h3>6. Hora de início fiel ("Começou há…") <span class="tag P">P</span> <span class="tag M">M</span></h3>
+    <p><strong>Proposta:</strong> chips Agora, Há 30 min, Há 1 h, Há 2 h na folha e no topo do assistente. Seletor de hora com "Ontem". Para crise antiga, chips de período (madrugada, manhã, tarde, noite).</p>
+    <p class="muted">Arquivos: HoraPicker.tsx, Sheet.tsx, Assistente.tsx, logic.ts, stats.ts · Contrato: só se criar campo de período · Risco: baixo</p></div>
+
+  <div class="item"><h3>7. Núcleo do registro rápido igual nos três temas <span class="tag M">M</span></h3>
+    <p><strong>Proposta:</strong> o rápido sempre pede a faixa de dor (3 botões) e oferece "Tomei remédio agora". O tema muda só a casca. Marcar que a intensidade veio de faixa. Autosalvar em todos os temas.</p>
+    <p class="muted">Arquivos: Assistente.tsx, Sheet.tsx, App.tsx, Cronometro.tsx · Contrato: não · Risco: médio, pois mexe no estilo que você escolheu em cada tema</p></div>
+
+  <div class="item"><h3>9. Crise esquecida, recidiva e Desfazer visível <span class="tag M">M</span></h3>
+    <p><strong>Proposta:</strong> crise aberta há mais de 8 a 12 h pergunta "Ainda está com dor?". Botão secundário "Nova crise" no cronômetro. "A dor voltou" reabre a crise anterior. Desfazer como link discreto por 10 s.</p>
+    <p class="muted">Arquivos: Inicio.tsx, Cronometro.tsx, Sheet.tsx, Assistente.tsx, logic.ts, useCrises.ts · Contrato: não · Risco: médio (o Desfazer atrás do menu foi decisão de design)</p></div>
+
+  <div class="item"><h3>10. Vocabulário e duplicidades de hábitos e alimentos <span class="tag P">P</span></h3>
+    <p><strong>Proposta:</strong> agrupar na tela (Álcool com Vinho e Cerveja). No Resumo, juntar itens equivalentes e avisar do pródromo no cartão de Gatilhos. Padronizar rótulos. "Nenhum destes" no passo Gatilhos.</p>
+    <p class="muted">Arquivos: opcoes.ts, Assistente.tsx, Gatilhos.tsx, stats.ts, Navegacao.tsx, Cabecalho.tsx · Contrato: só se criar `triggers_reviewed` · Risco: baixo (não remover ids antigos)</p></div>
+
+  <div class="item"><h3>3. Hora do remédio e alívio no tempo certo <span class="tag M">M</span> <span class="tag G">contrato</span></h3>
+    <p><strong>Proposta:</strong> botão "Tomei agora" no cronômetro, com "Repetir" em um toque, gravando `med_at`. Duas horas depois, o Início pergunta "O remédio das 14:10 ajudou?".</p>
+    <p class="muted">Arquivos: Cronometro.tsx, Inicio.tsx, Assistente.tsx, opcoes.ts, stats.ts, EficaciaRemedio.tsx, csv.ts, migração e worker · Risco: médio (pode gravar remédio errado; mostrar o que foi gravado e permitir desfazer)</p></div>
+
+  <div class="item"><h3>2. Check-in diário ("Hoje foi sem crise") <span class="tag M">M</span> <span class="tag G">G</span> <span class="tag G">contrato</span></h3>
+    <p><strong>Problema:</strong> sem dia sem crise não há linha de base. É o que mais pesa na descoberta de gatilhos.</p>
+    <p><strong>Fase 1:</strong> botão "Sem crise hoje" no Início e a pergunta "Ontem teve crise? Sim / Não" ao abrir o app, se ontem não tem registro. É um toque.</p>
+    <p><strong>Fase 2:</strong> sono, estresse e hábitos opcionais no mesmo cartão. Permite a comparação real: "dormiu menos de 6 h em 70% dos dias de crise e 20% dos dias sem crise".</p>
+    <p class="muted">Arquivos: Inicio.tsx, api.ts, nova tabela `dias`, previa.ts, worker, stats.ts, Gatilhos.tsx, csv.ts · Lembrete: sem push no GitHub Pages; alternativa é um evento recorrente `.ics` ou a pergunta ao abrir o app.</p></div>
+
+  <h2>O que está bom e não deve mudar</h2>
+  <ul class="bom">
+    <li>Registro em um toque, sem digitação, com a pergunta de duplicidade em 60 s.</li>
+    <li>Folha do Lume que grava a cada toque, com "Salvo" e "Pronto".</li>
+    <li>Salvar fixo no rodapé e rascunho de 12 h no assistente.</li>
+    <li>Repetir último remédio, alívio em 3 botões ao encerrar, quantidade 1 pré-marcada.</li>
+    <li>Apagar com Desfazer por 10 s.</li>
+    <li>Cronômetro sem animação contínua, "Encerrar crise" em 1 toque.</li>
+    <li>Gatilhos fundidos com o aviso "Isto mostra o que você marcou, não o que causa a crise".</li>
+    <li>Linhas com poucos dados esmaecidas e o aviso "evite concluir".</li>
+    <li>Convenção de "sem hora" e o aviso no gráfico de horas.</li>
+    <li>Guardar o dia local junto com a hora em UTC.</li>
+    <li>Alvos de 48 px, sem branco puro, animações desativáveis, perguntas dentro da página.</li>
+  </ul>
+</main>
+</body>
+</html>

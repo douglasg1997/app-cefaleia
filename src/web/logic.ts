@@ -1,5 +1,6 @@
 // Funcoes puras do Inicio (testaveis direto no node). Sem dependencias de runtime.
 import type { Crisis } from "./api";
+import { hasTriggerInfo } from "./stats";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 export const chaveDia = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -63,4 +64,24 @@ export function comHora(iso: string, h: number, m: number): string {
   const d = new Date(iso);
   d.setHours(h, m, 0, 0);
   return d.toISOString();
+}
+
+export type Lacuna = { crise: Crisis; tipo: "alivio" | "duracao" | "gatilhos"; passo: number };
+const H = 3600000;
+/**
+ * Próxima pendência para completar (a mais recente de cada tipo, na ordem: alívio, duração, gatilhos).
+ * Passos do assistente: 3 = duração, 4 = medicação, 5 = gatilhos. `dispensadas` guarda "id:tipo".
+ */
+export function proximaLacuna(list: Crisis[], now: Date, dispensadas: string[] = []): Lacuna | null {
+  const ms = now.getTime();
+  const recentes = list.filter((c) => !semHora(c.at) && new Date(c.at).getTime() <= ms && ms - new Date(c.at).getTime() < 7 * 24 * H)
+    .sort((a, b) => b.at.localeCompare(a.at));
+  const livre = (c: Crisis, tipo: Lacuna["tipo"]) => !dispensadas.includes(`${c.id}:${tipo}`);
+  const alivio = recentes.find((c) => c.medication?.trim() && c.med_relief_score == null && livre(c, "alivio")
+    && ms - new Date(c.med_at ?? c.at).getTime() >= 2 * H && ms - new Date(c.med_at ?? c.at).getTime() < 3 * 24 * H);
+  if (alivio) return { crise: alivio, tipo: "alivio", passo: 4 };
+  const duracao = recentes.find((c) => c.duration_min == null && ms - new Date(c.at).getTime() > JANELA_ANDAMENTO_MIN * 60000 && livre(c, "duracao"));
+  if (duracao) return { crise: duracao, tipo: "duracao", passo: 3 };
+  const gat = recentes.find((c) => !hasTriggerInfo(c) && ms - new Date(c.at).getTime() > 3 * H && ms - new Date(c.at).getTime() < 3 * 24 * H && livre(c, "gatilhos"));
+  return gat ? { crise: gat, tipo: "gatilhos", passo: 5 } : null;
 }

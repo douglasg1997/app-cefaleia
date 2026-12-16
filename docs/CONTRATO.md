@@ -21,7 +21,11 @@ Todos opcionais, exceto `day` e `at`. Listas são arrays de ids (strings) abaixo
 | medication | texto ≤200 ou null | nome do remédio (a tela oferece Dipirona, Ibuprofeno, Paracetamol e Outro) |
 | med_dose | texto ≤40 ou null | dose de cada comprimido (500 mg, 750 mg, 1 g ou texto livre) |
 | med_qty | inteiro 1–20 ou null | quantos comprimidos tomou |
+| med_at | ISO UTC ou null | hora em que tomou o remédio (até 24 h no futuro; "" ou null limpa) |
 | med_relief_score | 0–10 ou null | quanto o remédio ajudou: 0 não ajudou, 5 a 6 em parte, 10 aliviou tudo. Faixas do resumo: 0-3 pouco ou nada, 4-6 em parte, 7-10 aliviou |
+| intensity_approx | 0 ou 1, ou null | 1 = a intensidade veio de uma faixa (Leve/Moderada/Forte), não da escala 0-10. null = origem desconhecida (registros antigos) |
+| triggers_reviewed | 0 ou 1, ou null | 1 = a pessoa revisou hábitos e alimentos (inclusive "nenhum destes") |
+| period | string ou null | madrugada, manha, tarde, noite. Só tem sentido quando a hora é "sem hora"; a API não cruza os campos |
 | sleep_hours | 0–24 ou null | horas dormidas na noite anterior |
 | stress | 0–10 ou null | estresse nas 24h anteriores |
 | habits | string[] | sono_ruim, jejum, pouca_agua, excesso_cafe (excesso de cafeína), alcool, tela (excesso de telas), exercicio (exercício físico intenso), analgesicos (uso excessivo de analgésicos), menstruacao, clima, cheiro, barulho, luz |
@@ -33,11 +37,29 @@ Servidor guarda listas como JSON em colunas TEXT. A migração 0003_regioes_e_ou
 
 A migração 0004_medicacao_e_sintomas.sql cria med_dose, med_qty e med_relief_score, converte o antigo med_relief (sim=10, parcial=5, nao=0) e troca glutamato por ultraprocessados. A coluna med_relief continua no banco, mas a API não a usa mais. O armazenamento local do navegador faz a mesma conversão ao ler.
 
+A migração 0005_checkin_e_horarios.sql cria med_at, intensity_approx, triggers_reviewed e period em crises (todas NULL nos registros antigos) e a tabela `dias`. No PATCH, enviar `intensity` não altera `intensity_approx`; o cliente manda os dois.
+
+## Check-in do dia (`dias`)
+Base de comparação para os gatilhos, com ou sem crise. Chave (user_id, day).
+
+| campo | tipo | valores |
+|---|---|---|
+| day | "YYYY-MM-DD" | dia real, até 1 dia no futuro |
+| sleep_hours | 0–24 ou null | |
+| stress | inteiro 0–10 ou null | |
+| habits | string[] | mesma lista de habits das crises |
+| foods | string[] | mesma lista de foods das crises |
+| foods_other | texto ≤200 ou null | só guardado se foods inclui outro |
+
 ## API da versão com servidor
 - `POST /api/crises` aceita todos os campos acima; responde o registro completo.
 - `PATCH /api/crises/:id` altera qualquer subconjunto dos campos (só os enviados).
 - `GET /api/crises?from&to` devolve registros completos (listas já como arrays).
-- `DELETE` igual. Validar tudo contra as listas de valores permitidos.
+- `DELETE /api/crises/:id` apaga o registro.
+- `GET /api/dias?from&to` (mesma regra de datas e limite de 400 dias de /api/crises) devolve Dia[] com habits/foods como arrays.
+- `PUT /api/dias/:day` faz upsert do check-in; campos ausentes viram null ou []. `DELETE /api/dias/:day` apaga (404 se não existe).
+- Na prévia/Pages, as mesmas rotas gravam em `dados.dias` no mesmo JSON do localStorage.
+- Validar tudo contra as listas de valores permitidos.
 - Resumo é calculado no cliente (módulo `src/web/stats.ts`), sem endpoint novo.
 
 ## Uso dos dados

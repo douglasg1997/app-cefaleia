@@ -53,7 +53,7 @@ export function Sheet({ crisis, hoje, onClose, onDetalhar, onDesfazer }: Props) 
   function escolher(f: Faixa) {
     const anterior = faixa, novo = faixa === f ? null : f;
     setFaixa(novo);
-    void gravar({ intensity: novo ? FAIXA_VALOR[novo] : null }, () => setFaixa(anterior));
+    void gravar({ intensity: novo ? FAIXA_VALOR[novo] : null, intensity_approx: novo ? 1 : null }, () => setFaixa(anterior));
   }
   function trocarHora(iso: string) {
     const anterior = c;
@@ -88,6 +88,7 @@ export function Sheet({ crisis, hoje, onClose, onDetalhar, onDesfazer }: Props) 
         {msg && <p className="err" role="alert">{msg}</p>}
         {gravou && !msg && <p className="salvo-ok" role="status"><IconCheck /> Salvo</p>}
         <button type="button" className="primary grande" onClick={fechar}>Pronto</button>
+        {janela && <button type="button" className="link" onClick={() => onDesfazer(c)}>Desfazer registro</button>}
         {menu && <div className="card menu-acoes">
           <button type="button" className="secondary" disabled={busy} onClick={detalhar}>Detalhar tudo</button>
           {janela && <button type="button" className="secondary" onClick={() => onDesfazer(c)}><IconDesfazer /> Desfazer</button>}

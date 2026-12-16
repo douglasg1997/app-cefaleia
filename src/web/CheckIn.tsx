@@ -1,0 +1,70 @@
+import { useState } from "react";
+import { Chip } from "./Chip";
+import { ChipsMulti } from "./Chips";
+import { Dia, fmtDay } from "./api";
+import { IconCheck } from "./Icons";
+import { ALIMENTOS, HABITOS } from "./opcoes";
+import { Scale } from "./Scale";
+import { Titulo } from "./Section";
+
+type Salvar = (day: string, body?: Partial<Omit<Dia, "day">>) => Promise<boolean>;
+type Props = {
+  dias: Dia[]; hoje: string; ontem: string;
+  criseHoje: boolean; criseOntem: boolean;
+  salvar: Salvar; onOntemSim: () => void; setFlash: (s: string) => void;
+};
+const SONO = [4, 5, 6, 7, 8, 9];
+const temInfo = (d?: Dia) => !!d && (d.sleep_hours != null || d.stress != null || d.habits.length > 0 || d.foods.length > 0);
+
+function Detalhes({ dia, hoje, onSalvo, salvar }: { dia: Dia; hoje: string; onSalvo: () => void; salvar: Salvar }) {
+  const [sono, setSono] = useState<number | null>(dia.sleep_hours);
+  const [estresse, setEstresse] = useState<number | null>(dia.stress);
+  const [habitos, setHabitos] = useState<string[]>(dia.habits);
+  const [alimentos, setAlimentos] = useState<string[]>(dia.foods);
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="checkin-form">
+      <Titulo t={`Check-in de ${dia.day === hoje ? "hoje" : "ontem"}`} apoio={fmtDay(dia.day)} />
+      <Titulo t="Sono" apoio="Horas dormidas na noite anterior" />
+      <div className="chips">{SONO.map((h) => <Chip key={h} on={sono === h} onClick={() => setSono(sono === h ? null : h)}>{h === 9 ? "9 h ou mais" : `${h} h`}</Chip>)}</div>
+      <Titulo t="Estresse" apoio="Nas 24 h do dia, de 0 a 10" />
+      <Scale label="Estresse do dia" baixo="sem estresse" alto="muito estresse" value={estresse} onChange={setEstresse} />
+      <details><summary>Hábitos e alimentos do dia (opcional)</summary>
+        <ChipsMulti icones options={HABITOS} value={habitos} onChange={setHabitos} />
+        <ChipsMulti icones options={ALIMENTOS.filter((a) => a.id !== "outro")} value={alimentos} onChange={setAlimentos} />
+      </details>
+      <button type="button" className="primary" disabled={busy} onClick={async () => {
+        setBusy(true);
+        const ok = await salvar(dia.day, { sleep_hours: sono, stress: estresse, habits: habitos, foods: alimentos });
+        setBusy(false); if (ok) onSalvo();
+      }}>{busy ? "Salvando..." : "Salvar check-in"}</button>
+    </div>
+  );
+}
+
+/** Check-in diário: "dia sem crise" em um toque, com sono e estresse opcionais. É a base de comparação dos gatilhos. */
+export function CheckIn({ dias, hoje, ontem, criseHoje, criseOntem, salvar, onOntemSim, setFlash }: Props) {
+  const [aberto, setAberto] = useState<string | null>(null);
+  const diaHoje = dias.find((d) => d.day === hoje), diaOntem = dias.find((d) => d.day === ontem);
+  const perguntarOntem = !criseOntem && !diaOntem;
+  const marcar = async (day: string, msg: string) => { if (await salvar(day)) { setFlash(msg); return true; } setFlash("Não foi possível salvar o check-in."); return false; };
+  const detalhe = aberto ? (aberto === ontem ? diaOntem : diaHoje) : undefined;
+  if (!perguntarOntem && criseHoje && !detalhe) return null;
+  return (
+    <section className="card checkin" aria-label="Check-in diário">
+      {perguntarOntem && (
+        <div className="checkin-linha">
+          <p><strong>Ontem teve crise?</strong><span className="muted"> {fmtDay(ontem)}</span></p>
+          <div className="duo">
+            <button type="button" className="secondary" onClick={onOntemSim}>Sim</button>
+            <button type="button" className="secondary" onClick={async () => { if (await marcar(ontem, "Ontem: sem crise")) setAberto(ontem); }}>Não</button>
+          </div>
+        </div>
+      )}
+      {!criseHoje && (diaHoje
+        ? <p className="checkin-ok"><IconCheck /> Hoje: sem crise{!temInfo(diaHoje) && aberto !== hoje && <button type="button" className="link" onClick={() => setAberto(hoje)}>Acrescentar sono e estresse</button>}</p>
+        : <button type="button" className="secondary wide" onClick={async () => { if (await marcar(hoje, "Hoje: sem crise")) setAberto(hoje); }}>Hoje foi sem crise</button>)}
+      {detalhe && <Detalhes key={detalhe.day} dia={detalhe} hoje={hoje} salvar={salvar} onSalvo={() => { setAberto(null); setFlash("Check-in salvo"); }} />}
+    </section>
+  );
+}

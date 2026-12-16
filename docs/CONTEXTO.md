@@ -14,6 +14,18 @@ Douglas pediu ajustes no registro de crise. A entrega foi testada e publicada no
 
 ## O que mudou
 
+Fluxo de registro (avaliação de 16/12/2026, relatório em docs/avaliacao-fluxo.html). Migração 0005 e rotas /api/dias novas (só aplicadas ao D1 local):
+- **Check-in diário.** Cartão no Início: "Ontem teve crise?" (Sim abre o Histórico de ontem; Não grava o dia) e "Hoje foi sem crise". Depois dá para acrescentar sono, estresse, hábitos e alimentos. Os dias sem crise com alguma informação formam a base de comparação do Resumo (aparece "dias sem crise: X%" em cada gatilho, com pelo menos 5 dias).
+- **A dor passou.** O botão grava o fim agora (1 toque). "Passou antes? Informar a hora" oferece há 30 min, 1 h, 2 h ou outra hora. Crise aberta há mais de 8 h pergunta "Ainda está com dor?". "A dor voltou" reabre a crise recém-encerrada. "Registrar outra crise" aparece após 2 h.
+- **Remédio.** "Tomei remédio agora" grava o último remédio em um toque (campo med_at); no assistente há "A que horas?". Duas horas depois o Início pergunta se ajudou (cartão Completar). O Resumo mostra tempo até o remédio e alívio com remédio cedo versus tarde.
+- **Cartão Completar:** alívio pendente, crise sem duração (mais de 24 h) e crise recente sem gatilhos. "Agora não" dispensa (chave completar_dispensadas).
+- **Intensidade.** A faixa Leve/Moderada/Forte grava intensity_approx = 1 (Lume e linha de faixa do Cronômetro). Só notas 0 a 10 entram na média; as faixas são contadas à parte.
+- **Hora.** HoraPicker tem "Agora/Há 30 min/Há 1 h/Há 2 h", "Ontem" e, para registros "sem hora", o período do dia (campo period). Os minutos passam para a hora seguinte.
+- **Assistente.** Salva só os campos alterados. O rascunho é mesclado com a crise atual (não apaga o que mudou depois). "Descartar rascunho" visível. "Nenhum destes" (triggers_reviewed). Vinho ou cerveja marcam Álcool. "Registrar crise neste dia" não deixa registro vazio se for fechado sem mudanças.
+- **Resumo.** Alerta de remédio usa os últimos 30 dias (limite de 10 dias a confirmar com a Dani). Exporta também o CSV de check-ins.
+- **Textos.** "A dor passou" em todo lugar, "Registrar crise passada" nos três temas, "Diário" e "Insights" também no título, "A dor foi para…", "Sair sem salvar as edições?".
+- Não feito: fila offline para alterações (PATCH) na versão com conta, lembrete diário (sem push no GitHub Pages) e agrupamento visual de álcool/vinho/cerveja.
+
 Menos toques (avaliação de usabilidade de 16/12/2026, relatório em docs/avaliacao-usabilidade.html):
 - Folha do Lume grava a faixa de dor e a hora ao tocar, mostra "Salvo" e fecha com "Pronto". Não há mais botão Salvar nem perda de dados ao fechar.
 - Assistente: "Salvar" fixo no rodapé (no lugar de "Pular"). Sete passos: Hábitos e Alimentos viraram "Gatilhos e hábitos", com sono em atalhos (4 a 9 h) e o ajuste fino. A Duração some quando a crise está em andamento. Os atalhos do Cronômetro e do Início usam os índices 0 a 6 (Duração = 3, Medicação = 4, Gatilhos = 5).

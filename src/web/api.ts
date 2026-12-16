@@ -7,11 +7,19 @@ export type Crisis = {
   side: string | null; sides: string[]; pain_type: string | null;
   pain_type_other: string | null; irradiation_other: string | null;
   irradiation: string[]; symptoms: string[];
-  medication: string | null; med_dose: string | null; med_qty: number | null; med_relief_score: number | null;
+  medication: string | null; med_dose: string | null; med_qty: number | null; med_at: string | null; med_relief_score: number | null;
+  /** 1 = intensidade veio de uma faixa (Leve/Moderada/Forte), não da escala 0-10. */
+  intensity_approx: number | null;
+  /** 1 = a pessoa revisou hábitos e alimentos (inclusive "nenhum destes"). */
+  triggers_reviewed: number | null;
+  /** Só vale quando a hora é "sem hora": madrugada, manha, tarde ou noite. */
+  period: string | null;
   sleep_hours: number | null; stress: number | null;
   habits: string[]; foods: string[]; foods_other: string | null;
   notes: string | null;
 };
+/** Check-in de um dia (com ou sem crise): base de comparação para os gatilhos. */
+export type Dia = { day: string; sleep_hours: number | null; stress: number | null; habits: string[]; foods: string[]; foods_other: string | null };
 export type CrisisInput = Partial<Omit<Crisis, "id">> & { day: string; at: string };
 
 const KEY = "token";

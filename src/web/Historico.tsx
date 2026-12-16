@@ -7,7 +7,7 @@ import { diaCurto } from "./logic";
 import { IconAvancar, IconRelogio } from "./Icons";
 
 type K = ReturnType<typeof useCrises>;
-type Props = { k: K; sel: string; setSel: (d: string) => void; onEditar: (c: Crisis) => void; setFlash: (s: string) => void };
+type Props = { k: K; sel: string; setSel: (d: string) => void; onEditar: (c: Crisis, nova?: boolean) => void; setFlash: (s: string) => void };
 
 export function Historico({ k, sel, setSel, onEditar, setFlash }: Props) {
   const [apagado, setApagado] = useState<Crisis | null>(null);
@@ -20,7 +20,7 @@ export function Historico({ k, sel, setSel, onEditar, setFlash }: Props) {
   useEffect(() => { if (!apagado) return; const t = setTimeout(() => setApagado(null), 10000); return () => clearTimeout(t); }, [apagado]);
   async function apagar(c: Crisis) { if (await k.remove(c)) setApagado(c); }
   async function desfazerApagar() { if (!apagado) return; const c = apagado; setApagado(null); if (await k.restore(c)) setFlash("Registro restaurado"); }
-  async function adicionar() { if (gravando) return; setGravando(true); const c = await k.create(sel); setGravando(false); if (c && c !== "pendente") onEditar(c); }
+  async function adicionar() { if (gravando) return; setGravando(true); const c = await k.create(sel); setGravando(false); if (c && c !== "pendente") onEditar(c, true); }
   return (
     <>
       <Semanas hoje={k.today} sel={sel} lista={k.list} selecionar={setSel} />

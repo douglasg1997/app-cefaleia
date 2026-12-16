@@ -52,7 +52,7 @@ main:has(.assistente) {padding-bottom:0}
 .sint.on .arte {mix-blend-mode:multiply;filter:brightness(1.13)}
 .arte-nausea,.arte-aura {filter:brightness(1.07)}
 .sint.outros {order:5}
-.ass-corpo summary {cursor:pointer;min-height:48px;line-height:48px}
+.ass-corpo summary {cursor:pointer;min-height:48px;line-height:1.35;padding-block:6px}
 .rapido .ass-corpo details {display:none}
 .rapido[data-passo="1"] .ass-corpo {padding-bottom:0;gap:8px}
 .rapido[data-passo="1"]>.link {margin-top:-8px}

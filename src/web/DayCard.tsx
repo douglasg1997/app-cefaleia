@@ -1,6 +1,7 @@
 import { IconMais } from "./Icons";
 import { Crisis } from "./api";
 import { CrisisRow } from "./CrisisRow";
+import { emAndamento } from "./logic";
 
 type Props = {
   gravando: boolean; day: string; today: string; list: Crisis[];
@@ -14,7 +15,7 @@ export function DayCard({ gravando, day, today, list, onAdd, onEdit, onRemove, o
       <h3>{day === today ? "Hoje" : new Date(day + "T12:00").toLocaleDateString("pt-BR", {weekday:"long"})}, {new Date(day + "T12:00").toLocaleDateString("pt-BR", {day:"numeric",month:"long"})}</h3>
       {!future && list.length === 0 && <p className="muted">Nenhuma crise registrada neste dia.</p>}
       {list.map((c) => (
-        <CrisisRow key={c.id} c={c} hoje={day === today} onEdit={() => onEdit(c)} onRemove={() => onRemove(c)} onFinish={() => onFinish(c)} />
+        <CrisisRow key={c.id} c={c} hoje={day === today || emAndamento([c], new Date()) !== null} onEdit={() => onEdit(c)} onRemove={() => onRemove(c)} onFinish={() => onFinish(c)} />
       ))}
       <button type="button" className="primary" disabled={future || gravando} onClick={onAdd}><IconMais/>{gravando ? "Registrando…" : "Registrar crise neste dia"}</button>
       {future && <p className="muted">Dia futuro: registro bloqueado.</p>}

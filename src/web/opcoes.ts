@@ -10,6 +10,7 @@ export const IRRADIACOES = o([["olho", "Olho"], ["ouvido", "Ouvido"], ["face", "
 export const SINTOMAS_PRINCIPAIS = o([["nausea", "Náusea"], ["vomito", "Vômito"], ["fotofobia", "Luz incomoda"], ["fonofobia", "Som incomoda"], ["osmofobia", "Cheiro incomoda"], ["aura", "Aura"], ["tontura", "Tontura"]]);
 export const SINTOMAS_EXTRAS = o([["desmaio", "Desmaio"], ["sintomas_visuais", "Sintomas visuais (vertigem, visão embaçada, pontos brilhantes)"], ["sono_excessivo", "Sono excessivo"], ["insonia", "Insônia"], ["tremores", "Tremores"], ["formigamento", "Formigamento no rosto ou corpo"], ["confusao", "Confusão mental"], ["perda_apetite", "Perda de apetite"], ["desejos_alimentares", "Desejos alimentares"], ["agitacao", "Agitação"], ["congestao_nasal", "Congestão nasal"], ["dor_face", "Dor na face"]]);
 export const SINTOMAS = [...SINTOMAS_PRINCIPAIS, ...SINTOMAS_EXTRAS];
+export const PERIODOS = o([["madrugada", "Madrugada"], ["manha", "Manhã"], ["tarde", "Tarde"], ["noite", "Noite"]]);
 export const REMEDIOS = ["Dipirona", "Ibuprofeno", "Paracetamol"];
 export const DOSES = ["500 mg", "750 mg", "1 g"];
 export const HABITOS = o([["sono_ruim", "Dormiu mal"], ["jejum", "Ficou sem comer"], ["pouca_agua", "Pouca água"], ["excesso_cafe", "Excesso de cafeína"], ["alcool", "Álcool"], ["tela", "Excesso de telas"], ["exercicio", "Exercício físico intenso"], ["analgesicos", "Uso excessivo de analgésicos"], ["menstruacao", "Menstruação"], ["clima", "Mudança de clima"], ["cheiro", "Cheiro forte"], ["barulho", "Barulho"], ["luz", "Luz forte"]]);

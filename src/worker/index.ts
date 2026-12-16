@@ -134,6 +134,7 @@ app.put("/api/profile", async (c) => {
 const ENUMS = {
   side: REGIOES,
   pain_type: ["pulsatil", "pressao", "queimacao", "pontada", "outro"],
+  period: ["madrugada", "manha", "tarde", "noite"],
 } as const;
 const LISTS = {
   sides: REGIOES,
@@ -148,11 +149,12 @@ const LISTS = {
 } as const;
 const INT_FIELDS: Record<string, [number, number]> = {
   intensity: [0, 10], duration_min: [0, 4320], stress: [0, 10], med_relief_score: [0, 10], med_qty: [1, 20],
+  intensity_approx: [0, 1], triggers_reviewed: [0, 1],
 };
 const TEXT_FIELDS: Record<string, number> = { pain_type_other: 200, irradiation_other: 200, medication: 200, med_dose: 40, foods_other: 200, notes: 1000 };
 const LIST_KEYS = Object.keys(LISTS);
 const SELECT = "id, day, at, duration_min, intensity, side, sides, pain_type, pain_type_other, irradiation, irradiation_other, symptoms, medication, " +
-  "med_dose, med_qty, med_relief_score, sleep_hours, stress, habits, foods, foods_other, notes";
+  "med_dose, med_qty, med_at, med_relief_score, intensity_approx, triggers_reviewed, period, sleep_hours, stress, habits, foods, foods_other, notes";
 
 type Row = Record<string, unknown>;
 type Parsed = { ok: true; cols: Record<string, string | number | null> } | { ok: false; error: string };
@@ -178,6 +180,15 @@ function parseCrise(b: Row, patch: boolean): Parsed {
       cols.sleep_hours = n;
     }
   } else if (!patch) cols.sleep_hours = null;
+  if (has("med_at")) {
+    const v = b.med_at;
+    if (v === null || v === undefined || v === "") cols.med_at = null;
+    else {
+      const ms = typeof v === "string" ? Date.parse(v) : NaN;
+      if (isNaN(ms) || ms > Date.now() + 86400000) return { ok: false, error: "Campo inválido: med_at." };
+      cols.med_at = new Date(ms).toISOString();
+    }
+  } else if (!patch) cols.med_at = null;
   for (const [k, allowed] of Object.entries(ENUMS) as [string, readonly string[]][]) {
     if (!has(k)) { if (!patch) cols[k] = null; continue; }
     const v = b[k];
@@ -211,9 +222,9 @@ function parseCrise(b: Row, patch: boolean): Parsed {
   return { ok: true, cols };
 }
 
-function outCrise(r: Row): Row {
+function outCrise(r: Row, keys: string[] = LIST_KEYS): Row {
   const o: Row = { ...r };
-  for (const k of LIST_KEYS) {
+  for (const k of keys) {
     let a: unknown = [];
     try { a = JSON.parse(String(r[k] ?? "[]")); } catch { /* lista corrompida vira vazia */ }
     o[k] = Array.isArray(a) ? a : [];
@@ -221,16 +232,22 @@ function outCrise(r: Row): Row {
   return o;
 }
 
-app.get("/api/crises", async (c) => {
+function faixa(q: (k: string) => string | undefined): { from: string; to: string } | null {
   const today = new Date().toISOString().slice(0, 10);
-  const to = c.req.query("to") ?? today;
-  const from = c.req.query("from") ?? new Date(dayMs(to) - 399 * 86400000).toISOString().slice(0, 10);
-  if (!isRealDay(from) || !isRealDay(to) || dayMs(from) > dayMs(to) || dayMs(to) - dayMs(from) > 400 * 86400000)
-    return c.json({ error: "Faixa de datas inválida (use AAAA-MM-DD, máximo de 400 dias)." }, 400);
+  const to = q("to") ?? today;
+  const from = q("from") ?? (isRealDay(to) ? new Date(dayMs(to) - 399 * 86400000).toISOString().slice(0, 10) : "");
+  if (!isRealDay(from) || !isRealDay(to) || dayMs(from) > dayMs(to) || dayMs(to) - dayMs(from) > 400 * 86400000) return null;
+  return { from, to };
+}
+
+app.get("/api/crises", async (c) => {
+  const f = faixa((k) => c.req.query(k));
+  if (!f) return c.json({ error: "Faixa de datas inválida (use AAAA-MM-DD, máximo de 400 dias)." }, 400);
+  const { from, to } = f;
   const { results } = await c.env.DB.prepare(
     `SELECT ${SELECT} FROM crises WHERE user_id = ? AND day BETWEEN ? AND ? ORDER BY at DESC LIMIT 2000`)
     .bind(c.get("uid"), from, to).all<Row>();
-  return c.json(results.map(outCrise));
+  return c.json(results.map((r) => outCrise(r)));
 });
 
 app.post("/api/crises", async (c) => {
@@ -288,6 +305,62 @@ app.delete("/api/crises/:id", async (c) => {
   if (id === null) return c.json({ error: "Id inválido." }, 400);
   const r = await c.env.DB.prepare("DELETE FROM crises WHERE id = ? AND user_id = ?")
     .bind(id, c.get("uid")).run();
+  if (r.meta.changes === 0) return c.json({ error: "Registro não encontrado." }, 404);
+  return c.json({ ok: true });
+});
+
+const DIA_LISTAS = ["habits", "foods"];
+const DIA_SELECT = "day, sleep_hours, stress, habits, foods, foods_other";
+
+app.get("/api/dias", async (c) => {
+  const f = faixa((k) => c.req.query(k));
+  if (!f) return c.json({ error: "Faixa de datas inválida (use AAAA-MM-DD, máximo de 400 dias)." }, 400);
+  const { results } = await c.env.DB.prepare(
+    `SELECT ${DIA_SELECT} FROM dias WHERE user_id = ? AND day BETWEEN ? AND ? ORDER BY day DESC LIMIT 500`)
+    .bind(c.get("uid"), f.from, f.to).all<Row>();
+  return c.json(results.map((r) => outCrise(r, DIA_LISTAS)));
+});
+
+app.put("/api/dias/:day", async (c) => {
+  const day = c.req.param("day");
+  if (!isRealDay(day)) return c.json({ error: "Dia inválido." }, 400);
+  if (day > new Date(Date.now() + 86400000).toISOString().slice(0, 10)) return c.json({ error: "Dia no futuro." }, 400);
+  const b = await c.req.json().catch(() => null);
+  if (typeof b !== "object" || b === null || Array.isArray(b)) return c.json({ error: "Dados do dia inválidos." }, 400);
+  const body = b as Row;
+  const sleep = num(body.sleep_hours, 0, 24);
+  const stress = num(body.stress, 0, 10);
+  if (sleep === undefined) return c.json({ error: "Campo inválido: sleep_hours." }, 400);
+  if (stress === undefined || (stress !== null && !Number.isInteger(stress))) return c.json({ error: "Campo inválido: stress." }, 400);
+  const listas: Record<string, string> = {};
+  for (const k of ["habits", "foods"] as const) {
+    const v = body[k];
+    if (v === null || v === undefined) { listas[k] = "[]"; continue; }
+    const allowed: readonly string[] = LISTS[k];
+    if (!Array.isArray(v) || v.some((x) => typeof x !== "string" || !allowed.includes(x)))
+      return c.json({ error: `Campo inválido: ${k}.` }, 400);
+    listas[k] = JSON.stringify([...new Set(v as string[])]);
+  }
+  let other: string | null = null;
+  const fo = body.foods_other;
+  if (fo !== null && fo !== undefined && fo !== "") {
+    if (typeof fo !== "string") return c.json({ error: "Campo inválido: foods_other." }, 400);
+    if (JSON.parse(listas.foods).includes("outro")) other = fo.slice(0, 200);
+  }
+  await c.env.DB.prepare(
+    `INSERT INTO dias (user_id, day, sleep_hours, stress, habits, foods, foods_other) VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(user_id, day) DO UPDATE SET sleep_hours = excluded.sleep_hours, stress = excluded.stress,
+       habits = excluded.habits, foods = excluded.foods, foods_other = excluded.foods_other`)
+    .bind(c.get("uid"), day, sleep, stress, listas.habits, listas.foods, other).run();
+  const row = await c.env.DB.prepare(`SELECT ${DIA_SELECT} FROM dias WHERE user_id = ? AND day = ?`)
+    .bind(c.get("uid"), day).first<Row>();
+  return c.json(row ? outCrise(row, DIA_LISTAS) : { day });
+});
+
+app.delete("/api/dias/:day", async (c) => {
+  const day = c.req.param("day");
+  if (!isRealDay(day)) return c.json({ error: "Dia inválido." }, 400);
+  const r = await c.env.DB.prepare("DELETE FROM dias WHERE user_id = ? AND day = ?").bind(c.get("uid"), day).run();
   if (r.meta.changes === 0) return c.json({ error: "Registro não encontrado." }, 404);
   return c.json({ ok: true });
 });

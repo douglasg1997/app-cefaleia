@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { addDays, api, Crisis, dayKey, fmtDuration, fmtTime, Profile } from "./api";
+import { CheckIn } from "./CheckIn";
+import { lerUltimoRemedio, textoRemedio } from "./remedio";
+import { useDias } from "./useDias";
 import { Instalar } from "./Instalar";
 import { Cronometro } from "./Cronometro";
 import { IconMais, IconSino, IconCheck, IconPerfil, IconCalendario, IconVoltarTempo } from "./Icons";
 import { Arte, Pulso } from "./Arte";
-import { diaCurto, emAndamento, FAIXA_ROTULO, faixaDe, maisRecente, saudacao, diasSemCrise } from "./logic";
+import { diaCurto, emAndamento, Faixa, FAIXA_ROTULO, FAIXA_VALOR, faixaDe, horaLocal, maisRecente, proximaLacuna, saudacao, diasSemCrise } from "./logic";
 import { Pergunta } from "./Pergunta";
 import { gravarLocal, lerLocal } from "./store";
 import { useTema } from "./theme";
@@ -13,7 +16,7 @@ import { WeekStrip } from "./WeekStrip";
 
 type K = ReturnType<typeof useCrises>;
 type Props = { folha: boolean; perfil: () => void; k: K; onSheet: (c: Crisis) => void; onAssistente: (c: Crisis, passo: number) => void; onHistorico: (dia: string) => void; setFlash: (s: string) => void };
-const DICA = "dica_vista";
+const DICA = "dica_vista", DISPENSADAS = "completar_dispensadas";
 
 export function Inicio({ k, folha, perfil, onSheet, onAssistente, onHistorico, setFlash }: Props) {
   const [avisos, setAvisos] = useState(false);
@@ -24,6 +27,8 @@ export function Inicio({ k, folha, perfil, onSheet, onAssistente, onHistorico, s
   const [ask, setAsk] = useState<{ texto: string; onSim: () => void } | null>(null);
   const [salvo, setSalvo] = useState<Crisis | null>(null);
   const [dica, setDica] = useState(() => lerLocal(DICA) !== "1");
+  const [dispensadas, setDispensadas] = useState<string[]>(() => { try { return JSON.parse(lerLocal(DISPENSADAS) ?? "[]"); } catch { return []; } });
+  const { dias, ok: diasOk, salvar: salvarDia } = useDias(k.today);
   useEffect(() => { api<Profile>("/profile").then((p) => setNome(p.name.split(" ")[0])).catch(() => {}); }, []);
 
   const agora = new Date();
@@ -45,19 +50,43 @@ export function Inicio({ k, folha, perfil, onSheet, onAssistente, onHistorico, s
     if (!recente) { registrar(); return; }
     setAsk({ texto: `Já registrou às ${fmtTime(recente.at)}. Registrar outra?`, onSim: registrar });
   }
-  async function encerrar() {
+  async function encerrar(fim?: Date) {
     if (!andamento) return;
     setEnc(true);
-    const n = await k.finish(andamento);
+    const n = await k.finish(andamento, fim);
     setEnc(false);
     if (n) { setSalvo(n); window.scrollTo(0, 0); }
   }
 
+  /** Grava campos em uma crise e recarrega. Devolve a crise atualizada, ou null se falhar (e avisa). */
+  async function atualizar(c: Crisis, campos: Record<string, unknown>, msg?: string): Promise<Crisis | null> {
+    try { const r = await api<Crisis>(`/crises/${c.id}`, "PATCH", campos); await k.load().catch(() => {}); if (msg) setFlash(msg); return { ...c, ...r }; }
+    catch (e) { setFlash((e as Error).message); return null; }
+  }
   async function aliviar(nota: number) {
     if (!salvo) return;
-    try { const r = await api<Crisis>(`/crises/${salvo.id}`, "PATCH", { med_relief_score: nota }); setSalvo({ ...salvo, ...r }); setFlash("Salvo"); k.load().catch(() => {}); }
-    catch (e) { setFlash((e as Error).message); }
+    const r = await atualizar(salvo, { med_relief_score: nota }, "Salvo");
+    if (r) setSalvo(r);
   }
+  const faixa = (c: Crisis, f: Faixa) => atualizar(c, { intensity: FAIXA_VALOR[f], intensity_approx: 1 }, "Salvo");
+  const ultimoRemedio = lerUltimoRemedio();
+  async function tomeiAgora(c: Crisis) {
+    if (!ultimoRemedio) { onAssistente(c, 4); return; }
+    const { medication, med_dose, med_qty } = ultimoRemedio;
+    await atualizar(c, { medication, med_dose, med_qty: med_qty ?? 1, med_at: new Date().toISOString() }, `Remédio registrado às ${horaLocal(new Date().toISOString())}`);
+  }
+  async function voltou() {
+    if (!salvo) return;
+    const r = await k.reopen(salvo); setSalvo(null);
+    if (r) setFlash("Crise reaberta");
+  }
+  const lacuna = !andamento && !folha && !salvo ? proximaLacuna(k.list, agora, dispensadas) : null;
+  function dispensar() {
+    if (!lacuna) return;
+    const novo = [...dispensadas, `${lacuna.crise.id}:${lacuna.tipo}`].slice(-40);
+    setDispensadas(novo); gravarLocal(DISPENSADAS, JSON.stringify(novo));
+  }
+  const ontem = dayKey(addDays(k.today, -1));
 
   const n = diasSemCrise(k.list.filter(c => c.at <= agora.toISOString()), agora);
   const pulso = tema === "pulso", brisa = tema === "brisa";
@@ -74,7 +103,7 @@ export function Inicio({ k, folha, perfil, onSheet, onAssistente, onHistorico, s
         <button className="secondary" onClick={() => setAvisos(false)}>Fechar</button>
       </aside>}
       {andamento && pulso && <div className="ok"><IconCheck /></div>}
-      {andamento ? <h1>{pulso ? "Registro salvo" : "Crise em andamento"}</h1> :
+      {andamento ? <h1>Crise em andamento</h1> :
         pulso ? <>
           <h1>Hoje, {diaCurto(hoje)}</h1>
           <WeekStrip days={Array.from({ length: 7 }, (_, i) => addDays(k.today, i - k.today.getDay()))} today={hoje} sel="" list={k.list} onSelect={onHistorico} />
@@ -90,15 +119,39 @@ export function Inicio({ k, folha, perfil, onSheet, onAssistente, onHistorico, s
       {ask && <Pergunta texto={ask.texto} sim="Registrar outra" nao="Cancelar" onSim={ask.onSim} onNao={() => setAsk(null)} />}
 
 
+      {lacuna && (
+        <section className="card completar" aria-label="Completar registro">
+          {lacuna.tipo === "alivio" && <>
+            <p><strong>O remédio das {horaLocal(lacuna.crise.med_at ?? lacuna.crise.at)} ajudou?</strong></p>
+            <div className="alivio-linha">
+              {([["Não ajudou", 2], ["Em parte", 5], ["Ajudou", 9]] as const).map(([r, v]) => <button key={v} type="button" className="secondary" onClick={() => void atualizar(lacuna.crise, { med_relief_score: v }, "Salvo")}>{r}</button>)}
+            </div>
+          </>}
+          {lacuna.tipo === "duracao" && <>
+            <p><strong>A crise de {diaCurto(lacuna.crise.day)}, {horaLocal(lacuna.crise.at)}, está sem duração.</strong></p>
+            <button type="button" className="secondary wide" onClick={() => onAssistente(lacuna.crise, lacuna.passo)}>Informar duração</button>
+          </>}
+          {lacuna.tipo === "gatilhos" && <>
+            <p><strong>Faltam sono, estresse e gatilhos da crise de {diaCurto(lacuna.crise.day)}, {horaLocal(lacuna.crise.at)}.</strong></p>
+            <button type="button" className="secondary wide" onClick={() => onAssistente(lacuna.crise, lacuna.passo)}>Completar agora</button>
+          </>}
+          <button type="button" className="link centro" onClick={dispensar}>Agora não</button>
+        </section>
+      )}
+      {!andamento && !folha && !salvo && !lacuna && diasOk && (
+        <CheckIn dias={dias} hoje={hoje} ontem={ontem} salvar={salvarDia} setFlash={setFlash}
+          criseHoje={k.list.some((c) => c.day === hoje)} criseOntem={k.list.some((c) => c.day === ontem)}
+          onOntemSim={() => onHistorico(ontem)} />
+      )}
       {andamento ? (
-        <Cronometro crisis={andamento} busy={enc} onEditar={(p) => onAssistente(andamento, p)} onEncerrar={encerrar} />
+        <Cronometro crisis={andamento} busy={enc} onEditar={(p) => onAssistente(andamento, p)} onEncerrar={encerrar} onFaixa={(f) => void faixa(andamento, f)} ultimoRemedio={ultimoRemedio ? textoRemedio(ultimoRemedio) : null} onTomei={() => void tomeiAgora(andamento)} onNova={registrarAgora} />
       ) : (
         <div className="entra">
           <button type="button" className="big" disabled={busy} onClick={registrarAgora}>
             {brisa ? <svg width="24" height="30" viewBox="0 0 24 30" fill="currentColor" aria-hidden="true"><path d="M18 0 2 17h9L6 30l16-18h-9Z"/></svg> : <IconMais />}{busy ? "Registrando..." : "Iniciar crise"}
           </button>
           {dica && <p className="muted dica">Um toque grava agora. Detalhe depois.</p>}
-          <button type="button" className="link centro passado" onClick={() => onHistorico(dayKey(new Date(Date.now() - 86400000)))}>{pulso ? <><IconVoltarTempo />Registro anterior</> : brisa ? "Registrar depois" : "Registrar crise passada"}</button>
+          <button type="button" className="link centro passado" onClick={() => onHistorico(dayKey(new Date(Date.now() - 86400000)))}>{pulso ? <><IconVoltarTempo />Registrar crise passada</> : "Registrar crise passada"}</button>
         </div>
       )}
 
@@ -113,6 +166,7 @@ export function Inicio({ k, folha, perfil, onSheet, onAssistente, onHistorico, s
             </div>
           </>}
           {salvo.med_relief_score != null && <p className="muted">Alívio do remédio: {salvo.med_relief_score}/10</p>}
+          <button type="button" className="link" onClick={() => void voltou()}>A dor voltou (reabrir a crise)</button>
           <div className="atalhos">
             <button type="button" className="secondary" onClick={() => onAssistente(salvo, 2)}>Adicionar sintomas</button>
             <button type="button" className="secondary" onClick={() => onAssistente(salvo, 4)}>Adicionar medicação</button>

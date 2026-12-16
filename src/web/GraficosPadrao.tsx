@@ -8,7 +8,7 @@ export function GraficosPadrao({ list, days, now }: { list: Crisis[]; days: numb
     <section className="card graficos">
       <BarChart title="Crises por semana" data={perWeek(list, days, now)} note="Cada barra é uma semana; o rótulo é o primeiro dia." />
       <BarChart title="Crises por dia da semana" data={perWeekday(list)} maxRotulos={7} />
-      <BarChart title="Crises por faixa de hora" data={hora.buckets} note={hora.noTime ? `${hora.noTime} registro(s) sem hora não entram neste gráfico.` : "Faixas de 3 horas a partir da hora indicada."} />
+      <BarChart title="Crises por faixa de hora" data={hora.buckets} note={hora.noTime || hora.porPeriodo ? `${hora.noTime + hora.porPeriodo} registro(s) sem hora não entram neste gráfico${hora.porPeriodo ? ` (${hora.porPeriodo} com período informado)` : ""}.` : "Faixas de 3 horas a partir da hora indicada."} />
     </section>
   );
 }
