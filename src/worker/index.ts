@@ -130,6 +130,87 @@ app.put("/api/profile", async (c) => {
   return c.json({ ok: true });
 });
 
+const ENUMS = {
+  side: ["esquerdo", "direito", "ambos", "frontal", "topo", "nuca"],
+  pain_type: ["pulsatil", "pressao", "queimacao", "pontada"],
+  med_relief: ["sim", "parcial", "nao"],
+} as const;
+const LISTS = {
+  irradiation: ["olho", "ouvido", "face", "mandibula", "dente", "pescoco", "ombro"],
+  symptoms: ["nausea", "vomito", "fotofobia", "fonofobia", "osmofobia", "aura", "tontura"],
+  habits: ["sono_ruim", "jejum", "pouca_agua", "excesso_cafe", "alcool", "tela", "exercicio",
+    "menstruacao", "clima", "cheiro", "barulho", "luz"],
+  foods: ["chocolate", "queijo", "cafe", "vinho", "cerveja", "embutidos", "glutamato", "adocante",
+    "citricos", "fritura", "refrigerante", "leite", "trigo", "outro"],
+} as const;
+const INT_FIELDS: Record<string, [number, number]> = {
+  intensity: [0, 10], duration_min: [0, 4320], stress: [0, 10],
+};
+const TEXT_FIELDS: Record<string, number> = { medication: 200, foods_other: 200, notes: 1000 };
+const LIST_KEYS = Object.keys(LISTS);
+const SELECT = "id, day, at, duration_min, intensity, side, pain_type, irradiation, symptoms, medication, " +
+  "med_relief, sleep_hours, stress, habits, foods, foods_other, notes";
+
+type Row = Record<string, unknown>;
+type Parsed = { ok: true; cols: Record<string, string | number | null> } | { ok: false; error: string };
+
+// Valida os campos presentes em b. Em PATCH so entram as chaves enviadas.
+function parseCrise(b: Row, patch: boolean): Parsed {
+  const cols: Record<string, string | number | null> = {};
+  const has = (k: string) => k in b;
+  for (const [k, [min, max]] of Object.entries(INT_FIELDS)) {
+    if (!has(k)) { if (!patch) cols[k] = null; continue; }
+    const v = b[k];
+    if (v === null || v === undefined || v === "") { cols[k] = null; continue; }
+    const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
+    if (!Number.isInteger(n) || n < min || n > max) return { ok: false, error: `Campo inválido: ${k}.` };
+    cols[k] = n;
+  }
+  if (has("sleep_hours")) {
+    const v = b.sleep_hours;
+    if (v === null || v === undefined || v === "") cols.sleep_hours = null;
+    else {
+      const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
+      if (!Number.isFinite(n) || n < 0 || n > 24) return { ok: false, error: "Campo inválido: sleep_hours." };
+      cols.sleep_hours = n;
+    }
+  } else if (!patch) cols.sleep_hours = null;
+  for (const [k, allowed] of Object.entries(ENUMS) as [string, readonly string[]][]) {
+    if (!has(k)) { if (!patch) cols[k] = null; continue; }
+    const v = b[k];
+    if (v === null || v === undefined || v === "") { cols[k] = null; continue; }
+    if (typeof v !== "string" || !allowed.includes(v)) return { ok: false, error: `Campo inválido: ${k}.` };
+    cols[k] = v;
+  }
+  for (const [k, max] of Object.entries(TEXT_FIELDS)) {
+    if (!has(k)) { if (!patch) cols[k] = null; continue; }
+    const v = b[k];
+    if (v === null || v === undefined || v === "") { cols[k] = null; continue; }
+    if (typeof v !== "string") return { ok: false, error: `Campo inválido: ${k}.` };
+    cols[k] = v.slice(0, max);
+  }
+  for (const k of LIST_KEYS) {
+    if (!has(k)) { if (!patch) cols[k] = "[]"; continue; }
+    const v = b[k];
+    if (v === null || v === undefined) { cols[k] = "[]"; continue; }
+    const allowed: readonly string[] = LISTS[k as keyof typeof LISTS];
+    if (!Array.isArray(v) || v.some((x) => typeof x !== "string" || !allowed.includes(x)))
+      return { ok: false, error: `Campo inválido: ${k}.` };
+    cols[k] = JSON.stringify([...new Set(v as string[])]);
+  }
+  return { ok: true, cols };
+}
+
+function outCrise(r: Row): Row {
+  const o: Row = { ...r };
+  for (const k of LIST_KEYS) {
+    let a: unknown = [];
+    try { a = JSON.parse(String(r[k] ?? "[]")); } catch { /* lista corrompida vira vazia */ }
+    o[k] = Array.isArray(a) ? a : [];
+  }
+  return o;
+}
+
 app.get("/api/crises", async (c) => {
   const today = new Date().toISOString().slice(0, 10);
   const to = c.req.query("to") ?? today;
@@ -137,47 +218,59 @@ app.get("/api/crises", async (c) => {
   if (!isRealDay(from) || !isRealDay(to) || dayMs(from) > dayMs(to) || dayMs(to) - dayMs(from) > 400 * 86400000)
     return c.json({ error: "Faixa de datas inválida (use AAAA-MM-DD, máximo de 400 dias)." }, 400);
   const { results } = await c.env.DB.prepare(
-    "SELECT id, day, at, intensity, notes FROM crises WHERE user_id = ? AND day BETWEEN ? AND ? ORDER BY at DESC LIMIT 2000")
-    .bind(c.get("uid"), from, to).all();
-  return c.json(results);
+    `SELECT ${SELECT} FROM crises WHERE user_id = ? AND day BETWEEN ? AND ? ORDER BY at DESC LIMIT 2000`)
+    .bind(c.get("uid"), from, to).all<Row>();
+  return c.json(results.map(outCrise));
 });
 
 app.post("/api/crises", async (c) => {
   const b = await c.req.json().catch(() => null);
   const day = String(b?.day ?? "");
   const atMs = Date.parse(String(b?.at ?? ""));
-  const intensity = num(b?.intensity, 0, 10);
-  if (!isRealDay(day) || isNaN(atMs) || intensity === undefined)
+  if (typeof b !== "object" || b === null || Array.isArray(b) || !isRealDay(day) || isNaN(atMs))
     return c.json({ error: "Dados da crise inválidos." }, 400);
   if (atMs > Date.now() + 86400000)
     return c.json({ error: "Data/hora no futuro." }, 400);
+  const p = parseCrise(b as Row, false);
+  if (!p.ok) return c.json({ error: p.error }, 400);
   const at = new Date(atMs).toISOString();
-  const notes = b?.notes ? String(b.notes).slice(0, 1000) : null;
+  const cols = { user_id: c.get("uid"), day, at, ...p.cols };
+  const keys = Object.keys(cols);
   const r = await c.env.DB.prepare(
-    "INSERT INTO crises (user_id, day, at, intensity, notes) VALUES (?, ?, ?, ?, ?)")
-    .bind(c.get("uid"), day, at, intensity, notes).run();
-  return c.json({ id: r.meta.last_row_id, day, at, intensity, notes });
+    `INSERT INTO crises (${keys.join(", ")}) VALUES (${keys.map(() => "?").join(", ")})`)
+    .bind(...Object.values(cols)).run();
+  const row = await c.env.DB.prepare(`SELECT ${SELECT} FROM crises WHERE id = ? AND user_id = ?`)
+    .bind(r.meta.last_row_id, c.get("uid")).first<Row>();
+  return c.json(row ? outCrise(row) : { id: r.meta.last_row_id });
 });
 
 app.patch("/api/crises/:id", async (c) => {
   const id = parseId(c.req.param("id"));
   if (id === null) return c.json({ error: "Id inválido." }, 400);
   const b = await c.req.json().catch(() => null);
-  const sets: string[] = [];
-  const vals: (number | string | null)[] = [];
-  if (b && "intensity" in b) {
-    const intensity = num(b.intensity, 0, 10);
-    if (intensity === undefined) return c.json({ error: "Intensidade inválida." }, 400);
-    sets.push("intensity = ?"); vals.push(intensity);
+  if (typeof b !== "object" || b === null || Array.isArray(b))
+    return c.json({ error: "Nada para atualizar." }, 400);
+  const body = b as Row;
+  const cols: Record<string, string | number | null> = {};
+  if ("day" in body || "at" in body) {
+    const day = String(body.day ?? "");
+    const atMs = Date.parse(String(body.at ?? ""));
+    if (!isRealDay(day) || isNaN(atMs)) return c.json({ error: "Dados da crise inválidos." }, 400);
+    if (atMs > Date.now() + 86400000) return c.json({ error: "Data/hora no futuro." }, 400);
+    cols.day = day; cols.at = new Date(atMs).toISOString();
   }
-  if (b && "notes" in b) {
-    sets.push("notes = ?"); vals.push(b.notes ? String(b.notes).slice(0, 1000) : null);
-  }
-  if (!sets.length) return c.json({ error: "Nada para atualizar." }, 400);
-  const r = await c.env.DB.prepare(`UPDATE crises SET ${sets.join(", ")} WHERE id = ? AND user_id = ?`)
-    .bind(...vals, id, c.get("uid")).run();
+  const p = parseCrise(body, true);
+  if (!p.ok) return c.json({ error: p.error }, 400);
+  Object.assign(cols, p.cols);
+  const keys = Object.keys(cols);
+  if (!keys.length) return c.json({ error: "Nada para atualizar." }, 400);
+  const r = await c.env.DB.prepare(
+    `UPDATE crises SET ${keys.map((k) => `${k} = ?`).join(", ")} WHERE id = ? AND user_id = ?`)
+    .bind(...Object.values(cols), id, c.get("uid")).run();
   if (r.meta.changes === 0) return c.json({ error: "Registro não encontrado." }, 404);
-  return c.json({ ok: true });
+  const row = await c.env.DB.prepare(`SELECT ${SELECT} FROM crises WHERE id = ? AND user_id = ?`)
+    .bind(id, c.get("uid")).first<Row>();
+  return c.json(row ? outCrise(row) : { ok: true });
 });
 
 app.delete("/api/crises/:id", async (c) => {

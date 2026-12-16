@@ -16,3 +16,8 @@ React + Vite (PWA) no front. Cloudflare Workers + D1 no servidor.
 
 ## Pendências
 - Rate limiting em /api/login e /api/register: configurar regra de rate limiting da Cloudflare (WAF > Rate limiting rules) no painel. Ainda não feito.
+
+## Próximos passos
+- Check-in diário "dia sem crise" (precisa de tabela nova) para dar linha de base real aos gatilhos.
+- Lembrete/notificação.
+- Modo offline completo (hoje só o registro rápido de crise fica pendente e é reenviado).

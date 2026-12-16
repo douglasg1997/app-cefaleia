@@ -1,0 +1,35 @@
+import { Crisis, dayKey, fmtTime } from "./api";
+import { CardsResumo } from "./CardsResumo";
+import { baixarCsv, crisesParaCsv } from "./csv";
+import { Distribuicoes } from "./Distribuicoes";
+import { EficaciaRemedio } from "./EficaciaRemedio";
+import { Gatilhos } from "./Gatilhos";
+import { GraficosPadrao } from "./GraficosPadrao";
+import { cards, efficacy, POUCOS_DADOS, triggerRanking } from "./stats";
+
+type Props = { list: Crisis[]; prevTotal: number; days: number; now: Date; onIrParaCrises: () => void };
+
+export function ResumoCorpo({ list, prevTotal, days, now, onIrParaCrises }: Props) {
+  if (list.length === 0) {
+    return (
+      <section className="card vazio">
+        <p>Nenhuma crise neste período.</p>
+        <button type="button" className="primary" onClick={onIrParaCrises}>Ir para Crises</button>
+      </section>
+    );
+  }
+  const c = cards(list);
+  return (
+    <>
+      <button type="button" className="secondary wide" onClick={() => baixarCsv(`enxaqueca-${dayKey(now)}.csv`, crisesParaCsv(list, fmtTime))}>Exportar CSV</button>
+      {list.length < POUCOS_DADOS && <p className="aviso">Poucos dados: evite concluir.</p>}
+      <CardsResumo c={c} prevTotal={prevTotal} days={days} />
+      <div className="cols">
+        <Gatilhos g={triggerRanking(list)} />
+        <EficaciaRemedio e={efficacy(list)} diasComRemedio={c.daysWithMedication} />
+      </div>
+      <GraficosPadrao list={list} days={days} now={now} />
+      <Distribuicoes list={list} />
+    </>
+  );
+}

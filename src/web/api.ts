@@ -1,19 +1,40 @@
+import { apagarLocal, gravarLocal, lerLocal } from "./store";
+
 export type Profile = { email: string; name: string; sex: string | null; weight_kg: number | null; height_cm: number | null };
-export type Crisis = { id: number; day: string; at: string; intensity: number | null; notes: string | null };
+export type Crisis = {
+  id: number; day: string; at: string;
+  duration_min: number | null; intensity: number | null;
+  side: string | null; pain_type: string | null;
+  irradiation: string[]; symptoms: string[];
+  medication: string | null; med_relief: string | null;
+  sleep_hours: number | null; stress: number | null;
+  habits: string[]; foods: string[]; foods_other: string | null;
+  notes: string | null;
+};
+export type CrisisInput = Partial<Omit<Crisis, "id">> & { day: string; at: string };
 
 const KEY = "token";
-export const getToken = () => localStorage.getItem(KEY);
-export const setToken = (t: string | null) => (t ? localStorage.setItem(KEY, t) : localStorage.removeItem(KEY));
+export const getToken = () => lerLocal(KEY);
+export const setToken = (t: string | null) => (t ? gravarLocal(KEY, t) : apagarLocal(KEY));
+
+/** status 0 = sem rede; 401 = sessao expirada. Ambos permitem guardar o registro e reenviar depois. */
+export class ApiError extends Error {
+  constructor(message: string, public status: number) { super(message); }
+  get recuperavel() { return this.status === 0 || this.status === 401; }
+}
 
 export async function api<T>(path: string, method = "GET", body?: unknown): Promise<T> {
-  const res = await fetch("/api" + path, {
-    method,
-    headers: { "Content-Type": "application/json", ...(getToken() ? { Authorization: "Bearer " + getToken() } : {}) },
-    body: body ? JSON.stringify(body) : undefined
-  });
+  let res: Response;
+  try {
+    res = await fetch("/api" + path, {
+      method,
+      headers: { "Content-Type": "application/json", ...(getToken() ? { Authorization: "Bearer " + getToken() } : {}) },
+      body: body ? JSON.stringify(body) : undefined
+    });
+  } catch { throw new ApiError("Sem conexão. Tente de novo.", 0); }
   const data: { error?: string } = await res.json().catch(() => ({}));
   if (res.status === 401 && getToken()) { setToken(null); window.dispatchEvent(new Event("auth-expired")); }
-  if (!res.ok) throw new Error(data.error ?? "Erro inesperado.");
+  if (!res.ok) throw new ApiError(data.error ?? "Erro inesperado.", res.status);
   return data as unknown as T;
 }
 
@@ -29,3 +50,14 @@ export function bmiClass(v: number) {
   if (v < 40) return "Obesidade grau II";
   return "Obesidade grau III";
 }
+
+// Convencao: registro em dia passado sem hora real grava 12:00:59.999 ("sem hora").
+export const isNoTime = (d: Date) => d.getHours() === 12 && d.getMinutes() === 0 && d.getSeconds() === 59 && d.getMilliseconds() === 999;
+export const fmtTime = (iso: string) => { const d = new Date(iso); return isNoTime(d) ? "sem hora" : `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+export const fmtDay = (k: string) => k.split("-").reverse().join("/");
+export const noTimeAt = (day: string) => { const [y, m, d] = day.split("-").map(Number); return new Date(y, m - 1, d, 12, 0, 59, 999); };
+export const fmtDuration = (min: number) => (min < 60 ? `${min} min` : `${Math.floor(min / 60)}h${min % 60 ? pad(min % 60) : ""}`);
+
+export const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+/** Minutos entre o inicio da crise e agora, dentro do limite do contrato (0 a 4320). */
+export const minutosDesde = (iso: string, agora = new Date()) => Math.min(4320, Math.max(0, Math.round((agora.getTime() - new Date(iso).getTime()) / 60000)));
