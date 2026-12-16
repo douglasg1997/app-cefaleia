@@ -39,8 +39,8 @@ const DURACOES: [number, string][] = [[15, "15 min"], [30, "30 min"], [60, "1 h"
 const text = (s: string) => s.trim() || null;
 /** Campos enviados ao salvar (normalizados). Só os que mudam em relação à crise original vão para a API. */
 const carga = (c: Crisis): Record<string, unknown> => ({
-  duration_min: c.duration_min, intensity: c.intensity, intensity_approx: c.intensity_approx, sides: c.sides, pain_type: c.pain_type,
-  pain_type_other: c.pain_type === "outro" ? text(c.pain_type_other ?? "") : null,
+  duration_min: c.duration_min, intensity: c.intensity, intensity_approx: c.intensity_approx, sides: c.sides, pain_types: c.pain_types, pain_type: c.pain_types[0] ?? null,
+  pain_type_other: c.pain_types.includes("outro") ? text(c.pain_type_other ?? "") : null,
   irradiation_other: c.irradiation.includes("outro") ? text(c.irradiation_other ?? "") : null,
   irradiation: c.irradiation, symptoms: c.symptoms, medication: text(c.medication ?? ""), med_dose: text(c.med_dose ?? ""), med_qty: c.med_qty,
   med_at: c.medication?.trim() ? c.med_at : null, med_relief_score: c.med_relief_score,
@@ -80,9 +80,10 @@ function Intensidade({ c, set }: { c: Crisis; set: SetFn }) {
       </div>
       <div className="scale-labels" aria-hidden="true"><span>0 = sem dor</span><span>10 = pior dor</span></div>
       <p className="hint solto">Marque a pior dor até agora.</p>
-      <details open={c.pain_type === "outro"}><summary>Tipo de dor</summary>
-      <ChipsSingle options={TIPOS_DOR} value={c.pain_type} onChange={(x) => set("pain_type", x)} />
-      {c.pain_type === "outro" && <label>Outro tipo de dor<input maxLength={200} placeholder="Descreva como é a dor" value={c.pain_type_other ?? ""} onChange={e => set("pain_type_other", e.target.value)}/></label>}
+      <details open={c.pain_types.length > 1 || c.pain_types.includes("outro")}><summary>Tipo de dor</summary>
+      <p className="hint solto escolha">Pode marcar mais de um.</p>
+      <ChipsMulti options={TIPOS_DOR} value={c.pain_types} onChange={(x) => set("pain_types", x)} />
+      {c.pain_types.includes("outro") && <label>Outro tipo de dor<input maxLength={200} placeholder="Descreva como é a dor" value={c.pain_type_other ?? ""} onChange={e => set("pain_type_other", e.target.value)}/></label>}
       </details>
     </>
   );

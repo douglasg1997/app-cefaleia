@@ -4,7 +4,7 @@ export type Profile = { email: string; name: string; sex: string | null; weight_
 export type Crisis = {
   id: number; day: string; at: string;
   duration_min: number | null; intensity: number | null;
-  side: string | null; sides: string[]; pain_type: string | null;
+  side: string | null; sides: string[]; pain_type: string | null; pain_types: string[];
   pain_type_other: string | null; irradiation_other: string | null;
   irradiation: string[]; symptoms: string[];
   medication: string | null; med_dose: string | null; med_qty: number | null; med_at: string | null; med_relief_score: number | null;

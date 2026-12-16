@@ -76,7 +76,7 @@ AGENTS.md                 regras e comandos
 docs/CONTRATO.md          campos da crise, valores permitidos, API, telas
 docs/DESIGN_V3.md         temas, tokens, fluxos (Início, folha, assistente, Histórico, Resumo, Perfil)
 docs/AJUSTES.md           resultado das avaliações (usabilidade, layout, design); regras que continuam valendo
-migrations/               0001 usuários e crises; 0002 detalhes; 0003 regiões e campos livres
+migrations/               0001 usuários e crises; 0002 detalhes; 0003 regiões e campos livres; 0006 tipos de dor (vários)
 src/worker/index.ts       API Hono: /api/register, /login, /profile, /crises (GET, POST, PATCH, DELETE)
 src/web/                  app React (ver abaixo)
 preview/diario-enxaqueca.html   prévia autocontida (localStorage), separada do PWA publicado

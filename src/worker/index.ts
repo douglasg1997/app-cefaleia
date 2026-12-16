@@ -138,6 +138,7 @@ const ENUMS = {
 } as const;
 const LISTS = {
   sides: REGIOES,
+  pain_types: ["pulsatil", "pressao", "queimacao", "pontada", "outro"],
   irradiation: ["olho", "ouvido", "face", "mandibula", "dente", "pescoco", "ombro", "outro"],
   symptoms: ["nausea", "vomito", "fotofobia", "fonofobia", "osmofobia", "aura", "tontura",
     "desmaio", "sintomas_visuais", "sono_excessivo", "insonia", "tremores", "formigamento", "confusao",
@@ -153,7 +154,7 @@ const INT_FIELDS: Record<string, [number, number]> = {
 };
 const TEXT_FIELDS: Record<string, number> = { pain_type_other: 200, irradiation_other: 200, medication: 200, med_dose: 40, foods_other: 200, notes: 1000 };
 const LIST_KEYS = Object.keys(LISTS);
-const SELECT = "id, day, at, duration_min, intensity, side, sides, pain_type, pain_type_other, irradiation, irradiation_other, symptoms, medication, " +
+const SELECT = "id, day, at, duration_min, intensity, side, sides, pain_type, pain_types, pain_type_other, irradiation, irradiation_other, symptoms, medication, " +
   "med_dose, med_qty, med_at, med_relief_score, intensity_approx, triggers_reviewed, period, sleep_hours, stress, habits, foods, foods_other, notes";
 
 type Row = Record<string, unknown>;
@@ -217,7 +218,12 @@ function parseCrise(b: Row, patch: boolean): Parsed {
     cols.sides = JSON.stringify(regioes);
     cols.side = regioes[0] ?? null;
   }
-  if ("pain_type" in cols && cols.pain_type !== "outro") cols.pain_type_other = null;
+  if (has("pain_types") || has("pain_type")) {
+    const tipos: string[] = has("pain_types") ? JSON.parse(String(cols.pain_types)) : cols.pain_type ? [String(cols.pain_type)] : [];
+    cols.pain_types = JSON.stringify(tipos);
+    cols.pain_type = tipos[0] ?? null;
+    if (!tipos.includes("outro")) cols.pain_type_other = null;
+  }
   if ("irradiation" in cols && !JSON.parse(String(cols.irradiation)).includes("outro")) cols.irradiation_other = null;
   return { ok: true, cols };
 }

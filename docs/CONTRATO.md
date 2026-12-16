@@ -13,8 +13,9 @@ Todos opcionais, exceto `day` e `at`. Listas são arrays de ids (strings) abaixo
 | intensity | 0–10 ou null | 0-3 leve, 4-6 moderada, 7-10 forte |
 | side | string ou null | esquerdo, direito, ambos, frontal, topo, nuca |
 | sides | string[] | regiões de side, sem repetições. Esquerda e direita juntas viram ambos |
-| pain_type | string ou null | pulsatil, pressao, queimacao, pontada, outro |
-| pain_type_other | texto ≤200 ou null | descrição quando pain_type é outro |
+| pain_types | string[] | pulsatil, pressao, queimacao, pontada, outro. Pode marcar vários (latejante e queimação juntos) |
+| pain_type | string ou null | espelho do primeiro de pain_types (compatibilidade com registros antigos) |
+| pain_type_other | texto ≤200 ou null | descrição quando pain_types inclui outro |
 | irradiation | string[] | olho, ouvido, face, mandibula, dente, pescoco, ombro, outro |
 | irradiation_other | texto ≤200 ou null | descrição quando irradiation inclui outro |
 | symptoms | string[] | nausea, vomito, fotofobia, fonofobia, osmofobia, aura, tontura, desmaio, sintomas_visuais, sono_excessivo, insonia, tremores, formigamento, confusao, perda_apetite, desejos_alimentares, agitacao, congestao_nasal, dor_face |

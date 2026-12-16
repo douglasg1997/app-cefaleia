@@ -12,7 +12,7 @@ function Detalhes({ c, hoje }: { c: Crisis; hoje: boolean }) {
       {c.intensity != null && <span className="inten"><Marca intensidade={c.intensity} />{c.intensity}/10 · {intensidadeFaixa(c.intensity)}</span>}
       {c.duration_min != null ? <span>{fmtDuration(c.duration_min)}</span> : hoje && <span className="andamento">em andamento</span>}
       {c.sides.length > 0 && <span>{rotulos(LADOS, c.sides)}</span>}
-      {c.pain_type && <span>{tipoDor(c)}</span>}
+      {c.pain_types.length > 0 && <span>{tipoDor(c)}</span>}
       {c.irradiation.length > 0 && <span className="sintomas-linha">Irradiação · {irradiacao(c)}</span>}
       {c.symptoms.length > 0 && <span className="muted sintomas-linha">{rotulos(SINTOMAS,c.symptoms)}</span>}
     </span>

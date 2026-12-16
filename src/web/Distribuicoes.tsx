@@ -8,7 +8,7 @@ export function Distribuicoes({ list }: { list: Crisis[] }) {
     <div className="cols">
       <DistList title="Regiões da dor" options={LADOS} rows={distribution(list, "sides")} />
       <DistList title="Irradiação" options={IRRADIACOES} rows={distribution(list, "irradiation")} />
-      <DistList title="Tipo de dor" options={TIPOS_DOR} rows={distribution(list, "pain_type")} />
+      <DistList title="Tipo de dor" options={TIPOS_DOR} rows={distribution(list, "pain_types")} />
       <DistList title="Sintomas" options={SINTOMAS} rows={distribution(list, "symptoms")} />
     </div>
   );

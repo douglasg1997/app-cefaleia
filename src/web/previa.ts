@@ -16,6 +16,7 @@ function lerDados() {
   dados.dias ??= [];
   for (const c of dados.crises) {
     c.sides ??= c.side ? [c.side] : [];
+    c.pain_types ??= c.pain_type ? [c.pain_type] : [];
     c.pain_type_other ??= null;
     c.irradiation_other ??= null;
     c.med_dose ??= null; c.med_qty ??= null;
@@ -33,13 +34,15 @@ function adicionar(campos: Partial<Crisis>) {
   const c: Crisis = {
     id: Math.max(Date.now(), ...dados.crises.map(item => item.id + 1)),
     day: dayKey(agora), at: agora.toISOString(), duration_min: null, intensity: null,
-    side: null, sides: [], pain_type: null, pain_type_other: null, irradiation_other: null, irradiation: [], symptoms: [], medication: null,
+    side: null, sides: [], pain_type: null, pain_types: [], pain_type_other: null, irradiation_other: null, irradiation: [], symptoms: [], medication: null,
     med_dose: null, med_qty: null, med_at: null, med_relief_score: null,
     intensity_approx: null, triggers_reviewed: null, period: null, sleep_hours: null, stress: null, habits: [], foods: [],
     foods_other: null, notes: null, ...campos
   };
   c.sides = normalizarRegioes(campos.sides ?? (c.side ? [c.side] : []));
   c.side = c.sides[0] ?? null;
+  c.pain_types = [...new Set(campos.pain_types ?? (c.pain_type ? [c.pain_type] : []))];
+  c.pain_type = c.pain_types[0] ?? null;
   dados.crises.unshift(c);
   return c;
 }
@@ -99,7 +102,11 @@ export function consultar(path: string, method: string, body: unknown) {
         c.sides = normalizarRegioes(patch.sides ?? (c.side ? [c.side] : []));
         c.side = c.sides[0] ?? null;
       }
-      if (c.pain_type !== "outro") c.pain_type_other = null;
+      if (patch.pain_types || "pain_type" in patch) {
+        c.pain_types = [...new Set(patch.pain_types ?? (c.pain_type ? [c.pain_type] : []))];
+        c.pain_type = c.pain_types[0] ?? null;
+      }
+      if (!c.pain_types.includes("outro")) c.pain_type_other = null;
       if (!c.irradiation.includes("outro")) c.irradiation_other = null;
       resposta = c;
     }

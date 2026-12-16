@@ -20,8 +20,9 @@ const LEGADO: Record<string, string> = { glutamato: "Glutamato" };
 export const rotulo = (lista: Opcao[], id: string | null | undefined): string => lista.find((x) => x.id === id)?.label ?? (id ? LEGADO[id] : undefined) ?? id ?? "";
 export const rotulos = (lista: Opcao[], ids: string[]): string => ids.map((i) => rotulo(lista, i)).join(", ");
 
-export const tipoDor = (c: Crisis) => c.pain_type === "outro" && c.pain_type_other?.trim()
-  ? c.pain_type_other.trim() : rotulo(TIPOS_DOR, c.pain_type);
+export const tipoDor = (c: Crisis) => c.pain_types.map(id =>
+  id === "outro" && c.pain_type_other?.trim() ? c.pain_type_other.trim() : rotulo(TIPOS_DOR, id)
+).join(", ");
 export const irradiacao = (c: Crisis) => c.irradiation.map(id =>
   id === "outro" && c.irradiation_other?.trim() ? c.irradiation_other.trim() : rotulo(IRRADIACOES, id)
 ).join(", ");
