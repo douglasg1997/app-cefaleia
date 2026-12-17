@@ -1,3 +1,5 @@
+import { LinhaCrise } from "./LinhaCrise";
+import { leituras } from "./linha";
 import { useEffect, useState } from "react";
 import { remedioTexto } from "./opcoes";
 import { Crisis, dayKey } from "./api";
@@ -11,6 +13,7 @@ type Props = {
   crisis: Crisis; busy: boolean;
   onEditar: (passo: number) => void;
   /** Sem argumento = a dor passou agora. */
+  onNota:(n:number)=>Promise<unknown>;
   onEncerrar: (fim?: Date) => void;
   onFaixa: (f: Faixa) => void;
   /** Texto do último remédio ("Dipirona 500 mg × 1"), se houver, para registrar em um toque. */
@@ -24,7 +27,9 @@ const FAIXAS: Faixa[] = ["leve", "moderada", "forte"];
 const ATRAS: [string, number][] = [["Há 30 min", 30], ["Há 1 h", 60], ["Há 2 h", 120]];
 
 /** Cronometro circular da crise em andamento. So o numero muda (a cada segundo); o arco avanca junto, sem loop. */
-export function Cronometro({ crisis, onEditar, onEncerrar, busy, onFaixa, ultimoRemedio, onTomei, onNova }: Props) {
+export function Cronometro({ onNota,crisis, onEditar, onEncerrar, busy, onFaixa, ultimoRemedio, onTomei, onNova }: Props) {
+  const [gravando,gravar]=useState(false);
+  const notas=leituras(crisis);
   const pulso = useTema() === "pulso";
   const [agora, setAgora] = useState(() => Date.now());
   const [fim, setFim] = useState(false);
@@ -50,7 +55,7 @@ export function Cronometro({ crisis, onEditar, onEncerrar, busy, onFaixa, ultimo
   };
   return (
     <section className="cron entra" aria-label="Crise em andamento">
-      {pulso ? <button className="comprovante" onClick={() => onEditar(0)}><Pulso mini registro/><span>{crisis.day === dayKey(new Date()) ? "Hoje," : "Ontem,"} {horaLocal(crisis.at)}<b>{crisis.intensity == null ? "Adicionar intensidade" : "Dor " + FAIXA_ROTULO[faixaDe(crisis.intensity)].toLowerCase()}</b>{crisis.intensity != null && <strong>{crisis.intensity}<small>/10</small></strong>}</span></button> : <div className="cron-anel" role="timer" aria-label={`Crise em andamento há ${Math.floor(min / 60)} horas e ${min % 60} minutos`}>
+      {pulso ? <button className="comprovante" onClick={() => onEditar(0)}><Pulso mini registro/><span>{crisis.day === dayKey(new Date()) ? "Hoje," : "Ontem,"} {horaLocal(crisis.at)}<b>{crisis.intensity == null ? "Adicionar intensidade" : (notas.length>1?"Pico · ":"Dor ") + FAIXA_ROTULO[faixaDe(crisis.intensity)].toLowerCase()}</b>{crisis.intensity != null && <strong>{crisis.intensity}<small>/10</small></strong>}</span></button> : <div className="cron-anel" role="timer" aria-label={`Crise em andamento há ${Math.floor(min / 60)} horas e ${min % 60} minutos`}>
         <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
           <circle cx="100" cy="100" r={R} fill="none" strokeWidth="10" style={{ stroke: "var(--card-2)" }} />
           <circle cx="100" cy="100" r={R} fill="none" strokeWidth="10" strokeLinecap="round" transform="rotate(-90 100 100)"
@@ -68,20 +73,27 @@ export function Cronometro({ crisis, onEditar, onEncerrar, busy, onFaixa, ultimo
         </div>
       )}
       <ul className="linhas">
-        {!pulso && lin("Intensidade", crisis.intensity == null ? "Adicionar" : FAIXA_ROTULO[faixaDe(crisis.intensity)], 0)}
+        {!pulso && lin(notas.length>1?"Pico de dor":"Intensidade", crisis.intensity == null ? "Adicionar" : FAIXA_ROTULO[faixaDe(crisis.intensity)], 0)}
         {crisis.intensity == null && (
           <li className="linha-faixa" role="group" aria-label="Como está a dor?">
             {FAIXAS.map((f) => <button key={f} type="button" className={`secondary f-${f}`} onClick={() => onFaixa(f)}>{FAIXA_ROTULO[f]}</button>)}
           </li>
         )}
         {lin("Sintomas", sint ? `${sint} marcado${sint > 1 ? "s" : ""}` : "Adicionar", 2)}
-        {lin("Medicação", med ? (crisis.med_at ? `${med} · ${horaLocal(crisis.med_at)}` : med) : "Adicionar", 4)}
+        {lin("Medicação", crisis.tracking?.doses?.length?(1+crisis.tracking.doses.length)+" tomadas":med ? (crisis.med_at ? `${med} · ${horaLocal(crisis.med_at)}` : med) : "Adicionar", 4)}
         {!med && (
           <li><button type="button" className="linha-edit tomei" onClick={onTomei}>
             <IconRemedio/><span>Tomei remédio agora</span>{ultimoRemedio && <strong>{ultimoRemedio}</strong>}
           </button></li>
         )}
       </ul>
+      <div className="v3 dor-agora">
+        <label>Dor agora{notas.length>1&&" · última nota "+notas[notas.length-1].value+"/10"}<select disabled={gravando} value="" onChange={async e=>{
+          const valor=e.target.value;if(!valor)return;
+          gravar(true);try{await onNota(+valor)}finally{gravar(false)}
+        }}><option value="">Registrar nova nota</option>{Array.from({length:11},(_,n)=><option key={n} value={n}>{n}/10</option>)}</select></label>
+        {(notas.length>0||med)&&<details><summary>Evolução da crise{notas.length>1?" · pico "+crisis.intensity+"/10":""}</summary><LinhaCrise c={crisis}/></details>}
+      </div>
       <div className="fim-acoes">
       {!fim && <button type="button" className="primary grande" disabled={busy} onClick={() => onEncerrar()}>{!pulso && <IconPausa/>}{busy ? "Encerrando..." : "A dor passou"}</button>}
       <button type="button" className="link centro" aria-expanded={fim} onClick={() => {

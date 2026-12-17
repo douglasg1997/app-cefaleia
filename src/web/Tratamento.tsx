@@ -1,3 +1,4 @@
+import { UsoResumo } from "./NovosIndicadores";
 import { IconRemedio } from "./Icons";
 import { gruposRemedio, decimal, type Periodo } from "./insights";
 import { nota, tempo, faixa } from "./formatarResumo";
@@ -24,8 +25,8 @@ function DetalhesDose({g}:{g:Dose}) {
     </div>
     {g.quantidades>0&&g.quantidades<g.total&&<p className="muted small">Quantidade informada em {g.quantidades} de {g.total} registros.</p>}
     <details><summary>Respostas individuais</summary>
-      {g.registros.map(c=><div className="ins-par" key={c.id}>
-        <span>{c.med_at?fmtDay(dayKey(new Date(c.med_at)))+" · "+fmtTime(c.med_at):fmtDay(c.day)+" · sem hora"}</span>
+      {g.registros.map((c,i)=><div className="ins-par" key={i}>
+        <span>{c.med_at?fmtDay(dayKey(new Date(c.med_at)))+" · "+fmtTime(c.med_at):fmtDay(c.day)+" · sem hora"}{c.tracking?.effects&&" · "+c.tracking.effects}</span>
         <b>{c.med_relief_score!=null?nota(c.med_relief_score):c.med_relief_kind?ALIVIO[c.med_relief_kind]:"Sem avaliação"}</b>
       </div>)}
     </details>
@@ -77,8 +78,9 @@ export function Tratamento({p,prev,diasUlt30}:{p:Periodo;prev:Periodo;diasUlt30:
         </div>
         <EficaciaRemedio e={efficacy(p.meds)} diasUlt30={diasUlt30}/>
       </div>
+      <UsoResumo p={p}/>
       <details><summary>Como calculamos</summary>
-        <p className="muted small">Contamos a data da tomada ou, sem horário, a data da crise. O diário permite um remédio por crise. O tempo médio vai do início da crise até a tomada.</p>
+        <p className="muted small">Contamos a data da tomada ou, sem horário, a data da crise. Cada tomada tem sua própria avaliação. O tempo médio vai do início da crise até a tomada.</p>
         <p className="muted small">Ajudou inclui notas de 7 a 10, em parte de 4 a 6 e não ajudou de 0 a 3. As avaliações incluem respostas por faixa. Só notas numéricas entram na média. O traço indica falta de dados.</p>
       </details>
     </section>

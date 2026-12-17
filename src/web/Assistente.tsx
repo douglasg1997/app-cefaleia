@@ -1,3 +1,7 @@
+import { Nutrientes,Horarios,limparHorarios } from "./RotinaDia";
+import { OutrasDoses, HistoricoDor } from "./LinhaCrise";
+import { pico } from "./linha";
+import { linhaValida } from "../acompanhamento";
 import { PerguntaImpacto } from "./ImpactoRotina";
 import { textoImpacto } from "./impacto";
 import { alternarRegiao } from "../regioes";
@@ -40,6 +44,7 @@ const DURACOES: [number, string][] = [[15, "15 min"], [30, "30 min"], [60, "1 h"
 const text = (s: string) => s.trim() || null;
 /** Campos enviados ao salvar (normalizados). Só os que mudam em relação à crise original vão para a API. */
 const carga = (c: Crisis): Record<string, unknown> => ({
+  tracking:c.tracking??{},nutrition:limparHorarios(c.nutrition,c.foods)??{},
   impact:c.impact??null, impact_areas:c.impact_areas??[], lost_min:c.lost_min??null,
   duration_min: c.duration_min, intensity: c.intensity, intensity_approx: c.intensity_approx, sides: c.sides, pain_types: c.pain_types, pain_type: c.pain_types[0] ?? null,
   pain_type_other: c.pain_types.includes("outro") ? text(c.pain_type_other ?? "") : null,
@@ -56,7 +61,16 @@ function Intensidade({ c, set }: { c: Crisis; set: SetFn }) {
   const v = c.intensity;
   const f = v == null ? null : faixaDe(v);
   // Nota digitada na escala: deixa de ser "aproximada" (vinda de uma faixa).
-  const nota = (n: number | null) => { set("intensity", n); set("intensity_approx", n == null ? null : 0); };
+  const nota = (n: number | null) => {
+    if(c.tracking?.pain?.length){
+      const pain=[...c.tracking.pain];
+      const i=pain.findIndex(p=>p.value===c.intensity);
+      if(n==null){if(pain.length>1)return; pain.length=0}
+      else if(i>=0){pain[i]={...pain[i],value:n,approx:false}}
+      set("tracking",{...c.tracking,pain});
+      const max=pico(pain);set("intensity",max.intensity);set("intensity_approx",max.intensity_approx);return;
+    }
+    set("intensity", n); set("intensity_approx", n == null ? null : 0); };
   const gesto = useRef<{ x: number; arrastou: boolean } | null>(null);
   const mover = (d: number) => nota(v == null ? 5 : Math.min(10, Math.max(0, v + d)));
   return (
@@ -94,7 +108,7 @@ function Intensidade({ c, set }: { c: Crisis; set: SetFn }) {
         <button type="button" className="redondo" aria-label="Aumentar intensidade" onClick={() => mover(1)}>+</button>
       </div>
       <div className="scale-labels" aria-hidden="true"><span>0 = sem dor</span><span>10 = pior dor</span></div>
-      <p className="hint solto">Marque a pior dor até agora.</p>
+      <p className="hint solto">Marque a pior dor. Para registrar uma nova nota, use “Dor agora” na crise em andamento.</p>
       <section className="tipos-dor" aria-labelledby="tipos-titulo">
         <h3 id="tipos-titulo">Tipos de dor
           <span role="status">{c.pain_types.length === 1 ? "1 marcado" : `${c.pain_types.length} marcados`}</span>
@@ -216,7 +230,7 @@ function Medicacao({ c, set }: { c: Crisis; set: SetFn }) {
   return (
     <>
       {ultimo && !tomou && <Chip on={false} onClick={() => repetir(ultimo)}>Repetir: {textoRemedio(ultimo)}</Chip>}
-      <Titulo t="Qual remédio você tomou?" />
+      <Titulo t={c.tracking?.doses?.length?"Primeira tomada":"Qual remédio você tomou?"} />
       <EscolhaOutro rotulo="Nome do remédio" opcoes={REMEDIOS} valor={c.medication} onChange={(v) => { set("medication", v); if (v && c.med_qty == null) set("med_qty", 1); }} max={200} placeholder="Nome do remédio" />
       <Titulo t="Dose" apoio="Por comprimido (ou outra medida)" />
       <EscolhaOutro rotulo="Outra dose" opcoes={DOSES} valor={c.med_dose} onChange={(v) => set("med_dose", v)} max={40} placeholder="Ex.: 600 mg ou 20 gotas" />
@@ -292,6 +306,7 @@ function Revisao({ c }: { c: Crisis }) {
     ["Tipos de dor", tipoDor(c)], ["Onde dói", rotulos(LADOS, c.sides)], ["A dor foi para", irradiacao(c)],
     ["Sintomas", rotulos(SINTOMAS, c.symptoms)], ["Duração", c.duration_min == null ? (emAndamento([c], new Date()) ? "Em andamento" : "Não informada") : fmtDuration(c.duration_min)],
     ["Impacto na rotina",textoImpacto(c)],
+    ["Outras tomadas",c.tracking?.doses?.map(d=>[d.medication,d.med_dose,d.med_at&&horaLocal(d.med_at)].filter(Boolean).join(" · ")).join(", ")??""],
     ["Remédio", [remedioTexto(c), c.med_at && horaLocal(c.med_at), c.med_relief_kind && ALIVIO[c.med_relief_kind], c.med_relief_score == null ? "" : `alívio ${c.med_relief_score}/10`].filter(Boolean).join(" · ")],
     ["Hábitos", rotulos(HABITOS, c.habits)], ["Sono", c.sleep_hours == null ? "" : `${String(c.sleep_hours).replace(".", ",")} h`], ["Estresse", c.stress == null ? "" : `${c.stress}/10`],
     ["Alimentos", [rotulos(ALIMENTOS, c.foods), c.foods.includes("outro") && c.foods_other].filter(Boolean).join(" · ")]
@@ -351,17 +366,23 @@ export function Assistente({ tomei, navegar, desfazer, crisis, passoInicial = 0,
 
   async function salvar() {
     setBusy(true); setMsg("");
+    const extras=c.tracking?.doses??[];
+    const erroMed=(msg:string)=>{setBusy(false);setMsg(msg);setPasso(PASSOS.indexOf("medicacao"));window.scrollTo(0,0)};
+    if(extras.length&&!c.medication?.trim()) return erroMed("Informe o primeiro medicamento ou remova as outras tomadas.");
+    if(!linhaValida(c.tracking??{}))return erroMed("Preencha o nome e confira as quantidades das tomadas (1 a 20).");
+    let anterior=semHora(c.at)?Date.parse(c.day+"T00:00:00"):Math.floor(Date.parse(c.at)/60000)*60000;
+    for(const hora of [c.medication?c.med_at:null,...extras.map(d=>d.med_at)]) {
+      if(!hora)continue;
+      const ms=Math.floor(Date.parse(hora)/60000)*60000;
+      if(ms<anterior||ms>Date.now())return erroMed("Confira os horários. Registre as tomadas em ordem, do início da crise até agora.");
+      anterior=ms;
+    }
     const novo = carga(c), orig = carga(crisis);
+    if(!c.medication?.trim()&&c.tracking?.effects) novo.tracking={...c.tracking,effects:""};
     const body: Record<string, unknown> = {};
     for (const k of Object.keys(novo)) if (JSON.stringify(novo[k]) !== JSON.stringify(orig[k])) body[k] = novo[k];
     if ("lost_min" in body || "impact_areas" in body) body.impact=novo.impact;
     if (c.at !== crisis.at) { body.at = c.at; body.day = dayKey(new Date(c.at)); }
-    if (novo.med_at && !semHora(c.at) && Date.parse(String(novo.med_at)) < Math.floor(Date.parse(c.at) / 60000) * 60000) {
-      setBusy(false);
-      setMsg("O horário do remédio é anterior ao início. Confira os horários.");
-      setPasso(PASSOS.indexOf("medicacao"));
-      return;
-    }
     if (c.id && Object.keys(body).length === 0) { limparRascunho(crisis); onClose(false); return; }
     try {
       if (c.id) await api(`/crises/${c.id}`, "PATCH", body);
@@ -380,8 +401,8 @@ export function Assistente({ tomei, navegar, desfazer, crisis, passoInicial = 0,
     window.scrollTo(0,0);
   };
   const corpo: Record<Passo, ReactNode> = {
-    intensidade: <Intensidade c={c} set={set} />, onde: <Onde c={c} set={set} rapido={rapido} />, sente: <Sente c={c} set={set} />, duracao: <><Duracao c={c} set={set} /><PerguntaImpacto c={c} mudar={dados=>setC(x=>({...x,...dados}))}/></>,
-    medicacao: <Medicacao c={c} set={set} />, gatilhos: <Gatilhos c={c} sex={sex} set={set} />,
+    intensidade: <><Intensidade c={c} set={set}/><HistoricoDor c={c} mudar={patch=>setC(x=>({...x,...patch}))}/></>, onde: <Onde c={c} set={set} rapido={rapido} />, sente: <Sente c={c} set={set} />, duracao: <><Duracao c={c} set={set} /><PerguntaImpacto c={c} mudar={dados=>setC(x=>({...x,...dados}))}/></>,
+    medicacao: <><Medicacao c={c} set={set}/><OutrasDoses c={c} set={v=>set("tracking",v)}/></>, gatilhos: <><Gatilhos c={c} sex={sex} set={set}/><Nutrientes n={c.nutrition??{}} foods={c.foods} mudar={v=>set("nutrition",v)}/><Horarios n={c.nutrition??{}} foods={c.foods} mudar={v=>set("nutrition",v)}/></>,
     obs: (
       <>
         <label>Anotações<textarea rows={4} maxLength={1000} value={c.notes ?? ""} onChange={(e) => set("notes", e.target.value)} /></label>

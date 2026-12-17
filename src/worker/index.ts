@@ -1,3 +1,4 @@
+import { linhaValida, planosValidos, nutricaoValida } from "../acompanhamento";
 import { normalizarRegioes, REGIOES } from "../regioes";
 import { Hono } from "hono";
 
@@ -113,9 +114,9 @@ app.use("/api/*", async (c, next) => {
 });
 
 app.get("/api/profile", async (c) => {
-  const p = await c.env.DB.prepare("SELECT email, name, sex, weight_kg, height_cm FROM users WHERE id = ?")
-    .bind(c.get("uid")).first();
-  return p ? c.json(p) : c.json({ error: "Usuário não encontrado." }, 404);
+  const p = await c.env.DB.prepare("SELECT email, name, sex, weight_kg, height_cm, plans FROM users WHERE id = ?")
+    .bind(c.get("uid")).first<Row>();
+  return p ? c.json({...p,plans:JSON.parse(String(p.plans))}) : c.json({ error: "Usuário não encontrado." }, 404);
 });
 
 app.put("/api/profile", async (c) => {
@@ -124,10 +125,11 @@ app.put("/api/profile", async (c) => {
   const height = num(b?.height_cm, 50, 260);
   const sex = b?.sex ? String(b.sex) : null;
   const name = String(b?.name ?? "").trim();
+  if (b?.plans!==undefined&&!planosValidos(b.plans)) return c.json({error:"Tratamentos inválidos."},400);
   if (weight === undefined || height === undefined || !name || (sex && !["F", "M", "O"].includes(sex)))
     return c.json({ error: "Dados de perfil inválidos." }, 400);
-  await c.env.DB.prepare("UPDATE users SET name = ?, sex = ?, weight_kg = ?, height_cm = ? WHERE id = ?")
-    .bind(name, sex, weight, height, c.get("uid")).run();
+  await c.env.DB.prepare("UPDATE users SET name = ?, sex = ?, weight_kg = ?, height_cm = ?, plans = COALESCE(?,plans) WHERE id = ?")
+    .bind(name, sex, weight, height, b?.plans?JSON.stringify(b.plans):null, c.get("uid")).run();
   return c.json({ ok: true });
 });
 
@@ -156,7 +158,7 @@ const INT_FIELDS: Record<string, [number, number]> = {
 };
 const TEXT_FIELDS: Record<string, number> = { pain_type_other: 200, irradiation_other: 200, medication: 200, med_dose: 40, foods_other: 200, notes: 1000 };
 const LIST_KEYS = Object.keys(LISTS);
-const SELECT = "id, day, at, impact, impact_areas, lost_min, duration_min, intensity, side, sides, pain_type, pain_types, pain_type_other, irradiation, irradiation_other, symptoms, medication, " +
+const SELECT = "id, day, at, tracking, nutrition, impact, impact_areas, lost_min, duration_min, intensity, side, sides, pain_type, pain_types, pain_type_other, irradiation, irradiation_other, symptoms, medication, " +
   "med_dose, med_qty, med_at, med_relief_kind, med_relief_score, intensity_approx, triggers_reviewed, period, sleep_hours, stress, habits, foods, foods_other, notes";
 
 type Row = Record<string, unknown>;
@@ -166,6 +168,11 @@ type Parsed = { ok: true; cols: Record<string, string | number | null> } | { ok:
 function parseCrise(b: Row, patch: boolean): Parsed {
   const cols: Record<string, string | number | null> = {};
   const has = (k: string) => k in b;
+  for(const [key,valid] of Object.entries({tracking:linhaValida,nutrition:nutricaoValida})) {
+    if(!has(key)) continue;
+    if(!valid(b[key])) return {ok:false,error:"Dados de acompanhamento inválidos."};
+    cols[key]=JSON.stringify(b[key]);
+  }
   for (const [k, [min, max]] of Object.entries(INT_FIELDS)) {
     if (!has(k)) { if (!patch) cols[k] = null; continue; }
     const v = b[k];
@@ -243,6 +250,7 @@ function parseCrise(b: Row, patch: boolean): Parsed {
 
 function outCrise(r: Row, keys: string[] = LIST_KEYS): Row {
   const o: Row = { ...r };
+  for(const key of ["nutrition","tracking"]) if(key in r) o[key]=JSON.parse(String(r[key]));
   for (const k of keys) {
     let a: unknown = [];
     try { a = JSON.parse(String(r[k] ?? "[]")); } catch { /* lista corrompida vira vazia */ }
@@ -329,7 +337,7 @@ app.delete("/api/crises/:id", async (c) => {
 });
 
 const DIA_LISTAS = ["habits", "foods"];
-const DIA_SELECT = "day, sleep_hours, stress, habits, foods, foods_other";
+const DIA_SELECT = "day, nutrition, sleep_hours, stress, habits, foods, foods_other";
 
 app.get("/api/dias", async (c) => {
   const f = faixa((k) => c.req.query(k));
@@ -347,6 +355,7 @@ app.put("/api/dias/:day", async (c) => {
   const b = await c.req.json().catch(() => null);
   if (typeof b !== "object" || b === null || Array.isArray(b)) return c.json({ error: "Dados do dia inválidos." }, 400);
   const body = b as Row;
+  if(body.nutrition!==undefined&&!nutricaoValida(body.nutrition)) return c.json({error:"Dados do dia inválidos."},400);
   const sleep = num(body.sleep_hours, 0, 24);
   const stress = num(body.stress, 0, 10);
   if (sleep === undefined) return c.json({ error: "Campo inválido: sleep_hours." }, 400);
@@ -367,10 +376,10 @@ app.put("/api/dias/:day", async (c) => {
     if (JSON.parse(listas.foods).includes("outro")) other = fo.slice(0, 200);
   }
   await c.env.DB.prepare(
-    `INSERT INTO dias (user_id, day, sleep_hours, stress, habits, foods, foods_other) VALUES (?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO dias (user_id, day, sleep_hours, stress, habits, foods, foods_other,nutrition) VALUES (?, ?, ?, ?, ?, ?, ?,?)
      ON CONFLICT(user_id, day) DO UPDATE SET sleep_hours = excluded.sleep_hours, stress = excluded.stress,
-       habits = excluded.habits, foods = excluded.foods, foods_other = excluded.foods_other`)
-    .bind(c.get("uid"), day, sleep, stress, listas.habits, listas.foods, other).run();
+       habits = excluded.habits, foods = excluded.foods, foods_other = excluded.foods_other, nutrition=excluded.nutrition`)
+    .bind(c.get("uid"), day, sleep, stress, listas.habits, listas.foods, other,JSON.stringify(body.nutrition??{})).run();
   const row = await c.env.DB.prepare(`SELECT ${DIA_SELECT} FROM dias WHERE user_id = ? AND day = ?`)
     .bind(c.get("uid"), day).first<Row>();
   return c.json(row ? outCrise(row, DIA_LISTAS) : { day });

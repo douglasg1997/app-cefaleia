@@ -11,7 +11,7 @@ export function useTeclado() {
       const el = dentro(e);
       if (!el) return;
       html.classList.add("kb");
-      setTimeout(() => el.scrollIntoView({ block: "center" }), 250);
+      setTimeout(() => { if(document.activeElement===el) el.scrollIntoView({ block: "center" }); }, 250);
     };
     const saiu = (e: FocusEvent) => { if (dentro(e)) html.classList.remove("kb"); };
     document.addEventListener("focusin", entrou);

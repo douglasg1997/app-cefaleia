@@ -132,3 +132,8 @@ Galeria em preview/insights.html, com 36 capturas de exemplo. A prévia interati
 ## Impacto na rotina · 2.1
 
 Etapa 2.1 publicada no GitHub Pages nos três temas. Impacto opcional após encerrar no Início ou Histórico, editável em Duração. Resumo e Relatório usam contarImpacto. Testar com node tests/backup.mjs e node tests/insights.mjs. Aplicar 0008 antes de atualizar o Worker. O PWA local dispensa migração.
+
+
+## Versão 3.0.0 · acompanhamento e relatório
+
+Etapas 2.2 a 2.5 e 3 no PWA. Dor agora adiciona notas sem apagar o pico. A primeira tomada usa os campos históricos, as demais ficam em tracking.doses. Planos ficam no Perfil, adesão no check-in. Resumo apresenta nutrição em Padrões e acompanhamento em Remédios. Relatório baixa PDF com pdf-lib local, incluindo offline. Código compartilhado em src/acompanhamento.ts. Testar com node tests/backup.mjs, node tests/insights.mjs e node tests/acompanhamento.mjs. Rodar npm run build, npm run previa e npm run build:pages nessa ordem. Migração 0009 somente para a variante com servidor, aplicar depois da 0008 antes de implantar o Worker. Cloudflare continua separada do Pages.

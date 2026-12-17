@@ -1,3 +1,4 @@
+import { linhaValida, planosValidos, nutricaoValida } from "../acompanhamento";
 import { AREAS } from "./opcoes";
 import { novaCrise, type Profile, type Crisis, type Dia } from "./api";
 import { normalizarRegioes } from "../regioes";
@@ -7,7 +8,7 @@ import type { UltimoRemedio } from "./remedio";
 export type Diario = {perfil:Profile; crises:Crisis[]; dias:Dia[]};
 export type Preferencias = {tema:Tema; animacoes:boolean; ultimoRemedio:UltimoRemedio|null};
 export type Backup = {
-  formato:"app-cefaleia"; versao:1; criado:string; demonstracao:boolean;
+  formato:"app-cefaleia"; versao:1|2; criado:string; demonstracao:boolean;
   diario:Diario; preferencias:Preferencias;
 };
 
@@ -45,12 +46,14 @@ function lista(v:unknown) {
 }
 function dia(v:unknown):Dia {
   objeto(v);
-  return {day:data(v.day),sleep_hours:numero(v.sleep_hours,0,24,false),stress:numero(v.stress,0,10),
+  exigir(v.nutrition===undefined||nutricaoValida(v.nutrition));
+  return {nutrition:v.nutrition,day:data(v.day),sleep_hours:numero(v.sleep_hours,0,24,false),stress:numero(v.stress,0,10),
     habits:lista(v.habits),foods:lista(v.foods),foods_other:opcional(v.foods_other)};
 }
 function crise(v:unknown):Crisis {
   objeto(v);
   const rotina=dia(v);
+  exigir(v.tracking===undefined||linhaValida(v.tracking));
   const impact=numero(v.impact,0,3), lost_min=numero(v.lost_min,0,4320);
   const impact_areas=lista(v.impact_areas??[]);
   exigir(impact_areas.every(id=>AREAS.some(a=>a.id===id)));
@@ -62,7 +65,7 @@ function crise(v:unknown):Crisis {
   const alivio=v.med_relief_kind??v.med_relief??null;
   exigir(alivio===null||alivio==="sim"||alivio==="parcial"||alivio==="nao");
   return {
-    ...novaCrise(rotina.day,instante(v.at)),...rotina,id,impact,impact_areas,lost_min,
+    ...novaCrise(rotina.day,instante(v.at)),...rotina,tracking:v.tracking,id,impact,impact_areas,lost_min,
     sides,side:sides[0]??null,pain_types:tipos,pain_type:tipos[0]??null,
     pain_type_other:opcional(v.pain_type_other),irradiation_other:opcional(v.irradiation_other),
     irradiation:lista(v.irradiation),symptoms:lista(v.symptoms),period:opcional(v.period),
@@ -79,7 +82,8 @@ export function validarDiario(v:unknown):Diario {
   const p=v.perfil;
   objeto(p);
   exigir(p.sex==null||["M","F","O"].includes(texto(p.sex)));
-  const perfil={name:texto(p.name),email:texto(p.email),sex:opcional(p.sex),
+  exigir(p.plans===undefined||planosValidos(p.plans));
+  const perfil={plans:p.plans,name:texto(p.name),email:texto(p.email),sex:opcional(p.sex),
     height_cm:numero(p.height_cm,50,260,false),weight_kg:numero(p.weight_kg,10,400,false)};
   exigir(Array.isArray(v.crises)&&Array.isArray(v.dias));
   const crises=v.crises.map(crise),dias=v.dias.map(dia);
@@ -94,7 +98,7 @@ export function lerBackup(json:string,demo:boolean):Backup {
   catch { throw new Error("Não foi possível ler o JSON. Use o arquivo de backup, não a planilha CSV."); }
   objeto(v);
   exigir(v.formato==="app-cefaleia" && typeof v.demonstracao==="boolean");
-  if(v.versao!==1) throw new Error("Versão de backup incompatível. Verifique se o app está atualizado.");
+  if(v.versao!==1&&v.versao!==2) throw new Error("Versão de backup incompatível. Verifique se o app está atualizado.");
   if(v.demonstracao!==demo) throw new Error("A demonstração e o diário pessoal usam backups separados.");
   const pref=v.preferencias;
   objeto(pref);
@@ -105,7 +109,7 @@ export function lerBackup(json:string,demo:boolean):Backup {
     objeto(r);
     ultimoRemedio={medication:texto(r.medication),med_dose:opcional(r.med_dose),med_qty:numero(r.med_qty,1,20)};
   }
-  return {formato:"app-cefaleia",versao:1,criado:instante(v.criado),demonstracao:demo,
+  return {formato:"app-cefaleia",versao:v.versao,criado:instante(v.criado),demonstracao:demo,
     diario:validarDiario(v.diario),preferencias:{tema,animacoes,ultimoRemedio}};
 }
 

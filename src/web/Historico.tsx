@@ -1,3 +1,4 @@
+import { tomadas } from "./linha";
 import { useEffect, useState } from "react";
 import { Crisis, novaCrise, dayKey, fmtDay, fmtTime, plural } from "./api";
 import { CheckInHistorico } from "./CheckIn";
@@ -18,7 +19,7 @@ export function Historico({ k, sel, setSel, onEditar, setFlash }: Props) {
   const [encerrada,setEncerrada]=useState<number|null>(null);
   const registro=k.list.find(c=>c.id===encerrada&&c.day===sel);
   const hoje = dayKey(k.today);
-  const extras = k.list.filter(c => c.day !== sel && (continua(c,sel,new Date()) || (c.medication && diaRemedio(c) === sel)));
+  const extras = k.list.filter(c => c.day !== sel && (continua(c,sel,new Date()) || (tomadas(c).some(d=>diaRemedio(d)===sel))));
   const temDor = extras.some(c => continua(c,sel,new Date()));
   const nova = novaCrise(sel);
   const contagem = new Map<string, number>();

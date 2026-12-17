@@ -1,3 +1,4 @@
+import type { Plano } from "../acompanhamento";
 import { Evolucao } from "./Evolucao";
 import { IconCalendario, IconPulso, IconRelogio, IconRemedio } from "./Icons";
 import type { Periodo } from "./insights";
@@ -17,7 +18,7 @@ export function Indicadores({p}:{p:Periodo}) {
   </>;
 }
 
-export function CardsResumo({p,prev}:{p:Periodo;prev:Periodo}) {
+export function CardsResumo({p,prev,plans}:{p:Periodo;prev:Periodo;plans:Plano[]}) {
   const dif=p.dor.length-prev.dor.length;
   const completo=p.preenchidos===p.dias.length&&prev.preenchidos===prev.dias.length;
   const variacao=completo&&prev.dor.length&&dif?Math.round(Math.abs(dif)*100/prev.dor.length):0;
@@ -28,6 +29,6 @@ export function CardsResumo({p,prev}:{p:Periodo;prev:Periodo}) {
     <p className="sintese-frase">{!p.preenchidos?"Sem registros de dor ou check-ins no período.":!prev.preenchidos?"Sem registros no período anterior.":mudanca+(variacao?" ("+variacao+"%)":"")+" em relação a "+faixa(prev)+"."}</p>
     {!!p.preenchidos&&!!prev.preenchidos&&(p.preenchidos<p.dias.length||prev.preenchidos<prev.dias.length)&&
       <p className="muted small">Dias preenchidos · {p.preenchidos} de {p.dias.length} agora e {prev.preenchidos} antes. Dias sem registro ficam em aberto.</p>}
-    <details><summary>Comparar períodos</summary><Evolucao p={p} prev={prev}/></details>
+    <details><summary>Comparar períodos</summary><Evolucao plans={plans} p={p} prev={prev}/></details>
   </section>;
 }

@@ -239,7 +239,7 @@ h1 { font-size:26px; }
 .ass-rodape { position:fixed; left:0; right:0; bottom:0; z-index:12; display:flex; gap:8px; align-items:center; justify-content:center; background:var(--bg); border-top:1px solid var(--line); padding:8px max(16px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)); }
 .ass-rodape .primary { flex:1; max-width:260px; min-height:56px; border-radius:28px; }
 .ass-rodape .secondary { min-height:56px; }
-html.kb .ass-rodape { position:static; }
+html.kb .ass-rodape { position:fixed; }
 
 /* intensidade */
 .inten-grande { display:flex; flex-direction:column; align-items:center; gap:6px; }

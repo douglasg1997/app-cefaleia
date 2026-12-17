@@ -1,3 +1,5 @@
+import { textoNutricao } from "./medidas";
+import { LinhaCrise } from "./LinhaCrise";
 import { textoImpacto } from "./impacto";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { IconFechar } from "./Icons";
@@ -33,6 +35,7 @@ function Rotina({item}:{item:Crisis|Dia}) {
   return <>
     {item.sleep_hours!=null&&<Campo nome="Sono" valor={decimal(item.sleep_hours)+" h"}/>}
     {item.stress!=null&&<Campo nome="Estresse" valor={item.stress+"/10"}/>}
+    <Campo nome="Rotina do dia" valor={textoNutricao(item.nutrition)}/>
     <Campo nome="Hábitos" valor={rotulos(HABITOS,item.habits)}/>
     <Campo nome="Alimentos" valor={rotulos(ALIMENTOS,item.foods.filter(f=>f!=="outro"||!item.foods_other))}/>
     <Campo nome="Outro alimento" valor={item.foods_other}/>
@@ -67,13 +70,13 @@ export function RegistroDia({dia,fechar}:{dia:DiaResumo;fechar:()=>void}) {
         <Campo nome="Tipo de dor" valor={tipoDor(c)}/>
         <Campo nome="Irradiação" valor={irradiacao(c)}/>
         <Campo nome="Sintomas" valor={rotulos(SINTOMAS,c.symptoms)}/>
-        <Remedio c={c}/>
+        {c.tracking?.pain?.length||c.tracking?.doses?.length||c.tracking?.effects?<LinhaCrise c={c}/>:<Remedio c={c}/>}
         <Campo nome="Impacto na rotina" valor={textoImpacto(c)}/>
         <Rotina item={c}/>
         <Campo nome="Anotações" valor={c.notes}/>
       </article>;
     })}
-    {dia.meds.filter(c=>!dia.dor.includes(c)).map(c=><article key={c.id}>
+    {dia.meds.filter(c=>!dia.dor.some(d=>d.id===c.id)).map((c,i)=><article key={i}>
       <strong>Remédio da crise de {fmtDay(c.day)}</strong><Remedio c={c}/>
     </article>)}
     {dia.check&&<article><strong>{dia.dor.length?"Check-in do dia":"Dia sem crise"}</strong><Rotina item={dia.check}/></article>}

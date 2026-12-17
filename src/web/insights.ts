@@ -1,3 +1,4 @@
+import { tomadas, type Tomada } from "./linha";
 import { addDays, dayKey, fmtDay, isNoTime, type Crisis, type Dia } from "./api";
 import { efficacy, mean, cards } from "./stats";
 import { rotulo, LADOS, TIPOS_DOR, SINTOMAS, IRRADIACOES } from "./opcoes";
@@ -48,7 +49,7 @@ function media(xs: (number | null | undefined)[]) {
   return mean(xs.filter((v): v is number => v != null));
 }
 function dia(key: string, check?: Dia) {
-  return { key, check, inicios: [] as Crisis[], dor: [] as Crisis[], meds: [] as Crisis[],
+  return { key, check, inicios: [] as Crisis[], dor: [] as Crisis[], meds: [] as Tomada[],
     trechos: [] as Trecho[], min: 0, semHoraMin: 0, intensidade: null as number | null,
     sono: null as number | null, estresse: null as number | null,
     habits: [] as string[], foods: [] as string[], revisado: false };
@@ -63,7 +64,7 @@ export function diario(crises: Crisis[], checks: Dia[], inicio: Date, n: number,
   const mapa = new Map(dias.map(d => [d.key,d]));
   for (const c of crises) {
     const d = mapa.get(c.day);
-    if (c.medication?.trim() || c.med_relief_score != null || c.med_relief_kind) mapa.get(diaRemedio(c))?.meds.push(c);
+    for(const dose of tomadas(c)) mapa.get(diaRemedio(dose))?.meds.push(dose);
     d?.inicios.push(c);
     d?.dor.push(c);
     const ini = new Date(c.at);

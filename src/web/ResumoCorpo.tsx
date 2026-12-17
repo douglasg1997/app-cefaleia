@@ -1,3 +1,5 @@
+import { ExportarPDF } from "./ExportarPDF";
+import { UsoResumo,RotinaResumo,PlanosResumo } from "./NovosIndicadores";
 import { ResumoImpacto } from "./ImpactoRotina";
 import { IconDownload, IconPerfil, IconLivro, IconPulso, IconLocal, IconRemedio, IconPrato, IconEditar } from "./Icons";
 import { bmi, fmtDay, fmtTime, type Profile } from "./api";
@@ -19,15 +21,17 @@ export function ResumoCorpo({p,prev,aba,diasUlt30,perfil}:Props) {
   const fim=p.dias[p.dias.length-1].key;
   const checks=p.dias.flatMap(d=>d.check?[d.check]:[]);
   const notas=p.list.filter(c=>c.notes?.trim());
-  const cabecalho=<CardsResumo p={p} prev={prev}/>;
+  const plans=perfil?.plans??[];
+  const acompanhamento=<PlanosResumo plans={plans} p={p} prev={prev}/>;
+  const cabecalho=<CardsResumo p={p} prev={prev} plans={plans}/>;
   if(aba===0) return <>
     {cabecalho}
     <div className="visao-dupla"><CalendarioDor p={p}/><SobreCrises p={p}/></div>
     <ResumoImpacto list={p.list}/>
   </>;
   const aviso=p.total<POUCOS_DADOS&&<p className="nota">Poucos registros de crise. Evite tirar conclusões.</p>;
-  if(aba===1) return <>{aviso}<Padroes p={p}/></>;
-  if(aba===2) return <>{aviso}<Tratamento p={p} prev={prev} diasUlt30={diasUlt30}/></>;
+  if(aba===1) return <>{aviso}<RotinaResumo p={p}/><Padroes p={p}/></>;
+  if(aba===2) return <>{aviso}{acompanhamento}<Tratamento p={p} prev={prev} diasUlt30={diasUlt30}/></>;
   function frequencias(campo:"habits"|"foods") {
     const {linhas,com,sem}=comparar(p,campo);
     if(!linhas.length) return <p>Sem {campo==="foods"?"alimentos":"hábitos"} registrados.</p>;
@@ -39,6 +43,7 @@ export function ResumoCorpo({p,prev,aba,diasUlt30,perfil}:Props) {
     <section className="perfil-resumo">
       <h3><IconPerfil/>Para a consulta</h3>
       <strong>{fmtDay(p.dias[0].key)} a {fmtDay(fim)}</strong>
+      <ExportarPDF p={p} prev={prev} perfil={perfil}/>
       {perfil&&<div className="info">
         {perfil.name&&<span>{perfil.name}</span>}
         {perfil.sex&&<span>{perfil.sex==="M"?"Masculino":perfil.sex==="F"?"Feminino":"Outro"}</span>}
@@ -69,9 +74,10 @@ export function ResumoCorpo({p,prev,aba,diasUlt30,perfil}:Props) {
       <Distribuicoes list={p.list} compacto/>
     </section>
     <ResumoImpacto list={p.list} relatorio/>
-    <section><h3><IconRemedio/>Medicamentos e alívio</h3><Medicamentos p={p} compacto/>
+    <section><h3><IconRemedio/>Medicamentos e alívio</h3><UsoResumo p={p}/><Medicamentos p={p} compacto/>
       {!!p.meds.length&&<p>O alívio médio usa as notas numéricas. As avaliações também incluem respostas por faixa.</p>}
     </section>
+    {acompanhamento}<RotinaResumo p={p}/>
     <section><h3><IconPrato/>Rotina e alimentação</h3>
       <p>Sono médio <b>{p.avgSleep==null?"—":decimal(p.avgSleep)+" h"}</b> · Estresse médio <b>{nota(p.avgStress)}</b></p>
       <p>Dias com cada item marcado entre os dias com a lista preenchida. As marcações não confirmam causas.</p>

@@ -1,3 +1,5 @@
+import { Planos } from "./RotinaDia";
+import { planosValidos } from "../acompanhamento";
 import { useEffect, useState } from "react";
 import { api, bmi, bmiClass, Profile } from "./api";
 import { IconPerfil, IconCheck } from "./Icons";
@@ -18,6 +20,7 @@ export function ProfilePage({ onLogout, restaurado }: { onLogout: () => void; re
   const v = p.weight_kg && p.height_cm ? bmi(p.weight_kg, p.height_cm) : null;
   async function save(e: React.FormEvent) {
     e.preventDefault(); setMsg("");
+    if(!planosValidos(p?.plans??[])){setMsg("Confira o nome e as datas do tratamento.");return}
     try { await api("/profile", "PUT", p); alterar(false); setMsg("Salvo."); } catch (x) { setMsg((x as Error).message); }
   }
   const numVal = (s: string) => (s === "" ? null : Number(s));
@@ -32,7 +35,7 @@ export function ProfilePage({ onLogout, restaurado }: { onLogout: () => void; re
       {import.meta.env.MODE==="pages"&&<p className="nota">O diário fica apenas neste navegador. Limpar os dados do site pode apagar seus registros.</p>}
       <form className="card cadastro" onChange={()=>{alterar(true);setMsg("")}} onSubmit={save}>
         <div className="identidade"><span><IconPerfil/></span><div><h3>{p.name || "Meu perfil"}</h3><p className="muted">{p.email}</p></div></div>
-        <label>Nome<input required value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} /></label>
+        <label>Nome<input required={import.meta.env.MODE!=="pages"&&import.meta.env.MODE!=="previa"} value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} /></label>
         <label>Sexo<span className="hint">Usado para mostrar opções como menstruação.</span>
           <select value={p.sex ?? ""} onChange={(e) => setP({ ...p, sex: e.target.value || null })}>
             <option value="">Não informar</option><option value="F">Feminino</option><option value="M">Masculino</option><option value="O">Outro</option>
@@ -43,6 +46,7 @@ export function ProfilePage({ onLogout, restaurado }: { onLogout: () => void; re
           <label>Altura (cm)<input type="number" inputMode="decimal" step="0.1" min={50} max={260} value={p.height_cm ?? ""} onChange={(e) => setP({ ...p, height_cm: numVal(e.target.value) })} /></label>
         </div>
         <div className="imc">IMC: <strong>{v ? v.toFixed(1).replace(".", ",") : "—"}</strong>{v && <span> · {bmiClass(v)}</span>}</div>
+        <Planos value={p.plans??[]} mudar={plans=>{setP({...p,plans});alterar(true);setMsg("")}}/>
         {msg && <p className="muted" role="status">{msg}</p>}
         <button className="primary"><IconCheck/>Salvar perfil</button>
       </form>

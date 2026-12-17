@@ -1,3 +1,4 @@
+import { novaNota } from "./linha";
 import { ImpactoSalvo } from "./ImpactoRotina";
 import { useEffect, useState } from "react";
 import { addDays, api, Crisis, dayKey, fmtDuration, fmtTime, Profile } from "./api";
@@ -131,7 +132,7 @@ export function Inicio({ desfazerInicio, k, folha, perfil, onSheet, onOntem, onA
           <p>{fmtTime(salvo.at)}{salvo.intensity != null && ` · Dor ${FAIXA_ROTULO[faixaDe(salvo.intensity)].toLowerCase()} ${salvo.intensity}/10`}{salvo.duration_min != null && ` · ${fmtDuration(salvo.duration_min)}`}</p>
           <ImpactoSalvo c={salvo} recarregar={k.load} salvo={setSalvo} erro={setFlash}/>
           {salvo.medication && !salvo.med_relief_kind && salvo.med_relief_score == null && <>
-            <p className="alivio-pergunta">Quanto o remédio ajudou?</p>
+            <p className="alivio-pergunta">Quanto {salvo.medication} ajudou na primeira tomada?</p>
             <div className="alivio-linha">
               {(Object.keys(ALIVIO) as (keyof typeof ALIVIO)[]).map(v => <button key={v} type="button" className="secondary" onClick={() => aliviar(v)}>{ALIVIO[v]}</button>)}
             </div>
@@ -149,7 +150,7 @@ export function Inicio({ desfazerInicio, k, folha, perfil, onSheet, onOntem, onA
       )}
 
       {andamento ? (
-        <Cronometro crisis={andamento} busy={enc} onEditar={(p) => onAssistente(andamento, p)} onEncerrar={encerrar} onFaixa={(f) => void faixa(andamento, f)} ultimoRemedio={ultimoRemedio ? textoRemedio(ultimoRemedio) : null} onTomei={() => void tomeiAgora(andamento)} onNova={registrarAgora} />
+        <Cronometro onNota={n=>atualizar(andamento,novaNota(andamento,n),"Nota registrada")} crisis={andamento} busy={enc} onEditar={(p) => onAssistente(andamento, p)} onEncerrar={encerrar} onFaixa={(f) => void faixa(andamento, f)} ultimoRemedio={ultimoRemedio ? textoRemedio(ultimoRemedio) : null} onTomei={() => void tomeiAgora(andamento)} onNova={registrarAgora} />
       ) : (
         <div className="entra">
           <button type="button" className={salvo ? "secondary wide nova-crise" : "big"} disabled={busy} onClick={registrarAgora}>

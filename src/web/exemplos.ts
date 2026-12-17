@@ -22,7 +22,7 @@ export function preencherExemplos(dados:{crises:Crisis[];dias:Dia[]}, adicionar:
     const j=inicios.indexOf(i);
     if(j<0) {
       dados.dias.push({
-        day,sleep_hours:[7,8,6.5,7.5,8.5,6,7][i%7],stress:2+i%5,
+        day,nutrition:{water:1500+i%4*250,caffeine:i%3,gap:"Mais de 3 até 5 h"},sleep_hours:[7,8,6.5,7.5,8.5,6,7][i%7],stress:2+i%5,
         habits:[["tela"],["exercicio"],["clima"],["tela","pouca_agua"],[],["sono_ruim"]][i%6],
         foods:[["cafe","leite"],["queijo"],["chocolate","cafe"],["citricos"],["cafe"]][i%5],
         foods_other:null
@@ -38,6 +38,9 @@ export function preencherExemplos(dados:{crises:Crisis[];dias:Dia[]}, adicionar:
       j===4?"Precisei interromper o trabalho e descansar.":j===9?"Fiquei em um quarto escuro.":null;
     adicionar({
       day,at:data.toISOString(),duration_min:virou?600:[90,135,60,45,210,120,105][j%7],
+      nutrition:{water:750+j%4*250,caffeine:j%4,gap:j%2?"Mais de 5 até 8 h":"Até 3 h",times:{cafe:"Manhã"}},
+      tracking:virou&&medicado?{pain:[{at:data.toISOString(),value:intensidades[j],approx:false},{at:new Date(+data+18000000).toISOString(),value:3,approx:false}],
+        doses:[{medication:"Exemplo B",med_dose:null,med_qty:1,med_relief_kind:"parcial",med_at:new Date(+data+14400000).toISOString(),med_relief_score:null,effects:""}]}:{},
       impact:forte?3:j%2?2:j%4===0?1:0,
       impact_areas:forte?["trabalho","falta","repouso"]:j%2?["casa","social"]:[],
       lost_min:forte?60:j%2?30:null,

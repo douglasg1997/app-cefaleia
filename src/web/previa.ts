@@ -80,7 +80,7 @@ export function consultar(path: string, method: string, body: unknown) {
     } else {
       const b = (body ?? {}) as Partial<Dia>;
       const novo: Dia = {
-        day, sleep_hours: b.sleep_hours ?? null, stress: b.stress ?? null,
+        day, nutrition:b.nutrition, sleep_hours: b.sleep_hours ?? null, stress: b.stress ?? null,
         habits: b.habits ?? [], foods: b.foods ?? [],
         foods_other: (b.foods ?? []).includes("outro") ? b.foods_other ?? null : null
       };

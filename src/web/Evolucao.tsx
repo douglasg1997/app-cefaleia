@@ -1,3 +1,4 @@
+import type { Plano } from "../acompanhamento";
 import { useState } from "react";
 import { IconResumo } from "./Icons";
 import { curta, decimal, resumo, type DiaResumo, type Periodo } from "./insights";
@@ -17,7 +18,7 @@ const metricas = ["Dias com dor","Crises iniciadas","Intensidade média","Tempo 
 function valor(p:Periodo,i:number) {
   return [p.dor.length,p.total,p.avgIntensity,p.minutos,p.daysWithMedication][i];
 }
-export function Evolucao({p,prev}:{p:Periodo;prev:Periodo}) {
+export function Evolucao({p,prev,plans}:{p:Periodo;prev:Periodo;plans:Plano[]}) {
   const [i,set] = useState(0);
   const n=p.dias.length;
   const bloco=n<=14?1:n<=42?7:15;
@@ -45,6 +46,7 @@ export function Evolucao({p,prev}:{p:Periodo;prev:Periodo}) {
         <small>{datas(r.dias,true)}</small>
         <strong>{formato(v)}</strong>
         <div className="meter" aria-hidden="true"><i style={{width:100*(v??0)/max+"%"}}/></div>
+        {plans.flatMap(t=>[["Início",t.start],["Fim",t.end]].filter(([,d])=>d>=r.dias[0].key&&d<=r.dias[r.dias.length-1].key).map(([tipo,d],k)=><small className="marco" key={t.name+d+k}>◆ {fmtDay(d)} · {tipo} · {t.name}</small>))}
       </div>;
     })}
     <p className="muted small">{n===1?"Comparação com o dia anterior.":"Comparamos os "+n+" dias escolhidos com os "+n+" dias imediatamente anteriores."}

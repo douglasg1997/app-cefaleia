@@ -1,0 +1,38 @@
+.v3,.linha-crise {width:100%;min-width:0;text-align:left;overflow-wrap:anywhere;line-height:1.4}
+.v3 :is(input,select,button,summary),details.v3>summary {min-height:48px}
+.v3 :is(input:not([type=checkbox]),select) {display:block;width:100%;max-width:100%;min-width:0;font:inherit;font-size:16px;border-radius:14px;padding:10px;background:var(--bg);color:var(--fg);border:1px solid var(--borda)}
+.v3 label {display:grid;gap:6px;min-width:0;font-weight:550;font-size:15px;margin:10px 0}
+.v3 .pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr));gap:8px}
+.v3 .pair label {margin:0}
+.v3 :is(summary,strong),details.v3>summary {font-size:16px;font-weight:650;color:var(--accent);text-align:left}
+.v3 summary,details.v3>summary {padding:13px 0;cursor:pointer}
+.v3 :is(small,p) {color:var(--muted)}
+.v3 small {display:block;font-size:14px}
+.v3 .chips {display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.v3 .chip,.v3 button {font-size:15px}
+.v3 .secondary,.v3 .primary {display:flex;justify-content:center;align-items:center;gap:8px;padding:10px 12px}
+.v3 .ico {width:22px;height:22px;flex:none}
+.v3.planos h3 {display:flex;align-items:center;gap:8px}
+.v3.planos,.v3.extras,.v3.exportar {display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin-top:8px}
+.v3.planos details,.v3.extras details,.v3.horarios>div {padding:4px 12px;border:1px solid var(--borda);border-radius:16px;background:var(--card-2);margin-bottom:8px}
+.v3.planos details[open],.v3.extras details[open],.v3.horarios>div {padding-bottom:12px}
+.v3.horarios>div {padding-top:14px}
+.v3.exportar label {display:flex;align-items:center;gap:12px;min-height:48px}
+.v3.exportar input[type=checkbox] {width:22px;height:22px;min-height:0;accent-color:var(--accent)}
+.v3.exportar .primary {font-size:17px}
+.v3.adesao,.v3.nutrientes,.v3.horarios,.v3.planos,.v3.dor-agora {border-top:1px solid var(--borda);padding-top:8px;margin-top:10px}
+.v3.dor-agora {margin-bottom:12px}
+.v3 .agua {display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:12px}
+.v3 .agua button {padding:6px;font-size:14px}
+.linha-crise {margin:10px 0;font-size:15px}
+.linha-crise>div {display:grid;grid-template-columns:65px minmax(0,1fr);gap:12px;align-items:start;padding:9px 0}
+.linha-crise time {color:var(--accent);font-weight:650;font-variant-numeric:tabular-nums}
+.linha-crise span {border-left:2px solid var(--borda);padding-left:12px}
+.linha-crise i {display:block;border-radius:10px;background:var(--accent);height:5px;margin-top:6px}
+.ins .novas {table-layout:fixed;overflow-wrap:anywhere}
+.ins .novas tr>:first-child {width:40%}
+.ins .novas tr>:not(:first-child) {width:30%;white-space:normal;text-align:center}
+.ins .marco {grid-column:1/-1;color:var(--accent);overflow-wrap:anywhere}
+.ins .subgrupo {overflow-wrap:anywhere}
+@media(max-width:370px){.ins .novas :is(td,th){font-size:13px;padding:8px 3px}}
+@media(min-width:800px){.v3.dor-agora {max-width:540px;margin:16px auto}.v3 .agua {max-width:400px}}

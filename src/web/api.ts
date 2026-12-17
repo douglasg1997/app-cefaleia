@@ -1,7 +1,9 @@
 import { apagarLocal, gravarLocal, lerLocal } from "./store";
 
-export type Profile = { email: string; name: string; sex: string | null; weight_kg: number | null; height_cm: number | null };
+import type { Plano,Linha,Nutricao } from "../acompanhamento";
+export type Profile = { plans?:Plano[]; email: string; name: string; sex: string | null; weight_kg: number | null; height_cm: number | null };
 export type Crisis = {
+  tracking?:Linha; nutrition?:Nutricao;
   id: number; day: string; at: string;
   duration_min: number | null; intensity: number | null;
   impact: number | null; impact_areas: string[]; lost_min: number | null;
@@ -21,7 +23,7 @@ export type Crisis = {
   notes: string | null;
 };
 /** Check-in de um dia (com ou sem crise): base de comparação para os gatilhos. */
-export type Dia = { day: string; sleep_hours: number | null; stress: number | null; habits: string[]; foods: string[]; foods_other: string | null };
+export type Dia = { nutrition?:Nutricao; day: string; sleep_hours: number | null; stress: number | null; habits: string[]; foods: string[]; foods_other: string | null };
 export type CrisisInput = Partial<Omit<Crisis, "id">> & { day: string; at: string };
 
 const KEY = "token";

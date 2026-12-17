@@ -45,7 +45,7 @@ export function BackupPerfil({perfil,alterado,revisar}:{perfil:Profile;alterado:
     try {
       const {diario}=lerAtual(perfil);
       const criado=new Date().toISOString();
-      const arquivo:Backup={formato:"app-cefaleia",versao:1,criado,demonstracao:demo,diario,
+      const arquivo:Backup={formato:"app-cefaleia",versao:2,criado,demonstracao:demo,diario,
         preferencias:{tema:lerTema(),animacoes:lerAnimacoes(),ultimoRemedio:lerUltimoRemedio()}};
       const json=JSON.stringify(arquivo);
       lerBackup(json,demo);
@@ -66,7 +66,7 @@ export function BackupPerfil({perfil,alterado,revisar}:{perfil:Profile;alterado:
       if(file.size>20*1024*1024) throw new Error("O arquivo ultrapassa 20 MB.");
       const arquivo=lerBackup(await file.text(),demo);
       const plano=preparar(arquivo,perfil);
-      const vazio=!plano.diario.crises.length&&!plano.diario.dias.length&&!perfil.name;
+      const vazio=!plano.diario.crises.length&&!plano.diario.dias.length&&!perfil.name&&!perfil.plans?.length;
       setPerfil(vazio);setTema(vazio);
       planejar(plano);
     } catch(e){falha(e instanceof Error?e.message:"Não foi possível abrir este arquivo.");}
@@ -96,7 +96,7 @@ export function BackupPerfil({perfil,alterado,revisar}:{perfil:Profile;alterado:
 
   return <section className="card manutencao backup">
     <h3><IconDownload/>Backup e restauração</h3>
-    <p>Salve o diário completo para usar neste ou em outro aparelho. Inclui crises, check-ins, perfil e preferências. Rascunhos ficam de fora.</p>
+    <p>Salve o diário completo para usar neste ou em outro aparelho. Inclui crises, tomadas, check-ins, perfil, tratamentos e preferências. Rascunhos ficam de fora.</p>
     <div className="estado-perfil"><span>Último arquivo gerado</span><b>{ultimo?quando(ultimo):"Ainda nenhum"}</b></div>
     <p className="muted small">{demo?"Simulação · arquivos exclusivos da prévia. ":""}O JSON contém dados de saúde sem criptografia. Guarde em local privado. O app não envia o arquivo a um servidor.</p>
     {alterado&&<p role="status">Salve as mudanças do perfil antes de continuar.</p>}
@@ -113,7 +113,7 @@ export function BackupPerfil({perfil,alterado,revisar}:{perfil:Profile;alterado:
       <div className="estado-perfil">Novas crises<b>{plano.crises.length}</b></div>
       <div className="estado-perfil">Novos check-ins<b>{plano.dias.length}</b></div>
       <p>{plano.repetidos} repetidos · {plano.conflitos} conflitos. Os registros atuais serão mantidos.</p>
-      <label><input type="checkbox" checked={usarPerfil} onChange={e=>setPerfil(e.target.checked)}/>Usar o perfil do arquivo</label>
+      <label><input type="checkbox" checked={usarPerfil} onChange={e=>setPerfil(e.target.checked)}/>Substituir perfil e tratamentos pelos do arquivo ({plano.arquivo.diario.perfil.plans?.length??0} tratamentos)</label>
       <label><input type="checkbox" checked={usarTema} onChange={e=>setTema(e.target.checked)}/>Usar tema, animações e último remédio do arquivo</label>
       {!plano.crises.length&&!plano.dias.length&&<p>Nenhum registro novo para adicionar.</p>}
       <button className="primary" disabled={alterado||!(plano.crises.length||plano.dias.length||usarPerfil||usarTema)} onClick={restaurar}><IconCheck/>Confirmar restauração</button>

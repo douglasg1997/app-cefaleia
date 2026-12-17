@@ -45,3 +45,8 @@ No PWA, Perfil exibe Atualizações e Backup e restauração nos três temas. Um
 ## Impacto na rotina · 2.1
 
 Nos três temas, o encerramento salva a crise antes da pergunta opcional. Cada toque após encerrar salva automaticamente. Em Duração, usar o botão Salvar da edição. Moderado e alto revelam atividades de múltipla escolha, repouso e tempo perdido. Trabalho revela a confirmação de falta. A visão geral e o relatório mostram quatro indicadores e a cobertura.
+
+
+## Versão 3.0.0 · acompanhamento e relatório
+
+O início continua em um toque. Em andamento, Dor agora salva uma nota e Evolução da crise abre a linha do tempo. Medicação permite acrescentar outras tomadas. No Perfil, Meu tratamento usa o mesmo Salvar perfil. Histórico permite abrir o check-in em dias com ou sem dor. Água, refeições, cafeína e horário dos alimentos são opcionais. Padrões mostra médias com bases, Remédios separa acompanhamento de resgate. Relatório gera PDF A4 local, com nome, dados de perfil e notas livres das crises desmarcados por padrão. Os demais campos livres podem conter informações pessoais. A prévia usa dados fictícios.

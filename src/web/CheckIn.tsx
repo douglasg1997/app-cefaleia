@@ -1,3 +1,4 @@
+import { Adesao,Nutrientes,Horarios,limparHorarios } from "./RotinaDia";
 import { useState } from "react";
 import { useDias } from "./useDias";
 import { Pergunta } from "./Pergunta";
@@ -16,9 +17,10 @@ type Props = {
   salvar: Salvar; onOntemSim: () => void; setFlash: (s: string) => void;
 };
 const SONO = [4, 5, 6, 7, 8, 9];
-const temInfo = (d?: Dia) => !!d && (d.sleep_hours != null || d.stress != null || d.habits.length > 0 || d.foods.length > 0);
+
 
 function Detalhes({ dia, hoje, onSalvo, salvar }: { dia: Dia; hoje: string; onSalvo: () => void; salvar: Salvar }) {
+  const [n,setN]=useState(dia.nutrition??{});
   const [sono, setSono] = useState<number | null>(dia.sleep_hours);
   const [estresse, setEstresse] = useState<number | null>(dia.stress);
   const [habitos, setHabitos] = useState<string[]>(dia.habits);
@@ -28,6 +30,7 @@ function Detalhes({ dia, hoje, onSalvo, salvar }: { dia: Dia; hoje: string; onSa
   return (
     <div className="checkin-form">
       <Titulo t={`Check-in de ${dia.day === hoje ? "hoje" : fmtDay(dia.day)}`} />
+      <Adesao day={dia.day} value={n.adherence} mudar={adherence=>setN({...n,adherence})}/>
       <Titulo t="Sono" apoio="Horas dormidas na noite anterior" />
       <div className="chips">{SONO.map((h) => <Chip key={h} on={sono === h} onClick={() => setSono(sono === h ? null : h)}>{h === 9 ? "9 h ou mais" : `${h} h`}</Chip>)}</div>
       <Titulo t="Estresse" apoio="Nas 24 h do dia, de 0 a 10" />
@@ -36,10 +39,12 @@ function Detalhes({ dia, hoje, onSalvo, salvar }: { dia: Dia; hoje: string; onSa
         <ChipsMulti icones options={HABITOS} value={habitos} onChange={setHabitos} />
         <ChipsMulti icones options={ALIMENTOS.filter((a) => a.id !== "outro")} value={alimentos} onChange={setAlimentos} />
       </details>
+      <Nutrientes n={n} foods={alimentos} mudar={setN}/>
+      <Horarios n={n} foods={alimentos} mudar={setN}/>
       {erro && <p className="err" role="alert">Não foi possível salvar. Tente de novo.</p>}
       <button type="button" className="primary" disabled={busy} onClick={async () => {
         setBusy(true);
-        const ok = await salvar(dia.day, { sleep_hours: sono, stress: estresse, habits: habitos, foods: alimentos, foods_other: dia.foods_other });
+        const ok = await salvar(dia.day, { nutrition:limparHorarios(n,alimentos),sleep_hours: sono, stress: estresse, habits: habitos, foods: alimentos, foods_other: dia.foods_other });
         setBusy(false); setErro(!ok); if (ok) onSalvo();
       }}>{busy ? "Salvando..." : "Salvar check-in"}</button>
     </div>
@@ -52,8 +57,7 @@ export function CheckIn({ dias, hoje, ontem, criseHoje, criseOntem, salvar, onOn
   const diaHoje = dias.find((d) => d.day === hoje), diaOntem = dias.find((d) => d.day === ontem);
   const perguntarOntem = !criseOntem && !diaOntem;
   const marcar = async (day: string, msg: string) => { if (await salvar(day)) { setFlash(msg); return true; } setFlash("Não foi possível salvar o check-in."); return false; };
-  const detalhe = aberto ? (aberto === ontem ? diaOntem : diaHoje) : undefined;
-  if (!perguntarOntem && criseHoje && !detalhe) return null;
+  const detalhe = aberto ? (aberto === ontem ? diaOntem : diaHoje??vazio(hoje)) : undefined;
   return (
     <details className="card checkin" open={!!detalhe || perguntarOntem}>
       <summary>Check-in diário</summary>
@@ -66,27 +70,30 @@ export function CheckIn({ dias, hoje, ontem, criseHoje, criseOntem, salvar, onOn
           </div>
         </div>
       )}
+      {criseHoje&&aberto!==hoje&&<button type="button" className="secondary wide" onClick={()=>setAberto(hoje)}>{diaHoje?"Editar check-in":"Registrar rotina de hoje"}</button>}
       {!criseHoje && (diaHoje
-        ? <p className="checkin-ok"><IconCheck /> Hoje: sem crise{!temInfo(diaHoje) && aberto !== hoje && <button type="button" className="link" onClick={() => setAberto(hoje)}>Acrescentar sono e estresse</button>}</p>
+        ? <p className="checkin-ok"><IconCheck /> Hoje: sem crise{aberto !== hoje && <button type="button" className="link" onClick={() => setAberto(hoje)}>Registrar rotina e tratamento</button>}</p>
         : <button type="button" className="secondary wide" onClick={async () => { if (await marcar(hoje, "Hoje: sem crise")) setAberto(hoje); }}>Hoje foi sem crise</button>)}
       {detalhe && <Detalhes key={detalhe.day} dia={detalhe} hoje={hoje} salvar={salvar} onSalvo={() => { setAberto(null); setFlash("Check-in salvo"); }} />}
     </details>
   );
 }
 
+const vazio=(day:string):Dia=>({day,foods:[],habits:[],foods_other:null,stress:null,sleep_hours:null});
 export function CheckInHistorico({ day, hoje, temCrise, setFlash }: {
   day: string; hoje: string; temCrise: boolean; setFlash: (msg: string) => void;
 }) {
   const { dias, ok, salvar, remover } = useDias(new Date(), day);
   const [editar, setEditar] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
-  const dia = dias[0];
-  if (!ok || !dia) return null;
+  const existe=dias.find(d=>d.day===day);
+  const dia = existe??vazio(day);
+  if (!ok || day>hoje) return null;
   return <section className="card checkin historico-dia">
-    <strong>{temCrise ? "Check-in do dia" : "Dia sem crise"}</strong>
-    <button type="button" className="secondary" onClick={() => setEditar(!editar)}>{editar ? "Cancelar edição" : "Editar check-in"}</button>
-    {editar && <Detalhes dia={dia} hoje={hoje} salvar={salvar} onSalvo={() => { setEditar(false); setFlash("Check-in salvo"); }}/>}
-    <button type="button" className="link" onClick={() => setConfirmar(true)}>Desfazer check-in</button>
+    <strong>{temCrise ? "Check-in do dia" : existe?"Dia sem crise":"Confirmar dia sem crise"}</strong>
+    <button type="button" className="secondary" onClick={() => setEditar(!editar)}>{editar ? "Cancelar edição" : existe?"Editar check-in":"Fazer check-in"}</button>
+    {editar && <Detalhes key={day} dia={dia} hoje={hoje} salvar={salvar} onSalvo={() => { setEditar(false); setFlash("Check-in salvo"); }}/>}
+    {existe&&<button type="button" className="link" onClick={()=>setConfirmar(true)}>Desfazer check-in</button>}
     {confirmar && <Pergunta texto="Apagar o check-in e os detalhes deste dia?" sim="Apagar check-in" nao="Cancelar" perigo
       onNao={() => setConfirmar(false)} onSim={async () => {
         setConfirmar(false);

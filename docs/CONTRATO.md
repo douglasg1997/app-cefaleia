@@ -92,3 +92,12 @@ A restauração importa somente novos registros. Conflitos de ID ou dia ficam co
 ## Impacto na rotina · 2.1
 
 Migração 0008_impacto.sql. Em crises, impact é inteiro opcional de 0 (nenhum) a 3 (alto), com 1 leve e 2 moderado. null significa sem resposta. impact_areas é uma lista de trabalho, estudos, casa, exercicio, social, repouso e falta. lost_min é inteiro de 0 a 4320 ou null. Enviar impact ao alterar esses detalhes. Abaixo de 2, a lista fica vazia e o tempo nulo. Backups v1 antigos mantêm ausência de resposta. O CSV inclui três colunas ao fim. Dias afetados e faltas explícitas contam datas distintas de início das crises moderadas ou altas em impacto. Repouso conta crises e o tempo soma os minutos declarados.
+
+
+## Versão 3.0.0 · acompanhamento e relatório
+
+A migração 0009 adiciona campos JSON em texto no D1, objetos e listas no PWA e nas respostas HTTP. Campos ausentes mantêm compatibilidade. A chave local permanece app-cefaleia.diario.v1. Backup novo usa versão 2 e aceita importação de 1 ou 2. Restaurar perfil também substitui planos, mediante seleção.
+- Profile.plans guarda kind, name, dose, frequency, start e end. Datas locais AAAA-MM-DD inclusivas. Fim vazio para tratamento contínuo. A adesão é geral e opcional, sem inferência pela frequência livre.
+- Crisis.tracking guarda effects da primeira tomada, doses adicionais com medication, med_at ISO opcional, med_dose, med_qty, med_relief_kind ou med_relief_score e effects. Ordem de entrada define primeira e posteriores. Sem horário, usar o dia da crise. A média até a primeira tomada exige horas conhecidas e intervalo até 24 h. A lista pain contém at, value e approx. intensity representa o pico. O primeiro valor legado usa a hora de início como referência.
+- Crisis e Dia recebem nutrition com water em ml, gap, caffeine de 0 a 4 (4 ou mais), drinks, times por alimento (turno ou HH:mm) e adherence do dia. Tipos e validação em src/acompanhamento.ts. Para o resumo diário, priorizar o check-in e depois o primeiro valor disponível das crises do dia. Não somar valores diários repetidos.
+- O período seleciona crises pela data de início e uso de remédio pela data da tomada. Para comparar planos usam-se janelas iguais de até 30 dias limitadas ao intervalo carregado, incluindo o período de comparação. CSV inclui evolução, tomadas e nutrição. PDF e CSV não servem para restauração.
