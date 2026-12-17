@@ -1,3 +1,4 @@
+import { simulacao,lerLocal,chaveDiario } from "./store";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { addDays, api, dayKey, fmtDay, type Crisis, type Dia, type Profile } from "./api";
 import { IconResumo, IconLocal, IconRemedio, IconLivro, IconCalendario } from "./Icons";
@@ -64,9 +65,13 @@ function EscolherDatas({filtro,aplicar,fechar}:{filtro:Filtro;aplicar:(d:Datas)=
   </JanelaResumo>;
 }
 
+function periodoSimulado():Datas {
+  const ate=lerLocal(chaveDiario+".fim")??dayKey(new Date());
+  return {de:dayKey(addDays(dataLocal(ate),-59)),ate};
+}
 export function Resumo() {
   const [perfil, setPerfil] = useState<Profile | null>(null);
-  const [periodo, setPeriodo] = useState<Filtro>(0);
+  const [periodo, setPeriodo] = useState<Filtro>(()=>simulacao?periodoSimulado():0);
   const [editando,editar]=useState(false);
   const [aba, mudar] = useState(0);
   const [dados, setDados] = useState<Awaited<ReturnType<typeof carregar>>|null>(null);
@@ -83,6 +88,7 @@ export function Resumo() {
   }, [periodo,tentativa]);
 
   return <div className="ins">
+    {simulacao&&<button className="secondary wide" style={{marginBottom:10,minHeight:48}} onClick={()=>setPeriodo(periodoSimulado())}><IconCalendario/>Simulação · 60 dias</button>}
     <div className="periodos" role="group" aria-label="Período">
       {opcoesPeriodo.map((nome,i)=><button key={nome} aria-pressed={periodo===i} onClick={()=>setPeriodo(i)}>{nome}</button>)}
     </div>

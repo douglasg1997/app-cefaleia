@@ -1,0 +1,16 @@
+.pdf-op {font-size:15px;line-height:1.35}
+.ins .ins-conteudo .pdf-op p {font-size:14px;color:var(--muted);margin:0 0 10px}
+.ins .ins-conteudo .pdf-op p:last-of-type {font-size:13px;margin:8px 0}
+.pdf-formatos {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pdf-formatos button {grid-template-rows:22px 1fr auto;border:1px solid var(--borda);border-radius:16px;background:transparent;color:var(--fg);text-align:left;padding:12px;display:grid;align-content:start;gap:5px;font-size:15px}
+.pdf-formatos button[aria-pressed=true] {border-color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent);box-shadow:inset 0 0 0 1px var(--accent)}
+.pdf-formatos button svg,.pdf-op h4 {color:var(--accent)}
+.pdf-formatos span {font-size:13px;color:var(--muted)}
+.pdf-op h4 {margin:12px 0 4px}
+.pdf-op label,.pdf-op summary {min-height:48px;border-bottom:1px solid var(--borda);padding:9px 0;font-weight:500;cursor:pointer;overflow-wrap:anywhere}
+.v3.exportar .pdf-op label {font-size:14px;display:flex;flex-direction:row;color:var(--fg);gap:10px;align-items:center;margin:0}
+.pdf-op input[type=checkbox] {width:21px;height:21px;min-height:0;margin:0;flex:none;accent-color:var(--accent)}
+.pdf-op summary {padding-top:14px}
+.pdf-op .ins-voltar {position:sticky;bottom:0;background:var(--card);padding:10px 20px}
+.pdf-op .ins-voltar button {gap:10px}
+@media(max-width:350px){.pdf-formatos button {font-size:14px;padding:10px 8px}}

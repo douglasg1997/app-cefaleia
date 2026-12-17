@@ -137,3 +137,8 @@ Etapa 2.1 publicada no GitHub Pages nos três temas. Impacto opcional após ence
 ## Versão 3.0.0 · acompanhamento e relatório
 
 Etapas 2.2 a 2.5 e 3 no PWA. Dor agora adiciona notas sem apagar o pico. A primeira tomada usa os campos históricos, as demais ficam em tracking.doses. Planos ficam no Perfil, adesão no check-in. Resumo apresenta nutrição em Padrões e acompanhamento em Remédios. Relatório baixa PDF com pdf-lib local, incluindo offline. Código compartilhado em src/acompanhamento.ts. Testar com node tests/backup.mjs, node tests/insights.mjs e node tests/acompanhamento.mjs. Rodar npm run build, npm run previa e npm run build:pages nessa ordem. Migração 0009 somente para a variante com servidor, aplicar depois da 0008 antes de implantar o Worker. Cloudflare continua separada do Pages.
+
+
+## Versão 3.1.0 · relatórios de consulta
+
+Resumo → Relatório → Gerar relatório. Consulta completa em duas páginas, médico e nutricional em uma página cada. Diário detalhado e anexos têm extensão variável. Identificação e anotações são opcionais. Teste com node tests/relatorio.mjs. A prévia local abre o resumo de 60 dias em cefaleia.previa.v5. O Perfil permite recuperar a simulação anterior via #anterior (v4). O Pages mantém app-cefaleia.diario.v1 sem registros simulados.

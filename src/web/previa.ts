@@ -1,7 +1,8 @@
+import { simular } from "./simulacao";
 import { preencherExemplos } from "./exemplos";
 import { normalizarRegioes } from "../regioes";
 import { novaCrise, dayKey, type Crisis, type Dia, type Profile } from "./api";
-import { gravarLocal, lerLocal, chaveDiario } from "./store";
+import { simulacao,gravarLocal, lerLocal, chaveDiario } from "./store";
 
 // Pages usa os mesmos tipos do app, com armazenamento separado da demonstração.
 const local = import.meta.env.MODE === "pages";
@@ -35,7 +36,11 @@ function iniciarPrevia() {
   iniciou=true;
   try { lerDados(); } catch { return; }
   if (!dados.exemplos60) {
-    preencherExemplos(dados,adicionar);
+    if(simulacao&&!dados.crises.length&&!dados.dias.length) {
+      const hoje=new Date();
+      simular(dados,adicionar,hoje);
+      gravarLocal(chaveDiario+".fim",dayKey(hoje));
+    } else preencherExemplos(dados,adicionar);
     dados.exemplos60=true;
     gravarLocal(chaveDiario,JSON.stringify(dados));
   }

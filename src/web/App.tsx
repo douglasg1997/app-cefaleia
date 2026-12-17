@@ -1,3 +1,4 @@
+import { simulacao } from "./store";
 import { useEffect, useState } from "react";
 import { Crisis, dayKey, novaCrise, getToken, setToken } from "./api";
 import { Cabecalho } from "./Cabecalho";
@@ -20,7 +21,7 @@ function Logado({ onSair }: { onSair: () => void }) {
   const k = useCrises();
   const [restaurado]=useState(avisoRestauracao);
   const {pronta}=useAtualizacao();
-  const [tab, setTab] = useState<Tab>(restaurado?"perfil":"inicio");
+  const [tab, setTab] = useState<Tab>(restaurado?"perfil":simulacao?"resumo":"inicio");
   const [sel, setSel] = useState(dayKey(new Date()));
   const [sheet, setSheet] = useState<Crisis | null>(null);
   const [ass, setAss] = useState<{ c: Crisis; passo: number; rapido?: boolean; tomei?: boolean } | null>(null);
