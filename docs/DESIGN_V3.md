@@ -9,7 +9,8 @@ As três pranchas fornecidas por Douglas têm prioridade sobre a [especificaçã
 - Lume fecha a folha ao gravar a intensidade e oferece Desfazer registro nos primeiros dez segundos. Brisa permite salvar já na localização. Pulso e a escala completa permitem deslizar pelas barras.
 - Durante a crise, mantenha as abas acessíveis e o encerramento acima da navegação. Depois, destaque Registro salvo, alívio e reabertura antes de iniciar outra crise. O Cronômetro tem faixa de dor inline, "Tomei remédio agora" e "A dor passou" com hora opcional.
 - Detalhar tudo dá acesso a sete passos (seis se a crise está em andamento, pois a Duração some). Hábitos e alimentos ficam juntos em Gatilhos e hábitos. O Salvar do rodapé grava em qualquer passo. Tipo de dor e irradiação aceitam uma descrição em Outro. Onde dói permite marcar várias regiões. Duração e Medicação têm telas separadas. Hábitos e alimentos combinam ícones e texto. O controle de sono reserva espaço para Limpar. O registro básico continua salvo se os detalhes forem dispensados.
-- O Resumo inclui o perfil atual e a quantidade de crises com alimentos anotados. No Brisa, a aba se chama Insights.
+- O Resumo (Insights no Brisa) exibe os quatro períodos como botões de acesso direto e mantém Personalizar período para escolher início e fim. A Visão geral mostra a síntese com comparação expansível, calendário com cobertura e um bloco de intensidade e duração. O percentual de mudança só aparece com cobertura completa dos dois períodos e base anterior positiva. A barra inclui em cinza as crises sem nota. Tocar na data abre os registros do dia.
+- Padrões reúne localização, características, horários e rotina. Os detalhes de sono, ambiente, alimentação e hidratação abrem por toque. Remédios reúne uso e alívio e apresenta uma tabela de doses por medicamento. Relatório organiza identificação, síntese, meses, características, medicação, rotina, notas e exportação CSV.
 - A prévia é gerada por npm run previa. Alterar os componentes React e regenerar o HTML.
 
 ### Páginas internas e histórico
@@ -35,3 +36,5 @@ A barra de progresso permite mudar de etapa. Voltar, Pular e Continuar preservam
 - Preserve o aviso de que os gatilhos refletem o que a pessoa marcou e não comprovam causa. O Resumo inclui a exportação CSV.
 - O Perfil oferece tema e controle de animações. O acesso com conta e a saída pertencem à versão com servidor.
 - Use as capturas das galerias para comparar alinhamento e proporção. Brisa usa tons creme e verde com ilustrações, Lume usa roxo noturno e lua, Pulso usa grafite, menta e barras. Preserve os alvos de toque, o foco visível e a redução de movimento.
+
+Padrões e Remédios compartilham os cards de CardAnalise.tsx. No computador, a grade tem duas colunas. Em telas menores, os cards ficam empilhados. Hábitos e alimentos mostram as duas frequências com contagem e percentual. O alívio reúne as respostas por faixa e mostra a média numérica separadamente. A galeria local fica em preview/insights.html.

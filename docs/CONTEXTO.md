@@ -1,8 +1,8 @@
-# Diário de Enxaqueca — continuidade em 16/12/2026
+# Diário de Enxaqueca — continuidade em 17/12/2026
 
 ## Última entrega
 
-Douglas aprovou a publicação no GitHub Pages. A versão estática está em `gh-pages` no commit `ef206e1`. Veja [a comparação](../preview/revisao-fluxo.html) e [a prévia interativa](../preview/diario-enxaqueca.html).
+Douglas aprovou a publicação no GitHub Pages. A versão estática está em `gh-pages` no commit `d8a4630`. Veja [a comparação](../preview/revisao-fluxo.html) e [a prévia interativa](../preview/diario-enxaqueca.html).
 
 - Tipos de dor exibe ícones e contador de escolhas nos três temas. Veja [as capturas](../preview/tipos-de-dor.png). A lista pain_types continua compatível com registros antigos.
 - Ações principais acima do check-in e da navegação. A intensidade no Lume fecha a folha, o Brisa salva a localização diretamente e a escala aceita arrastar. A confirmação prioriza alívio e reabertura.
@@ -27,12 +27,12 @@ Nesta sessão o Douglas pediu, em ordem: ajustes da nutricionista Dani (sintomas
 | Prévia | `npm run previa` e abrir [o HTML](../preview/diario-enxaqueca.html) | `cefaleia.previa.v4`, com perfil de demonstração |
 | Versão com contas | `npm run db:local`, depois `npm run dev:api` e `npm run dev` em terminais separados | Worker Hono e D1 local. As sete migrações já foram aplicadas neste PC |
 
-**Preserve os registros do Douglas.** Limpar os dados do site pode apagá-los. A exportação fica em Resumo → Exportar CSV. Não há restauração automática por CSV. Teste apenas com dados fictícios em perfil isolado. O Pages e a prévia usam `src/web/previa.ts` e `store.ts`. Mudanças no Worker não migram o armazenamento do navegador.
+**Preserve os registros do Douglas.** Limpar os dados do site pode apagá-los. A exportação fica em Resumo → Relatório → Exportar crises (CSV). Não há restauração automática por CSV. Teste apenas com dados fictícios em perfil isolado. O Pages e a prévia usam `src/web/previa.ts` e `store.ts`. Mudanças no Worker não migram o armazenamento do navegador.
 
 ## Histórico das alterações publicadas
 
 Fluxo de registro (avaliação de 16/12/2026, relatório em docs/avaliacao-fluxo.html). Migração 0005 e rotas /api/dias novas (só aplicadas ao D1 local):
-- **Check-in diário.** Cartão no Início: "Ontem teve crise?" (Sim abre o Histórico de ontem; Não grava o dia) e "Hoje foi sem crise". Depois dá para acrescentar sono, estresse, hábitos e alimentos. Os dias sem crise com alguma informação formam a base de comparação do Resumo (aparece "dias sem crise: X%" em cada gatilho, com pelo menos 5 dias).
+- **Check-in diário.** Cartão no Início: "Ontem teve crise?" (Sim abre o Histórico de ontem; Não grava o dia) e "Hoje foi sem crise". Depois dá para acrescentar sono, estresse, hábitos e alimentos. Na etapa 1 dos Insights, a comparação usa dias com dor e dias sem crise confirmados. Cada lista tem sua própria base.
 - **A dor passou.** O botão grava o fim agora (1 toque). "Passou antes? Informar a hora" oferece há 30 min, 1 h, 2 h ou outra hora. Crise aberta há mais de 8 h pergunta "Ainda está com dor?". "A dor voltou" reabre a crise recém-encerrada. "Registrar outra crise" aparece após 2 h.
 - **Remédio.** "Tomei remédio agora" grava o último remédio em um toque (campo med_at); no assistente há "A que horas?". Duas horas depois o Início pergunta se ajudou (cartão Completar). O Resumo mostra tempo até o remédio e alívio com remédio cedo versus tarde.
 - **Cartão Completar:** alívio pendente, crise sem duração (mais de 24 h) e crise recente sem gatilhos. "Agora não" dispensa (chave completar_dispensadas).
@@ -82,7 +82,7 @@ App mobile e desktop para registro de crises de enxaqueca. Objetivo: acompanhar 
 - Página de registros: mostra a semana (hoje, 3 dias antes e 3 depois). Permite registrar dias anteriores; dá para ver mais dias, mas o padrão é só a semana.
 - Botão **muito grande** "Registrar enxaqueca agora": um toque grava na hora (para quem está em crise e não pode olhar muito o celular).
 - Opção de detalhar a crise: lado da cabeça, intensidade, irradiação, duração e semelhantes. Também alimentos que possam ser gatilho.
-- Página de Resumo com tudo publicado.
+- Etapa 1 dos Insights publicada nos três temas. Os botões 30 dias, 90 dias, 6 meses e 1 ano ficam visíveis acima de Personalizar período.
 - Decisões dele: tudo em **PWA**, código no **GitHub**, hospedagem na **Cloudflare** (ele mesmo faz o deploy).
 - Pediu avaliações de usabilidade, layout e design (feitas, aplicadas).
 - Referências visuais que ele enviou: **Lume** (roxo noturno, lua que vira cronômetro, folha inferior), **Pulso** (grafite e menta, número grande 6/10, barras em degradê) e **Brisa** (creme e verde, rosto ilustrado para marcar onde dói, cartões de sintomas). O tema padrão Lume usa o identificador interno `noite`.
@@ -121,3 +121,7 @@ preview/diario-enxaqueca.html   prévia autocontida (localStorage), separada do 
 
 ## Modelo 3D da cabeça
 `public/cabeca3d.html`: página única, sem dependências (WebGL próprio, malhas geradas por código). Camadas: pele, músculos, ossos e coluna, seios da face, meninges, cérebro, olhos, nervos (trigêmeo V1 a V3, facial, óptico, occipital), vasos. Gira por toque, pinça aproxima, toque numa parte mostra o texto. Link no Perfil (`ProfilePage.tsx`). Textos em `INFO` dentro do arquivo. Testado só no navegador do Claude (tela de celular emulada), não em aparelho real.
+
+## Insights · etapa 1 no GitHub Pages
+
+Galeria em preview/insights.html, com 36 capturas de exemplo. A prévia interativa continua em preview/diario-enxaqueca.html. Testes de cálculo com node tests/insights.mjs. Não houve alteração do armazenamento, da API nem do banco. Os arquivos de interface adicionais são CalendarioDor.tsx, Evolucao.tsx, Padroes.tsx, Tratamento.tsx e insights.css. O cálculo por dia fica em insights.ts. CardsResumo.tsx, CalendarioDor.tsx e SobreCrises.tsx formam a Visão geral. O Relatório tem oito seções compactas. Os estilos compartilhados ficam em resumo-grupos.css. A prévia carrega 60 dias fictícios na primeira abertura, preservando datas já preenchidas. O PWA público não recebe exemplos. JanelaResumo.tsx abre o registro sem sair do calendário. Personalizar período filtra as quatro seções e os CSV por datas inclusivas. A consulta mostra os dados existentes e permite exportar CSV. PDF e novos campos não fazem parte desta etapa.

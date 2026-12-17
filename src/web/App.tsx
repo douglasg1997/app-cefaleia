@@ -53,7 +53,7 @@ function Logado({ onSair }: { onSair: () => void }) {
           <button aria-pressed={tab === "resumo"} onClick={() => setTab("resumo")}><IconResumo/>Resumo</button>
         </div>}
         {tab === "historico" && <Historico k={k} sel={sel} setSel={setSel} onEditar={c => setAss({ c, passo: 0 })} setFlash={setFlash} />}
-        {tab === "resumo" && <Resumo onIrParaInicio={() => setTab("inicio")} />}
+        {tab === "resumo" && <Resumo />}
         {tab === "perfil" && <ProfilePage onLogout={onSair} />}
       </main>
       <Navegacao tab={tab} ir={setTab} />

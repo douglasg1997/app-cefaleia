@@ -1,24 +1,37 @@
-import { IconRemedio } from "./Icons";
-import { DIAS_REMEDIO_ALERTA } from "./stats";
-import type { Efficacy } from "./stats";
+import { DIAS_REMEDIO_ALERTA, type Efficacy } from "./stats";
+import { plural } from "./api";
+import { nota, tempo } from "./formatarResumo";
 
-const dec = (n: number) => n.toFixed(1).replace(".", ",");
+export function MediasRemedio({e}:{e:Efficacy}) {
+  return <>
+    <div className="sobre-par">
+      <div><strong>{nota(e.media)}</strong>Alívio médio</div>
+      <div><strong>{tempo(e.tempoMedio)}</strong>Tempo até tomar</div>
+    </div>
+    {e.cedo!=null&&e.tarde!=null&&<div className="sobre-linhas">
+      <div>Alívio até 1 h do início<b>{nota(e.cedo)}</b></div>
+      <div>Alívio após 1 h<b>{nota(e.tarde)}</b></div>
+    </div>}
+  </>;
+}
 
-/** `diasUlt30`: dias com remédio nos últimos 30 dias (o alerta usa sempre esta janela, não o período escolhido). */
-export function EficaciaRemedio({ e, diasUlt30 }: { e: Efficacy; diasUlt30: number }) {
-  return (
-    <section className="card">
-      <h3><IconRemedio/>Medicação</h3>
-      {diasUlt30 >= DIAS_REMEDIO_ALERTA && <p className="aviso">Remédio em {diasUlt30} dos últimos 30 dias: fale com seu médico.</p>}
-      {e.total === 0 ? <p className="muted">Nenhum remédio registrado no período.</p> : (
-        <>
-          <p className="muted">Em {e.total} {e.total === 1 ? "crise" : "crises"} com remédio:</p>
-          <p>Ajudou ou nota 7 a 10: <strong>{e.sim}</strong> · Em parte ou nota 4 a 6: <strong>{e.parcial}</strong> · Não ajudou ou nota 0 a 3: <strong>{e.nao}</strong>{e.semResposta > 0 && <> · Sem resposta: <strong>{e.semResposta}</strong></>}</p>
-          {e.media != null && <p className="muted">Alívio médio (só notas numéricas): <strong>{dec(e.media)}</strong> de 10</p>}
-          {e.tempoMedio != null && <p className="muted">Tempo médio até o remédio: <strong>{Math.round(e.tempoMedio)} min</strong></p>}
-          {e.cedo != null && e.tarde != null && <p className="muted">Alívio médio: <strong>{dec(e.cedo)}</strong> com remédio até 1 h do início, <strong>{dec(e.tarde)}</strong> depois disso.</p>}
-        </>
-      )}
-    </section>
-  );
+export function EficaciaRemedio({e,diasUlt30}:{e:Efficacy;diasUlt30:number}) {
+  const faixas=[
+    {nome:"Ajudou",n:e.sim,cor:"var(--sem-dor)"},
+    {nome:"Em parte",n:e.parcial,cor:"var(--dor-leve)"},
+    {nome:"Não ajudou",n:e.nao,cor:"var(--dor-forte)"},
+    ...(e.semResposta?[{nome:"Sem resposta",n:e.semResposta,cor:"#c7c7d1"}]:[])
+  ];
+  return <div className="subgrupo"><h4>Alívio geral<small>{plural(e.total,"registro","registros")}</small></h4>
+    {diasUlt30>=DIAS_REMEDIO_ALERTA&&<p className="aviso">Você registrou remédio em {diasUlt30} dos últimos 30 dias. Leve essa informação à consulta.</p>}
+    {!e.total?<p className="muted">Nenhum remédio registrado no período.</p>:<>
+      <div className="sobre-barra" aria-hidden="true">
+        {faixas.filter(f=>f.n).map(f=><i key={f.nome} style={{flex:f.n,background:f.cor}}/>)}
+      </div>
+      <div className="sobre-faixas">
+        {faixas.map(f=><div key={f.nome}><strong>{f.n}</strong><span><i style={{background:f.cor}}/>{f.nome}</span></div>)}
+      </div>
+      <MediasRemedio e={e}/>
+    </>}
+  </div>;
 }

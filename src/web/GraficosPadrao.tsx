@@ -1,14 +1,28 @@
 import { BarChart } from "./BarChart";
-import type { Crisis } from "./api";
-import { perHourBand, perWeek, perWeekday } from "./stats";
+import { CardAnalise } from "./CardAnalise";
+import { IconRelogio } from "./Icons";
+import { plural, type Crisis } from "./api";
+import { perHourBand, perWeekday, type Bucket } from "./stats";
 
-export function GraficosPadrao({ list, days, now }: { list: Crisis[]; days: number; now: Date }) {
-  const hora = perHourBand(list);
-  return (
-    <section className="card graficos">
-      <BarChart title="Crises por semana" data={perWeek(list, days, now)} note="Cada barra é uma semana; o rótulo é o primeiro dia." />
-      <BarChart title="Crises por dia da semana" data={perWeekday(list)} maxRotulos={7} />
-      <BarChart title="Crises por faixa de hora" data={hora.buckets} note={hora.noTime || hora.porPeriodo ? `${hora.noTime + hora.porPeriodo} registro(s) sem hora não entram neste gráfico${hora.porPeriodo ? ` (${hora.porPeriodo} com período informado)` : ""}.` : "Faixas de 3 horas a partir da hora indicada."} />
-    </section>
-  );
+function Pico({dados}:{dados:Bucket[]}) {
+  const n=Math.max(...dados.map(d=>d.value));
+  const nomes=dados.filter(d=>d.value===n).map(d=>d.label);
+  if(n<2) return null;
+  return <div className="analise-pico"><b>{nomes.join(" · ")}</b>{plural(n,"início","inícios")}{nomes.length>1?" em cada":""}</div>;
+}
+
+export function GraficosPadrao({list}:{list:Crisis[]}) {
+  const hora=perHourBand(list);
+  const semana=perWeekday(list);
+  const sem=hora.noTime+hora.porPeriodo;
+  return <CardAnalise titulo="Quando começa?" icone={<IconRelogio/>}>
+    <div className="graficos-duplos"><div className="subgrupo"><h4>Dia da semana</h4>
+      <Pico dados={semana}/>
+      <BarChart title="Crises por dia da semana" data={semana} maxRotulos={7}/>
+    </div><div className="subgrupo"><h4>Horário de início</h4>
+      <Pico dados={hora.buckets}/>
+      <BarChart title="Crises por faixa de hora" data={hora.buckets} maxRotulos={8}/>
+      <p className="muted small">Faixas de 3 horas a partir da hora indicada.{sem>0&&" Fora do gráfico · "+plural(sem,"registro sem hora","registros sem hora")+(hora.porPeriodo?" ("+hora.porPeriodo+" com período informado)":"")+"."}</p>
+    </div></div>
+  </CardAnalise>;
 }

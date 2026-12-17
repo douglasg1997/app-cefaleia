@@ -1,33 +1,33 @@
-import { IconPulso, IconCalendario, IconRelogio, IconResumo, IconRemedio, IconLua, IconOndas, IconPrato } from "./Icons";
-import { fmtDuration } from "./api";
-import { faixaDe } from "./logic";
-import { deltaLabel } from "./stats";
-import type { Cards } from "./stats";
-
-type Props = { c: Cards; comAlimentos: number; prevTotal: number; days: number };
-
-const num = (v: number | null, casas = 1) => (v == null ? "—" : v.toFixed(casas).replace(".", ","));
-
-const icones = [IconResumo, IconCalendario, IconPulso, IconRelogio, IconRemedio, IconLua, () => <IconOndas n={2}/>, IconPrato];
-
-export function CardsResumo({ c, comAlimentos, prevTotal, days }: Props) {
-  const itens: [string, string, string?][] = [
-    ["Crises", String(c.total), deltaLabel(c.total, prevTotal, days)],
-    ["Dias com crise", String(c.daysWithCrisis)],
-    ["Intensidade média", num(c.avgIntensity), c.nIntensidadeExata < c.total ? `Leve ${c.faixas.leve} · Moderada ${c.faixas.moderada} · Forte ${c.faixas.forte}` : undefined],
-    ["Duração média", c.avgDurationMin == null ? "—" : fmtDuration(Math.round(c.avgDurationMin))],
-    ["Dias com remédio", String(c.daysWithMedication)],
-    ["Sono médio", c.avgSleep == null ? "—" : `${num(c.avgSleep)} h`],
-    ["Estresse médio", num(c.avgStress)],
-    ["Com alimentos anotados", String(comAlimentos)]
-  ];
-  return (
-    <div className="stat-grid">
-      {itens.map(([l, v, extra], i) => {
-        const Icone = icones[i];
-        return (
-        <div className="stat" key={l}><Icone/><strong style={l === "Intensidade média" && c.avgIntensity != null ? { color: `var(--${faixaDe(Math.round(c.avgIntensity))})` } : undefined}>{v}</strong><span>{l}</span>{extra && <span className="delta">{extra}</span>}</div>
-      ); })}
+import { Evolucao } from "./Evolucao";
+import { IconCalendario, IconPulso, IconRelogio, IconRemedio } from "./Icons";
+import type { Periodo } from "./insights";
+import { faixa, diasTexto, nota, tempo } from "./formatarResumo";
+export function Indicadores({p}:{p:Periodo}) {
+  return <>
+    <div className="dupla-principal">
+      <div><strong>{p.dor.length}</strong>{p.dor.length===1?"Dia com dor":"Dias com dor"}</div>
+      <div><strong>{p.total}</strong>{p.total===1?"Crise iniciada":"Crises iniciadas"}</div>
     </div>
-  );
+    <div className="trio">
+      <div><IconPulso/><strong>{nota(p.avgIntensity)}</strong>Intensidade média</div>
+      <div><IconRelogio/><strong>{tempo(p.minutos)}</strong>Tempo com dor{p.parcial?"*":""}</div>
+      <div><IconRemedio/><strong>{p.daysWithMedication}</strong>Dias com remédio</div>
+    </div>
+    {p.parcial&&<p className="muted small">* Apenas durações informadas.</p>}
+  </>;
+}
+
+export function CardsResumo({p,prev}:{p:Periodo;prev:Periodo}) {
+  const dif=p.dor.length-prev.dor.length;
+  const completo=p.preenchidos===p.dias.length&&prev.preenchidos===prev.dias.length;
+  const variacao=completo&&prev.dor.length&&dif?Math.round(Math.abs(dif)*100/prev.dor.length):0;
+  const mudanca=dif===0?"Mesmo número de dias com dor":diasTexto(Math.abs(dif))+" com dor a "+(dif>0?"mais":"menos");
+  return <section className="card sintese">
+    <h3><IconCalendario/>{faixa(p)}</h3>
+    <Indicadores p={p}/>
+    <p className="sintese-frase">{!p.preenchidos?"Sem registros de dor ou check-ins no período.":!prev.preenchidos?"Sem registros no período anterior.":mudanca+(variacao?" ("+variacao+"%)":"")+" em relação a "+faixa(prev)+"."}</p>
+    {!!p.preenchidos&&!!prev.preenchidos&&(p.preenchidos<p.dias.length||prev.preenchidos<prev.dias.length)&&
+      <p className="muted small">Dias preenchidos · {p.preenchidos} de {p.dias.length} agora e {prev.preenchidos} antes. Dias sem registro ficam em aberto.</p>}
+    <details><summary>Comparar períodos</summary><Evolucao p={p} prev={prev}/></details>
+  </section>;
 }

@@ -43,7 +43,7 @@ export function ProfilePage({ onLogout }: { onLogout: () => void }) {
         <p className="muted">Gire a cabeça e veja olhos, nervos, vasos, músculos, ossos e seios da face, com o que cada parte tem a ver com dor de cabeça.</p>
         <a className="secondary wide" href={import.meta.env.MODE === "previa" ? "../public/cabeca3d.html" : import.meta.env.BASE_URL + "cabeca3d.html"} style={{ display: "block", textAlign: "center", padding: "14px", minHeight: 48 }}>Abrir modelo 3D</a>
       </section>
-      {import.meta.env.MODE === "previa" ? <section className="card"><p>Prévia local. Os registros ficam só neste navegador.</p><button className="secondary" onClick={async () => { await api("/exemplos", "POST"); location.reload(); }}>Carregar dados de exemplo</button></section> : import.meta.env.MODE === "pages" ? null : <div className="sair">
+      {import.meta.env.MODE === "previa" ? <section className="card"><p>Prévia local com 60 dias de exemplos fictícios. Os registros ficam só neste navegador.</p><button className="secondary" onClick={async () => { await api("/exemplos", "POST"); location.reload(); }}>Preencher dias vazios com exemplos</button></section> : import.meta.env.MODE === "pages" ? null : <div className="sair">
         {sair
           ? <Pergunta texto="Sair da conta?" sim="Sair" nao="Cancelar" perigo onSim={onLogout} onNao={() => setSair(false)} />
           : <button type="button" className="secondary wide" onClick={() => setSair(true)}>Sair</button>}

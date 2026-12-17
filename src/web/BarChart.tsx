@@ -12,7 +12,6 @@ export function BarChart({ title, data, note, maxRotulos = 6 }: Props) {
   const summary = data.map((d) => `${d.label}: ${d.value}`).join("; ");
   return (
     <figure className="chart">
-      <figcaption>{title}</figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}. ${summary}`}>
         <line x1="0" x2={W} y1={H - PAD_B} y2={H - PAD_B} className="axis" />
         {data.map((d, i) => {

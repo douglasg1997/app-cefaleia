@@ -64,14 +64,20 @@ Base de comparação para os gatilhos, com ou sem crise. Chave (user_id, day).
 - `PUT /api/dias/:day` faz upsert do check-in; campos ausentes viram null ou []. `DELETE /api/dias/:day` apaga (404 se não existe).
 - Na prévia/Pages, as mesmas rotas gravam em `dados.dias` no mesmo JSON do localStorage.
 - Validar tudo contra as listas de valores permitidos.
-- Resumo é calculado no cliente (módulo `src/web/stats.ts`), sem endpoint novo.
+- Resumo é calculado no cliente (módulos `src/web/stats.ts` e `src/web/insights.ts`), sem endpoint novo.
 
 ## Uso dos dados
 
 - O registro rápido grava a crise antes do detalhamento. No histórico e em “Ontem teve crise?”, o POST ocorre ao salvar. A data sozinha é válida. O histórico permite selecionar a semana, editar, apagar e cadastrar crises anteriores.
 - Os campos livres de tipo de dor e irradiação são opcionais. Ao salvar sem a opção Outro, o assistente envia null no texto correspondente.
-- O Resumo agrega crises em períodos de 30, 90 ou 365 dias. Uma crise pode contribuir para várias regiões. As porcentagens de regiões não precisam somar 100%. Os textos personalizados aparecem nas distribuições e na exportação CSV.
+- O Resumo agrega crises em períodos de 30 dias, 90 dias, 6 meses ou 1 ano. Uma crise pode contribuir para várias regiões. As porcentagens de regiões não precisam somar 100%. Os textos personalizados aparecem nas distribuições e na exportação CSV.
 - O ranking de hábitos e alimentos usa crises detalhadas e mantém o aviso sobre ausência de comprovação de causa.
 - O Perfil inclui sexo, peso, altura e IMC. A opção de menstruação aparece se o sexo é F ou não informado, ou se já estava marcada naquele registro.
 
 Veja [os fluxos e temas](DESIGN_V3.md) e [os ambientes de armazenamento](CONTEXTO.md).
+
+## Insights · regras de agregação local
+
+- A comparação usa o mesmo número de dias imediatamente anteriores. Cada crise conta pelo início. O calendário inclui as continuações e usa a maior intensidade do dia. A hora final é exclusiva e intervalos reais sobrepostos contam uma vez. Incluem-se quatro dias antes da janela para buscar continuações. Sem hora, atribui-se toda a duração ao dia informado. Duração ausente fica fora do total. Uma crise sem fim e com hora real pode continuar até agora dentro da janela de 24 horas.
+- Dia sem crise exige check-in e ausência de dor registrada. Sem registro fica em aberto. As médias de intensidade usam apenas notas numéricas. Sono e estresse contam uma vez por dia, com preferência pelo check-in e depois pela média dos inícios. Hábitos e alimentos usam listas preenchidas ou revisão explícita sem itens.
+- A data do remédio vem de med_at ou do dia da crise se faltar o horário. O agrupamento separa nome e dose, ignorando caixa e espaços na dose. Respostas por faixa não entram na média numérica de alívio. Os CSV preservam o formato e a seleção por data de início e por dia de check-in.

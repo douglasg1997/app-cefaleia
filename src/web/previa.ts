@@ -1,11 +1,12 @@
+import { preencherExemplos } from "./exemplos";
 import { normalizarRegioes } from "../regioes";
-import { novaCrise, addDays, dayKey, type Crisis, type Dia, type Profile } from "./api";
+import { novaCrise, dayKey, type Crisis, type Dia, type Profile } from "./api";
 import { gravarLocal, lerLocal } from "./store";
 
 // Pages usa os mesmos tipos do app, com armazenamento separado da demonstração.
 const local = import.meta.env.MODE === "pages";
 const chave = local ? "diario.v1" : "cefaleia.previa.v4";
-const dados: { perfil: Profile; crises: Crisis[]; dias: Dia[] } = {
+const dados: { exemplos60?: boolean; perfil: Profile; crises: Crisis[]; dias: Dia[] } = {
   perfil: { name: local ? "" : "Ana", email: local ? "Neste aparelho" : "Prévia local", sex: null, height_cm: null, weight_kg: null },
   crises: [], dias: []
 };
@@ -28,7 +29,17 @@ function lerDados() {
     c.foods = c.foods.map(f => f === "glutamato" ? "ultraprocessados" : f);
   }
 }
-if (!local) { try { lerDados(); } catch { /* Prévia em memória. */ } }
+let iniciou=false;
+function iniciarPrevia() {
+  if (iniciou) return;
+  iniciou=true;
+  try { lerDados(); } catch { return; }
+  if (!dados.exemplos60) {
+    preencherExemplos(dados,adicionar);
+    dados.exemplos60=true;
+    gravarLocal(chave,JSON.stringify(dados));
+  }
+}
 
 function adicionar(campos: Partial<Crisis>) {
   const agora = new Date();
@@ -47,22 +58,16 @@ function adicionar(campos: Partial<Crisis>) {
 
 export function consultar(path: string, method: string, body: unknown) {
   if (local) lerDados();
+  else iniciarPrevia();
   const anterior = local && method !== "GET" ? structuredClone(dados) : null;
   const url = new URL(path, "https://previa.invalid");
   let resposta;
   if (url.pathname === "/profile") {
     if (method === "PUT") dados.perfil = body as Profile;
     resposta = dados.perfil;
-  } else if (url.pathname === "/exemplos") {
-    for (const dias of [24, 15, 9, 5]) {
-      const data = addDays(new Date(), -dias);
-      const day = dayKey(data);
-      if (!dados.crises.some(c => c.day === day)) adicionar({
-        day, at: data.toISOString(), duration_min: dias * 7 + 100, intensity: 3 + dias % 6,
-        side: dias % 2 ? "esquerdo" : "frontal", symptoms: ["nausea","aura"],
-        foods: dias === 9 ? ["queijo"] : ["cafe"], habits: ["sono_ruim"], sleep_hours: 6
-      });
-    }
+  } else if (!local && url.pathname === "/exemplos") {
+    preencherExemplos(dados,adicionar);
+    resposta = { ok:true };
   } else if (url.pathname === "/dias" || url.pathname.startsWith("/dias/")) {
     const day = decodeURIComponent(url.pathname.slice(6));
     if (!day) {

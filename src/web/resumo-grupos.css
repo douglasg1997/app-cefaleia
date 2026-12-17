@@ -1,0 +1,103 @@
+.resumo .cabecalho {min-height:88px;margin-bottom:8px}
+.resumo .cabecalho h1 {margin-top:4px;font-size:34px}
+.resumo .alternar {margin:4px auto 8px}
+.ins .ins-datas {gap:12px}
+.ins .ins-datas label {grid-template-columns:52px minmax(0,1fr);align-items:center}
+.ins .sintese h3 {font-size:18px;color:var(--muted)}
+.ins .sintese {gap:14px;padding-bottom:6px}
+.dupla-principal,.trio {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center;font-size:15px;line-height:1.3}
+.trio {grid-template-columns:repeat(3,minmax(0,1fr));font-size:14px;padding-top:14px;border-top:1px solid var(--borda)}
+.dupla-principal>div+div,.trio>div+div {border-left:1px solid var(--borda)}
+.dupla-principal strong,.trio strong {display:block;color:var(--accent);font-size:36px;letter-spacing:-.035em;line-height:1.2;margin-bottom:3px}
+.trio>div {padding:0 4px}
+.trio strong {font-size:clamp(19px,5vw,25px);color:var(--fg)}
+.trio svg.ico {display:block;width:21px;height:21px;margin:0 auto 5px;color:var(--accent)}
+.ins .sintese-frase {background:var(--tinta);border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.4}
+.ins .ins-evolucao,.subgrupo {display:flex;flex-direction:column;gap:13px;min-width:0}
+.ins .ins-evolucao {padding:6px 0 12px}
+.ins .ins-evolucao .muted,.grupos-padroes .muted,.grade-remedios .muted {font-size:14px;line-height:1.4}
+.cal-total {padding:4px 8px;display:grid;gap:10px;font-size:15px}
+.cal-total .ins-cobertura {margin:0}
+.cal-total .trio {padding:0;border:0}
+.cal-total .trio strong {font-size:23px}
+.ins .crises-grupo h3,.ins .uso-geral h3,.ins .sobre-nota {margin:0}
+.ins .crises-grupo h3,.ins .uso-geral h3 {font-size:21px}
+.ins .crises-grupo .sobre-linhas {border-top:1px solid var(--borda);padding-top:14px}
+.ins details>summary {display:flex;align-items:center;gap:10px;font-weight:650;font-size:15px;list-style:none}
+.ins summary::-webkit-details-marker {display:none}
+.ins summary::after {content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;margin:0 6px 4px auto;transform:rotate(45deg);flex:none}
+.ins details[open]>summary::after {transform:rotate(225deg);margin-bottom:-4px}
+.ins summary svg {width:21px;height:21px;flex:none}
+.grupos-padroes,.grade-remedios,.graficos-duplos,.visao-dupla {display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.ins .grupos-padroes,.ins .grade-remedios {margin:14px 0}
+.ins .visao-dupla {gap:0}
+.ins .visao-dupla .card {margin:0 0 14px}
+.grupos-padroes .subgrupo+.subgrupo,.rotina-lista details,.grade-remedios details {border-top:1px solid var(--borda);padding-top:4px}
+.grupos-padroes .subgrupo+.subgrupo {padding-top:14px}
+.grupos-padroes .subgrupo h4,.uso-geral .subgrupo h4,.grade-remedios .subgrupo h4 {font-size:16px;color:var(--accent)}
+.grupos-padroes .dist {font-size:15px}
+.grupos-padroes .dist .c {color:var(--muted)}
+.grupos-padroes .dist .c b {color:var(--accent);margin-left:6px}
+.grupos-padroes p,.grade-remedios p,.grupos-padroes .aviso {margin:0}
+.grupos-padroes .chart {margin:0}
+.grupos-padroes .chart svg {max-height:190px}
+.grupos-padroes .ins-mapa b {color:var(--accent);font-size:17px}
+.rotina-lista details[open] {padding-bottom:12px}
+.ins .uso-geral .ins-compara strong {font-size:24px;color:var(--accent);margin:0}
+.ins .uso-geral .ins-compara+.ins-compara strong {color:var(--muted)}
+.ins .uso-geral .sobre-faixas {grid-template-columns:1fr 1fr 1.2fr}
+.ins .uso-geral .sobre-faixas:has(>div:nth-child(4)) {grid-template-columns:repeat(2,1fr)}
+.uso-geral .sobre-par strong {font-size:24px}
+.uso-geral .sobre-par {padding-top:12px;border-top:1px solid var(--borda)}
+.uso-geral .sobre-par,.grupos-padroes .sobre-par {font-size:14px}
+.ins .grade-remedios article {gap:12px;padding-bottom:6px}
+.doses {table-layout:fixed;border-collapse:collapse;width:100%;font-size:14px;text-align:right}
+.doses th,.doses td {padding:9px 1px;border-bottom:1px solid var(--borda)}
+.doses tr:last-child td,.doses tbody tr:last-child th {border-bottom:0}
+.doses th:first-child {text-align:left;width:28%}
+.doses th:nth-child(2):not(:nth-last-child(2)) {width:16%}
+.doses thead th {color:var(--muted);font-weight:500;font-size:13px;vertical-align:bottom}
+.doses tbody td:nth-child(3) {font-weight:650;color:var(--accent)}
+.grade-remedios .ins-par {padding:6px 0}
+.ins .relatorio {border:1px solid var(--borda);border-radius:22px;background:var(--painel);padding:0 18px;font-size:15px;line-height:1.45}
+.relatorio section {display:grid;gap:10px;padding:18px 0;grid-template-columns:minmax(0,1fr)}
+.relatorio section+section {border-top:1px solid var(--borda)}
+.relatorio h3,.relatorio p {margin:0}
+.relatorio .dist {display:block}
+.relatorio .dist b {display:block;color:var(--accent)}
+.relatorio h4 {color:var(--accent)}
+.meses-resumo {border-collapse:collapse;width:100%;font-size:clamp(12px,3.5vw,15px);text-align:center}
+.meses-resumo th,.meses-resumo td {padding:8px 2px;border-bottom:1px solid var(--borda)}
+.meses-resumo th:first-child {text-align:left;white-space:nowrap}
+.meses-resumo thead th {vertical-align:bottom;font-weight:550;color:var(--muted);overflow-wrap:normal}
+.meses-resumo th:last-child {width:25%}
+.relatorio .rotina-tabela th:first-child {width:45%}
+.relatorio .rotina-tabela td {color:var(--fg);font-weight:500}
+.ins .relatorio .dupla-principal strong {font-size:28px}
+.ins .relatorio .trio svg {display:none}
+.ins .relatorio .trio strong {font-size:19px}
+.ins .relatorio h3 {font-size:19px}
+@media(min-width:900px){
+ .ins .visao-dupla,.grupos-padroes,.grade-remedios,.graficos-duplos {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ .grupos-padroes>article:nth-child(n+3) {grid-column:1/-1}
+ .ins .grupos-padroes .graficos-duplos>.subgrupo+.subgrupo {border:0;padding-top:0}
+ .ins .sintese {display:grid;grid-template-columns:2fr 3fr;align-items:center}
+ .sintese>* {grid-column:1/-1}
+ .sintese .dupla-principal {grid-column:1}
+ .sintese .trio {grid-column:2;border-top:none;border-left:1px solid var(--borda);padding-top:0}
+ .ins .sintese-frase {text-align:center}
+ .ins .relatorio {max-width:800px;margin:auto;padding:0 28px}
+}
+@media(max-width:365px){
+ .ins .ins-personalizar {font-size:14px}
+ .trio,.doses,.doses thead th {font-size:12px}
+ .trio strong {font-size:17px}
+ .dupla-principal {font-size:14px}
+ .ins .relatorio {padding:0 12px}
+ .ins .uso-geral .sobre-faixas span {font-size:12px}
+}
+
+.rotina-item {display:flex;gap:9px;align-items:center;line-height:1.3}
+.rotina-item span {flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--tinta);color:var(--accent)}
+.rotina-item svg {width:20px;height:20px}
+[data-tema=noite] .rotina-item span {background:#bea0fa1c}

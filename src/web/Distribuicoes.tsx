@@ -1,15 +1,23 @@
 import type { Crisis } from "./api";
-import { DistList } from "./DistList";
-import { IRRADIACOES, LADOS, SINTOMAS, TIPOS_DOR } from "./opcoes";
+import { IRRADIACOES, LADOS, SINTOMAS, TIPOS_DOR, rotulo } from "./opcoes";
 import { distribution } from "./stats";
+import { Frequencia } from "./CardAnalise";
 
-export function Distribuicoes({ list }: { list: Crisis[] }) {
-  return (
-    <div className="cols">
-      <DistList title="Regiões da dor" options={LADOS} rows={distribution(list, "sides")} />
-      <DistList title="Irradiação" options={IRRADIACOES} rows={distribution(list, "irradiation")} />
-      <DistList title="Tipo de dor" options={TIPOS_DOR} rows={distribution(list, "pain_types")} />
-      <DistList title="Sintomas" options={SINTOMAS} rows={distribution(list, "symptoms")} />
-    </div>
-  );
+const campos = {
+  sides:["Regiões marcadas",LADOS], irradiation:["Irradiação",IRRADIACOES],
+  pain_types:["Tipos de dor",TIPOS_DOR], symptoms:["Sintomas",SINTOMAS]
+} as const;
+
+export function Distribuicoes({list,camposVisiveis=["sides","irradiation","pain_types","symptoms"],compacto=false}:
+  {list:Crisis[];camposVisiveis?:(keyof typeof campos)[];compacto?:boolean}) {
+  return <>{camposVisiveis.map(k=>{
+    const [titulo,opcoes]=campos[k];
+    const linhas=distribution(list,k);
+    if(compacto) return <p className="dist" key={k}><b>{titulo}</b> {linhas.map(r=>rotulo(opcoes,r.id)+" ("+r.count+")").join(", ")||"—"}</p>;
+    return <div className="subgrupo" key={k}>
+      <h4>{titulo}</h4>
+      {!linhas.length&&<p className="muted small">Sem registros no período.</p>}
+      {linhas.map(r=><Frequencia key={r.id} nome={rotulo(opcoes,r.id)} n={r.count} total={list.length}/>)}
+    </div>;
+  })}</>;
 }

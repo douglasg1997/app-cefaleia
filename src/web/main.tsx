@@ -9,6 +9,8 @@ import "./detalhes.css";
 import "./layout.css";
 import "./internas.css";
 import "./fluxo.css";
+import "./insights.css";
+import "./resumo-grupos.css";
 aplicarTema(lerTema());
 aplicarAnimacoes(lerAnimacoes());
 createRoot(document.getElementById("root")!).render(<App />);

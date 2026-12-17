@@ -1,0 +1,50 @@
+.sobre {margin:26px 0 20px;line-height:1.35}
+.interna .sobre h3 {margin:0 0 16px;font-size:25px}
+.sobre h3 svg.ico {width:29px;height:29px}
+.sobre-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.sobre article {background:var(--painel);border:1px solid var(--borda);border-radius:21px;padding:16px 18px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.sobre h4 {display:flex;align-items:center;gap:10px;color:var(--fg);font-size:17px;font-weight:650;letter-spacing:-.02em;margin:0}
+.sobre h4 span {display:grid;place-items:center;background:var(--tinta);color:var(--accent);width:35px;height:35px;flex:none;border-radius:12px}
+.sobre h4 svg.ico {width:22px;height:22px}
+.sobre h4 small {margin-left:auto;color:var(--muted);font-size:15px;font-weight:500}
+.sobre strong {display:block;font-size:27px;color:var(--fg);font-weight:650;letter-spacing:-.03em;line-height:1.16;margin-bottom:6px}
+.sobre strong small {font-size:17px;font-weight:500;letter-spacing:0;color:var(--muted)}
+.sobre-barra {height:13px;border-radius:9px;display:flex;overflow:hidden;gap:4px}
+.sobre-barra i {border-radius:3px}
+.sobre-faixas {display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
+.sobre-faixas:has(>div:nth-child(4)) {grid-template-columns:repeat(2,1fr)}
+.sobre-faixas span {display:flex;align-items:center;gap:6px;font-size:14px}
+.sobre-faixas i {width:10px;height:10px;border-radius:50%;flex:none}
+.sobre-linhas {display:grid;gap:10px;font-size:15px}
+.sobre-linhas div {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.sobre-linhas div+div {border-top:1px solid var(--borda);padding-top:10px}
+.sobre-linhas b {color:var(--accent);font-size:17px;margin-left:auto}
+.sobre-linhas time {color:var(--muted);font-size:13px;font-weight:450;margin-left:5px}
+.sobre-par {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-size:15px}
+.sobre-par>div:first-child {padding-right:10px}
+.sobre-par>div+div {border-left:1px solid var(--borda);padding-left:18px}
+.sobre strong.sobre-ok {color:var(--sem-dor)}
+[data-tema=brisa] .sobre strong.sobre-ok {color:#286637}
+.sobre-ok svg.ico {width:17px;height:17px;border:1.5px solid;border-radius:50%;margin-left:8px;vertical-align:2px}
+.sobre-nota {display:flex;gap:10px;align-items:flex-start;color:var(--muted);line-height:1.5;font-size:14px;margin:17px 2px}
+.sobre-nota svg {flex:none;color:var(--accent);width:19px;height:19px;margin-top:1px}
+.sobre-nota p {margin:0}
+@media(max-width:365px){
+ .sobre article {padding:14px}
+ .sobre h4 {font-size:16px;gap:7px}
+ .sobre-faixas span,.sobre-linhas,.sobre-par {font-size:13px}
+ .sobre-linhas b {font-size:16px}
+ .sobre-par>div+div {padding-left:12px}
+}
+@media(min-width:900px){
+ .interna .sobre h3 {font-size:28px;margin-bottom:20px}
+ .sobre-grid {grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+ .sobre-grid article {grid-column:span 2;padding:20px;gap:20px}
+ .sobre-grid article:nth-child(-n+2) {grid-column:span 3}
+ .sobre h4 {font-size:18px}
+ .sobre strong {font-size:31px}
+ .sobre-faixas:has(>div:nth-child(4)) {grid-template-columns:repeat(4,1fr)}
+ .sobre-linhas {font-size:16px}
+ .sobre-linhas b {font-size:19px}
+ .sobre-nota,.sobre-faixas span {font-size:15px}
+}

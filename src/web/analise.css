@@ -1,0 +1,41 @@
+.sobre.analise-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:16px 0}
+.analise-grid article {gap:15px}
+.analise-grid h4 small {text-align:right;max-width:42%;letter-spacing:0}
+.analise-grid p {margin:0;line-height:1.45}
+.analise-grid .muted.small {font-size:14px}
+.analise-grid .dist {display:grid;font-size:15px;align-items:center}
+.analise-grid .dist .c {color:var(--muted)}
+.analise-grid .dist .c b {display:inline-block;text-align:right;color:var(--accent);min-width:48px;font-size:16px}
+.analise-grid .ins-mapa b {color:var(--accent);font-size:18px}
+.analise-grid .ins-mapa>div>div {flex-wrap:wrap;gap:4px}
+.analise-grid .meter i {display:block;background:var(--accent);height:100%}
+.analise-grid .ins-compara strong {margin:0;color:var(--accent)}
+.analise-grid .ins-compara+.ins-compara strong {color:var(--muted)}
+.analise-grid .sobre-faixas {grid-template-columns:1fr 1fr 1.2fr}
+.analise-grid .sobre-faixas:has(>div:nth-child(4)) {grid-template-columns:1fr 1fr}
+.analise-grid .sobre-faixas+.sobre-par {padding-top:14px;border-top:1px solid var(--borda)}
+.analise-grid .sobre-par strong {font-size:clamp(23px,6vw,28px)}
+.analise-grid .ins-grupo {gap:15px}
+.analise-grid .ins-grupo>b {font-size:16px}
+.analise-dupla {display:grid;gap:6px;font-size:15px}
+.analise-dupla>div {display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.analise-dupla>div>span:last-child {text-align:right;min-width:96px}
+.analise-dupla span b {display:inline-block;min-width:42px;color:var(--accent)}
+.analise-dupla>div+div b {color:var(--fg)}
+.analise-dupla>div+div .meter i {background:var(--sem-dor)}
+[data-tema=brisa] .analise-dupla>div+div .meter i {background:#619763}
+.analise-pico {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;font-size:15px}
+.analise-pico b {font-size:21px;color:var(--accent)}
+.analise-grid .chart {margin:0}
+.analise-grid .chart svg {max-height:200px}
+.interna h3.analise-titulo {margin:24px 0 0}
+@media(min-width:900px){
+ .sobre.analise-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ .analise-grid article {gap:17px;padding:20px}
+ .analise-grid article:only-child {grid-column:1/-1}
+}
+@media(max-width:365px){
+ .analise-dupla>div {gap:6px;font-size:13px}
+ .analise-dupla>div>span:last-child {min-width:86px}
+ .analise-grid h4 small {font-size:13px}
+}
