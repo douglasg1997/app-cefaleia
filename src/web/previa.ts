@@ -1,17 +1,16 @@
 import { preencherExemplos } from "./exemplos";
 import { normalizarRegioes } from "../regioes";
 import { novaCrise, dayKey, type Crisis, type Dia, type Profile } from "./api";
-import { gravarLocal, lerLocal } from "./store";
+import { gravarLocal, lerLocal, chaveDiario } from "./store";
 
 // Pages usa os mesmos tipos do app, com armazenamento separado da demonstração.
 const local = import.meta.env.MODE === "pages";
-const chave = local ? "diario.v1" : "cefaleia.previa.v4";
 const dados: { exemplos60?: boolean; perfil: Profile; crises: Crisis[]; dias: Dia[] } = {
   perfil: { name: local ? "" : "Ana", email: local ? "Neste aparelho" : "Prévia local", sex: null, height_cm: null, weight_kg: null },
   crises: [], dias: []
 };
 function lerDados() {
-  const salvo = lerLocal(chave);
+  const salvo = lerLocal(chaveDiario);
   if (!salvo) return;
   Object.assign(dados, JSON.parse(salvo));
   dados.dias ??= [];
@@ -37,7 +36,7 @@ function iniciarPrevia() {
   if (!dados.exemplos60) {
     preencherExemplos(dados,adicionar);
     dados.exemplos60=true;
-    gravarLocal(chave,JSON.stringify(dados));
+    gravarLocal(chaveDiario,JSON.stringify(dados));
   }
 }
 
@@ -117,11 +116,11 @@ export function consultar(path: string, method: string, body: unknown) {
     }
   }
   if (anterior) {
-    try { localStorage.setItem("app-cefaleia." + chave, JSON.stringify(dados)); }
+    try { localStorage.setItem("app-cefaleia." + chaveDiario, JSON.stringify(dados)); }
     catch {
       Object.assign(dados, anterior);
       throw new Error("Não foi possível salvar neste aparelho. Verifique o espaço e as permissões do navegador.");
     }
-  } else if (method !== "GET") gravarLocal(chave, JSON.stringify(dados));
+  } else if (method !== "GET") gravarLocal(chaveDiario, JSON.stringify(dados));
   return structuredClone(resposta);
 }

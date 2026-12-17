@@ -1,0 +1,13 @@
+.perfil .manutencao {line-height:1.42;font-size:16px;overflow-wrap:anywhere}
+.perfil .manutencao p {margin:0}
+.manutencao .small {font-size:14px}
+.manutencao [role=status]:empty {display:none}
+.manutencao [role=status] {color:var(--accent);font-size:15px}
+.estado-perfil {display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;flex-wrap:wrap}
+.estado-perfil b {color:var(--accent);font-size:16px}
+.manutencao button svg.ico {flex:none;width:21px;height:21px}
+.manutencao input[hidden] {display:none}
+.revisar-backup {display:grid;gap:10px;border-top:1px solid var(--borda);padding-top:16px}
+.revisar-backup label {display:flex;flex-direction:row;gap:12px;align-items:center;min-height:48px;font-size:15px}
+.revisar-backup input {flex:none;width:22px;height:22px;min-height:0;accent-color:var(--accent)}
+.aviso-versao {display:flex;margin:8px auto;padding:10px 18px;font-size:15px;font-weight:650;color:var(--on-accent);background:var(--accent);border-radius:18px}

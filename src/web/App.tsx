@@ -12,11 +12,15 @@ import { Resumo } from "./Resumo";
 import { Sheet } from "./Sheet";
 import { useTema } from "./theme";
 import { useTeclado } from "./teclado";
+import { useAtualizacao } from "./atualizacao";
+import { avisoRestauracao } from "./BackupPerfil";
 import { useCrises } from "./useCrises";
 
 function Logado({ onSair }: { onSair: () => void }) {
   const k = useCrises();
-  const [tab, setTab] = useState<Tab>("inicio");
+  const [restaurado]=useState(avisoRestauracao);
+  const {pronta}=useAtualizacao();
+  const [tab, setTab] = useState<Tab>(restaurado?"perfil":"inicio");
   const [sel, setSel] = useState(dayKey(new Date()));
   const [sheet, setSheet] = useState<Crisis | null>(null);
   const [ass, setAss] = useState<{ c: Crisis; passo: number; rapido?: boolean; tomei?: boolean } | null>(null);
@@ -44,6 +48,7 @@ function Logado({ onSair }: { onSair: () => void }) {
     <>
       <main className={tab === "inicio" ? undefined : "interna " + tab}>
         {tab !== "inicio" && <Cabecalho titulo={tab === "historico" ? (tema === "noite" ? "Histórico" : "Diário") : tab === "perfil" ? "Perfil" : tema === "brisa" ? "Insights" : "Resumo"}/>}
+        {pronta&&tab==="inicio"&&!sheet&&<button className="aviso-versao" onClick={()=>setTab("perfil")}>Nova versão disponível · Ver no perfil</button>}
         {flash && <p className="flash" role="status">{flash}</p>}
         {tab === "inicio" && <Inicio desfazerInicio={desfazivel && k.list.some(c => c.id === desfazivel.id && c.duration_min == null)
           ? () => { setDesfazivel(null); void desfazer(desfazivel); } : undefined} k={k} folha={!!sheet} perfil={() => setTab("perfil")} onSheet={c => tema === "noite" ? (setDesfazivel(c), setSheet(c)) : setAss({ c, passo: tema === "pulso" ? 0 : 1, rapido: true })} onOntem={dia => { irHistorico(dia); setAss({ c: novaCrise(dia), passo: 0 }); }}
@@ -54,7 +59,7 @@ function Logado({ onSair }: { onSair: () => void }) {
         </div>}
         {tab === "historico" && <Historico k={k} sel={sel} setSel={setSel} onEditar={c => setAss({ c, passo: 0 })} setFlash={setFlash} />}
         {tab === "resumo" && <Resumo />}
-        {tab === "perfil" && <ProfilePage onLogout={onSair} />}
+        {tab === "perfil" && <ProfilePage onLogout={onSair} restaurado={restaurado} />}
       </main>
       <Navegacao tab={tab} ir={setTab} />
       {sheet && (

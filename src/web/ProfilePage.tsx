@@ -3,10 +3,14 @@ import { api, bmi, bmiClass, Profile } from "./api";
 import { IconPerfil, IconCheck } from "./Icons";
 import { Instalar } from "./Instalar";
 import { Pergunta } from "./Pergunta";
+import { BackupPerfil } from "./BackupPerfil";
+import { AtualizacaoPerfil } from "./AtualizacaoPerfil";
 import { TemaSeletor } from "./TemaSeletor";
 
-export function ProfilePage({ onLogout }: { onLogout: () => void }) {
+export function ProfilePage({ onLogout, restaurado }: { onLogout: () => void; restaurado:string|null }) {
   const [p, setP] = useState<Profile | null>(null);
+  const [alterado,alterar]=useState(false);
+  const [revisando,revisar]=useState(false);
   const [msg, setMsg] = useState("");
   const [sair, setSair] = useState(false);
   useEffect(() => { api<Profile>("/profile").then(setP).catch((e) => setMsg(e.message)); }, []);
@@ -14,14 +18,19 @@ export function ProfilePage({ onLogout }: { onLogout: () => void }) {
   const v = p.weight_kg && p.height_cm ? bmi(p.weight_kg, p.height_cm) : null;
   async function save(e: React.FormEvent) {
     e.preventDefault(); setMsg("");
-    try { await api("/profile", "PUT", p); setMsg("Salvo."); } catch (x) { setMsg((x as Error).message); }
+    try { await api("/profile", "PUT", p); alterar(false); setMsg("Salvo."); } catch (x) { setMsg((x as Error).message); }
   }
   const numVal = (s: string) => (s === "" ? null : Number(s));
   return (
     <>
+      {restaurado&&<p className="flash" role="status">{restaurado}</p>}
+      {(import.meta.env.MODE==="pages"||import.meta.env.MODE==="previa")&&<>
+        <AtualizacaoPerfil bloqueado={alterado||revisando}/>
+        <BackupPerfil perfil={p} alterado={alterado} revisar={revisar}/>
+      </>}
       <Instalar/>
-      {import.meta.env.MODE === "pages" && <p className="nota">Seus dados ficam somente neste navegador, sem sincronização. Limpar os dados do site apaga os registros. Exporte uma cópia em CSV no Resumo.</p>}
-      <form className="card cadastro" onSubmit={save}>
+      {import.meta.env.MODE==="pages"&&<p className="nota">O diário fica apenas neste navegador. Limpar os dados do site pode apagar seus registros.</p>}
+      <form className="card cadastro" onChange={()=>{alterar(true);setMsg("")}} onSubmit={save}>
         <div className="identidade"><span><IconPerfil/></span><div><h3>{p.name || "Meu perfil"}</h3><p className="muted">{p.email}</p></div></div>
         <label>Nome<input required value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} /></label>
         <label>Sexo<span className="hint">Usado para mostrar opções como menstruação.</span>

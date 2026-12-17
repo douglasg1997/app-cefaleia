@@ -2,8 +2,10 @@
 
 ## Última entrega
 
-Douglas aprovou a publicação no GitHub Pages. A versão estática está em `gh-pages` no commit `d8a4630`. Veja [a comparação](../preview/revisao-fluxo.html) e [a prévia interativa](../preview/diario-enxaqueca.html).
+Douglas aprovou a publicação no GitHub Pages. A versão estática está em `gh-pages` no commit `c6722b2`. Veja [a comparação](../preview/revisao-fluxo.html) e [a prévia interativa](../preview/diario-enxaqueca.html).
 
+- Etapa 2.0 · Perfil traz versão instalada, busca de atualização e backup JSON local no PWA. O app verifica a versão ao abrir, ao voltar para a janela e periodicamente. O botão Atualizar agora recarrega a interface. A versão é definida em src/web/atualizacao.ts. Manter skipWaiting e clientsClaim e testar a troca de versão em perfil isolado.
+- A cópia inclui perfil, todas as crises e check-ins, tema, animações e último remédio. O JSON não é criptografado. Importação por confirmação, sem apagar dados locais. Não há restauração de rascunhos, tokens ou preferências de instalação. A prévia usa arquivos próprios. Testes com node tests/backup.mjs.
 - Tipos de dor exibe ícones e contador de escolhas nos três temas. Veja [as capturas](../preview/tipos-de-dor.png). A lista pain_types continua compatível com registros antigos.
 - Ações principais acima do check-in e da navegação. A intensidade no Lume fecha a folha, o Brisa salva a localização diretamente e a escala aceita arrastar. A confirmação prioriza alívio e reabertura.
 - O histórico cria registros apenas ao salvar. Cada edição usa uma chave por crise ou, para uma nova, por dia. Os rascunhos podem ser retomados por 12 horas. O histórico permite editar e remover check-ins. O botão Sim abre diretamente o registro de ontem.
@@ -27,7 +29,7 @@ Nesta sessão o Douglas pediu, em ordem: ajustes da nutricionista Dani (sintomas
 | Prévia | `npm run previa` e abrir [o HTML](../preview/diario-enxaqueca.html) | `cefaleia.previa.v4`, com perfil de demonstração |
 | Versão com contas | `npm run db:local`, depois `npm run dev:api` e `npm run dev` em terminais separados | Worker Hono e D1 local. As sete migrações já foram aplicadas neste PC |
 
-**Preserve os registros do Douglas.** Limpar os dados do site pode apagá-los. A exportação fica em Resumo → Relatório → Exportar crises (CSV). Não há restauração automática por CSV. Teste apenas com dados fictícios em perfil isolado. O Pages e a prévia usam `src/web/previa.ts` e `store.ts`. Mudanças no Worker não migram o armazenamento do navegador.
+**Preserve os registros do Douglas.** Limpar os dados do site pode apagá-los. Para transferência use Perfil → Baixar backup. A exportação CSV fica em Resumo → Relatório → Exportar crises (CSV). Não há restauração automática por CSV. Teste apenas com dados fictícios em perfil isolado. O Pages e a prévia usam `src/web/previa.ts` e `store.ts`. Mudanças no Worker não migram o armazenamento do navegador.
 
 ## Histórico das alterações publicadas
 

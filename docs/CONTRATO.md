@@ -81,3 +81,9 @@ Veja [os fluxos e temas](DESIGN_V3.md) e [os ambientes de armazenamento](CONTEXT
 - A comparação usa o mesmo número de dias imediatamente anteriores. Cada crise conta pelo início. O calendário inclui as continuações e usa a maior intensidade do dia. A hora final é exclusiva e intervalos reais sobrepostos contam uma vez. Incluem-se quatro dias antes da janela para buscar continuações. Sem hora, atribui-se toda a duração ao dia informado. Duração ausente fica fora do total. Uma crise sem fim e com hora real pode continuar até agora dentro da janela de 24 horas.
 - Dia sem crise exige check-in e ausência de dor registrada. Sem registro fica em aberto. As médias de intensidade usam apenas notas numéricas. Sono e estresse contam uma vez por dia, com preferência pelo check-in e depois pela média dos inícios. Hábitos e alimentos usam listas preenchidas ou revisão explícita sem itens.
 - A data do remédio vem de med_at ou do dia da crise se faltar o horário. O agrupamento separa nome e dose, ignorando caixa e espaços na dose. Respostas por faixa não entram na média numérica de alívio. Os CSV preservam o formato e a seleção por data de início e por dia de check-in.
+
+## Backup do diário local · formato 1
+
+Arquivo JSON local com formato "app-cefaleia", versao 1, criado (data ISO), demonstracao (booleano), diario (perfil, crises e dias) e preferencias (tema, animacoes e ultimoRemedio). Ver src/web/backup.ts. Não enviar ao servidor. A leitura separa simulação e dados reais. A chave de produção continua app-cefaleia.diario.v1. Nenhum campo novo na API ou no D1.
+
+A restauração importa somente novos registros. Conflitos de ID ou dia ficam com o valor local. Crises iguais com IDs diferentes são ignoradas ao mesclar com as já salvas. Perfil e preferências são opcionais. O diário é gravado em uma única operação após confirmação e conferência do estado original. O histórico de exportação indica geração do arquivo, não garantia de download.

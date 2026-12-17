@@ -14,6 +14,7 @@ export default defineConfig(({ mode }) => {
     react(),
     VitePWA({
       registerType: "autoUpdate",
+      injectRegister: mode === "pages" ? false : "auto",
       includeAssets: [],
       manifest: {
         name: "Diário de Enxaqueca",
@@ -32,7 +33,7 @@ export default defineConfig(({ mode }) => {
           { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
         ]
       },
-      workbox: { navigateFallback: base + "index.html", globPatterns: ["**/*.{js,css,html,svg,png,woff,woff2}"], maximumFileSizeToCacheInBytes: 3000000, navigateFallbackDenylist: [/^\/api\//, /\/cabeca3d\.html$/] }
+      workbox: { skipWaiting: true, clientsClaim: true, navigateFallback: base + "index.html", globPatterns: ["**/*.{js,css,html,svg,png,woff,woff2}"], maximumFileSizeToCacheInBytes: 3000000, navigateFallbackDenylist: [/^\/api\//, /\/cabeca3d\.html$/] }
     })
   ]
   };

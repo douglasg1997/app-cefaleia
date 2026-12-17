@@ -38,3 +38,5 @@ A barra de progresso permite mudar de etapa. Voltar, Pular e Continuar preservam
 - Use as capturas das galerias para comparar alinhamento e proporção. Brisa usa tons creme e verde com ilustrações, Lume usa roxo noturno e lua, Pulso usa grafite, menta e barras. Preserve os alvos de toque, o foco visível e a redução de movimento.
 
 Padrões e Remédios compartilham os cards de CardAnalise.tsx. No computador, a grade tem duas colunas. Em telas menores, os cards ficam empilhados. Hábitos e alimentos mostram as duas frequências com contagem e percentual. O alívio reúne as respostas por faixa e mostra a média numérica separadamente. A galeria local fica em preview/insights.html.
+
+No PWA, Perfil exibe Atualizações e Backup e restauração nos três temas. Uma nova versão pronta gera aviso no Início. A troca da interface depende do toque em Atualizar agora. A restauração permite revisar contagens, manter o perfil atual e cancelar antes de gravar. Na prévia local não há atualização de versão pela rede.

@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { acompanharAtualizacoes } from "./atualizacao";
 import { App } from "./App";
 import { aplicarAnimacoes, aplicarTema, lerAnimacoes, lerTema } from "./theme";
 import "@fontsource-variable/dm-sans/index.css";
@@ -11,6 +12,8 @@ import "./internas.css";
 import "./fluxo.css";
 import "./insights.css";
 import "./resumo-grupos.css";
+import "./manutencao.css";
 aplicarTema(lerTema());
 aplicarAnimacoes(lerAnimacoes());
 createRoot(document.getElementById("root")!).render(<App />);
+acompanharAtualizacoes();
