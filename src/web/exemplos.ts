@@ -38,6 +38,9 @@ export function preencherExemplos(dados:{crises:Crisis[];dias:Dia[]}, adicionar:
       j===4?"Precisei interromper o trabalho e descansar.":j===9?"Fiquei em um quarto escuro.":null;
     adicionar({
       day,at:data.toISOString(),duration_min:virou?600:[90,135,60,45,210,120,105][j%7],
+      impact:forte?3:j%2?2:j%4===0?1:0,
+      impact_areas:forte?["trabalho","falta","repouso"]:j%2?["casa","social"]:[],
+      lost_min:forte?60:j%2?30:null,
       intensity:intensidades[j],intensity_approx:j===2?1:null,
       sides:[["direito"],["frontal","direito"],["esquerdo"],["ambos"],["frontal","esquerdo"],["nuca"]][j%6],
       pain_types:forte?["pulsatil","pressao"]:j%2?["pressao"]:["pulsatil"],

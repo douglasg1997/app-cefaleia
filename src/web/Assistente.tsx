@@ -1,3 +1,5 @@
+import { PerguntaImpacto } from "./ImpactoRotina";
+import { textoImpacto } from "./impacto";
 import { alternarRegiao } from "../regioes";
 import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { api, Crisis, dayKey, fmtDay, fmtDuration, Profile } from "./api";
@@ -38,6 +40,7 @@ const DURACOES: [number, string][] = [[15, "15 min"], [30, "30 min"], [60, "1 h"
 const text = (s: string) => s.trim() || null;
 /** Campos enviados ao salvar (normalizados). Só os que mudam em relação à crise original vão para a API. */
 const carga = (c: Crisis): Record<string, unknown> => ({
+  impact:c.impact??null, impact_areas:c.impact_areas??[], lost_min:c.lost_min??null,
   duration_min: c.duration_min, intensity: c.intensity, intensity_approx: c.intensity_approx, sides: c.sides, pain_types: c.pain_types, pain_type: c.pain_types[0] ?? null,
   pain_type_other: c.pain_types.includes("outro") ? text(c.pain_type_other ?? "") : null,
   irradiation_other: c.irradiation.includes("outro") ? text(c.irradiation_other ?? "") : null,
@@ -288,6 +291,7 @@ function Revisao({ c }: { c: Crisis }) {
     ["Intensidade", c.intensity == null ? "" : `${c.intensity}/10 · ${FAIXA_ROTULO[faixaDe(c.intensity)]}`],
     ["Tipos de dor", tipoDor(c)], ["Onde dói", rotulos(LADOS, c.sides)], ["A dor foi para", irradiacao(c)],
     ["Sintomas", rotulos(SINTOMAS, c.symptoms)], ["Duração", c.duration_min == null ? (emAndamento([c], new Date()) ? "Em andamento" : "Não informada") : fmtDuration(c.duration_min)],
+    ["Impacto na rotina",textoImpacto(c)],
     ["Remédio", [remedioTexto(c), c.med_at && horaLocal(c.med_at), c.med_relief_kind && ALIVIO[c.med_relief_kind], c.med_relief_score == null ? "" : `alívio ${c.med_relief_score}/10`].filter(Boolean).join(" · ")],
     ["Hábitos", rotulos(HABITOS, c.habits)], ["Sono", c.sleep_hours == null ? "" : `${String(c.sleep_hours).replace(".", ",")} h`], ["Estresse", c.stress == null ? "" : `${c.stress}/10`],
     ["Alimentos", [rotulos(ALIMENTOS, c.foods), c.foods.includes("outro") && c.foods_other].filter(Boolean).join(" · ")]
@@ -350,6 +354,7 @@ export function Assistente({ tomei, navegar, desfazer, crisis, passoInicial = 0,
     const novo = carga(c), orig = carga(crisis);
     const body: Record<string, unknown> = {};
     for (const k of Object.keys(novo)) if (JSON.stringify(novo[k]) !== JSON.stringify(orig[k])) body[k] = novo[k];
+    if ("lost_min" in body || "impact_areas" in body) body.impact=novo.impact;
     if (c.at !== crisis.at) { body.at = c.at; body.day = dayKey(new Date(c.at)); }
     if (novo.med_at && !semHora(c.at) && Date.parse(String(novo.med_at)) < Math.floor(Date.parse(c.at) / 60000) * 60000) {
       setBusy(false);
@@ -375,7 +380,7 @@ export function Assistente({ tomei, navegar, desfazer, crisis, passoInicial = 0,
     window.scrollTo(0,0);
   };
   const corpo: Record<Passo, ReactNode> = {
-    intensidade: <Intensidade c={c} set={set} />, onde: <Onde c={c} set={set} rapido={rapido} />, sente: <Sente c={c} set={set} />, duracao: <Duracao c={c} set={set} />,
+    intensidade: <Intensidade c={c} set={set} />, onde: <Onde c={c} set={set} rapido={rapido} />, sente: <Sente c={c} set={set} />, duracao: <><Duracao c={c} set={set} /><PerguntaImpacto c={c} mudar={dados=>setC(x=>({...x,...dados}))}/></>,
     medicacao: <Medicacao c={c} set={set} />, gatilhos: <Gatilhos c={c} sex={sex} set={set} />,
     obs: (
       <>

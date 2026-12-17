@@ -4,6 +4,7 @@ export type Profile = { email: string; name: string; sex: string | null; weight_
 export type Crisis = {
   id: number; day: string; at: string;
   duration_min: number | null; intensity: number | null;
+  impact: number | null; impact_areas: string[]; lost_min: number | null;
   side: string | null; sides: string[]; pain_type: string | null; pain_types: string[];
   pain_type_other: string | null; irradiation_other: string | null;
   irradiation: string[]; symptoms: string[];
@@ -79,7 +80,7 @@ export const minutosDesde = (iso: string, agora = new Date()) => Math.min(4320, 
 // Registro ainda sem persistência. O id zero é exclusivo da edição local.
 export function novaCrise(day: string, at = (day === dayKey(new Date()) ? new Date() : noTimeAt(day)).toISOString()): Crisis {
   return {
-    id: 0, day, at, duration_min: null, intensity: null,
+    id: 0, day, at, impact: null, impact_areas: [], lost_min: null, duration_min: null, intensity: null,
     side: null, sides: [], pain_type: null, pain_types: [], pain_type_other: null, irradiation_other: null, irradiation: [], symptoms: [], medication: null,
     med_dose: null, med_qty: null, med_at: null, med_relief_score: null, med_relief_kind: null,
     intensity_approx: null, triggers_reviewed: null, period: null, sleep_hours: null, stress: null, habits: [], foods: [],

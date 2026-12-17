@@ -3,6 +3,7 @@ import { Crisis, novaCrise, dayKey, fmtDay, fmtTime, plural } from "./api";
 import { CheckInHistorico } from "./CheckIn";
 import { temRascunho } from "./rascunho";
 import { continua, diaRemedio } from "./insights";
+import { ImpactoSalvo } from "./ImpactoRotina";
 import { DayCard } from "./DayCard";
 import { useCrises } from "./useCrises";
 import { Semanas } from "./Semanas";
@@ -14,6 +15,8 @@ type Props = { k: K; sel: string; setSel: (d: string) => void; onEditar: (c: Cri
 
 export function Historico({ k, sel, setSel, onEditar, setFlash }: Props) {
   const [apagado, setApagado] = useState<Crisis | null>(null);
+  const [encerrada,setEncerrada]=useState<number|null>(null);
+  const registro=k.list.find(c=>c.id===encerrada&&c.day===sel);
   const hoje = dayKey(k.today);
   const extras = k.list.filter(c => c.day !== sel && (continua(c,sel,new Date()) || (c.medication && diaRemedio(c) === sel)));
   const temDor = extras.some(c => continua(c,sel,new Date()));
@@ -31,7 +34,8 @@ export function Historico({ k, sel, setSel, onEditar, setFlash }: Props) {
       {apagado && <p className="desfazer-barra" role="status">Registro de {fmtDay(apagado.day)}, {fmtTime(apagado.at)} apagado.<button type="button" className="link" onClick={desfazerApagar}>Desfazer</button></p>}
       {k.err && <p className="err" role="alert">{k.err}</p>}
       {extras.map(c => <button key={c.id} className="secondary wide" onClick={()=>onEditar(c)}>{continua(c,sel,new Date()) ? "Continuação da crise" : "Remédio da crise"} de {fmtDay(c.day)}<IconAvancar/></button>)}
-      <DayCard continuacao={temDor} retomar={temRascunho(nova)} day={sel} today={hoje} list={k.list.filter((c) => c.day === sel)} onAdd={() => onEditar(nova)} onEdit={onEditar} onRemove={apagar} onFinish={async (c) => { await k.finish(c); }} />
+      <DayCard continuacao={temDor} retomar={temRascunho(nova)} day={sel} today={hoje} list={k.list.filter((c) => c.day === sel)} onAdd={() => onEditar(nova)} onEdit={onEditar} onRemove={apagar} onFinish={async (c) => { const r=await k.finish(c); if(r) setEncerrada(r.id); }} />
+      {registro&&<section className="card"><ImpactoSalvo c={registro} recarregar={k.load} erro={setFlash}/></section>}
       {sel <= hoje && <CheckInHistorico key={sel} day={sel} hoje={hoje} temCrise={temDor || k.list.some(c => c.day === sel)} setFlash={setFlash}/>}
       {recentes.length > 0 && <section className="recentes"><h3><IconRelogio/>Outros dias com crise</h3>
         {recentes.map(dia => <button key={dia} onClick={() => { setSel(dia); window.scrollTo(0,0); }}>

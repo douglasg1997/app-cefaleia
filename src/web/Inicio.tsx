@@ -1,3 +1,4 @@
+import { ImpactoSalvo } from "./ImpactoRotina";
 import { useEffect, useState } from "react";
 import { addDays, api, Crisis, dayKey, fmtDuration, fmtTime, Profile } from "./api";
 import { ALIVIO } from "./opcoes";
@@ -27,6 +28,7 @@ export function Inicio({ desfazerInicio, k, folha, perfil, onSheet, onOntem, onA
   const [busy, setBusy] = useState(false);
   const [enc, setEnc] = useState(false);
   const [ask, setAsk] = useState<{ texto: string; onSim: () => void } | null>(null);
+
   const [salvo, setSalvo] = useState<Crisis | null>(null);
   const [dica, setDica] = useState(() => lerLocal(DICA) !== "1");
   const [dispensadas, setDispensadas] = useState<string[]>(() => { try { return JSON.parse(lerLocal(DISPENSADAS) ?? "[]"); } catch { return []; } });
@@ -127,6 +129,7 @@ export function Inicio({ desfazerInicio, k, folha, perfil, onSheet, onOntem, onA
         <section className="card salvo entra" aria-label="Registro salvo">
           <h3><IconCheck/> Registro salvo</h3>
           <p>{fmtTime(salvo.at)}{salvo.intensity != null && ` · Dor ${FAIXA_ROTULO[faixaDe(salvo.intensity)].toLowerCase()} ${salvo.intensity}/10`}{salvo.duration_min != null && ` · ${fmtDuration(salvo.duration_min)}`}</p>
+          <ImpactoSalvo c={salvo} recarregar={k.load} salvo={setSalvo} erro={setFlash}/>
           {salvo.medication && !salvo.med_relief_kind && salvo.med_relief_score == null && <>
             <p className="alivio-pergunta">Quanto o remédio ajudou?</p>
             <div className="alivio-linha">

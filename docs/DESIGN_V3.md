@@ -40,3 +40,8 @@ A barra de progresso permite mudar de etapa. Voltar, Pular e Continuar preservam
 Padrões e Remédios compartilham os cards de CardAnalise.tsx. No computador, a grade tem duas colunas. Em telas menores, os cards ficam empilhados. Hábitos e alimentos mostram as duas frequências com contagem e percentual. O alívio reúne as respostas por faixa e mostra a média numérica separadamente. A galeria local fica em preview/insights.html.
 
 No PWA, Perfil exibe Atualizações e Backup e restauração nos três temas. Uma nova versão pronta gera aviso no Início. A troca da interface depende do toque em Atualizar agora. A restauração permite revisar contagens, manter o perfil atual e cancelar antes de gravar. Na prévia local não há atualização de versão pela rede.
+
+
+## Impacto na rotina · 2.1
+
+Nos três temas, o encerramento salva a crise antes da pergunta opcional. Cada toque após encerrar salva automaticamente. Em Duração, usar o botão Salvar da edição. Moderado e alto revelam atividades de múltipla escolha, repouso e tempo perdido. Trabalho revela a confirmação de falta. A visão geral e o relatório mostram quatro indicadores e a cobertura.

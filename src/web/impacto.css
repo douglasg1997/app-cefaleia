@@ -1,0 +1,22 @@
+.impacto {margin:10px 0;padding:0;border:0;min-width:0;width:100%;display:grid;gap:8px;text-align:left}
+.impacto legend {font-size:1.16rem;line-height:1.25;font-weight:700;padding:0;margin-bottom:5px}
+.impacto>p.muted {margin:0 0 5px;font-size:14px}
+.impacto button {display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:10px;min-height:50px;padding:10px 12px;font-size:16px;line-height:1.25;color:inherit;border:1px solid var(--borda);border-radius:16px;background:transparent}
+.impacto button[aria-pressed=true] {background:color-mix(in srgb,var(--accent) 13%,transparent);border-color:var(--accent);box-shadow:inset 0 0 0 .5px var(--accent);color:var(--accent)}
+.impacto button i {width:12px;height:12px;flex:none;border-radius:50%;box-shadow:0 0 0 1px #16161928}
+.impacto button small {font-weight:400;font-size:14px;color:var(--muted);display:block;margin-top:3px}
+.impacto svg.ico,.impacto-grade svg.ico {width:21px;height:21px;flex:none;color:var(--accent)}
+.impacto>button svg:last-child {margin-left:auto}
+.impacto>b {margin-top:10px}
+.areas-impacto,.tempo-impacto,.impacto-grade {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.areas-impacto button {padding:9px;gap:7px;font-size:15px}
+.tempo-impacto {grid-template-columns:1fr 1fr auto;align-items:end}
+.tempo-impacto label {display:grid;gap:5px;font-size:14px;margin:0}
+.tempo-impacto select {width:100%;height:50px;border-radius:14px;margin:0;padding:0 10px;background:var(--card);border:1px solid var(--borda);color:inherit;font-size:16px}
+.tempo-impacto button:disabled {opacity:.5}
+.impacto-grade>div {display:grid;align-content:start;justify-items:start;gap:5px;border-radius:16px;border:1px solid var(--borda);padding:14px;font-size:14px;line-height:1.35}
+.impacto-grade strong {color:var(--accent);font-size:23px}
+.impacto-resumo h3 {display:flex;align-items:center;gap:10px}
+.impacto-resumo p.muted {margin:12px 0 0;line-height:1.45}
+@media(max-width:365px){.areas-impacto button {font-size:14px;padding:7px;gap:5px}.impacto-grade>div {padding:10px}}
+@media(min-width:800px){.impacto-grade {grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.impacto-grade>div {padding:18px;font-size:16px}.impacto-grade strong {font-size:27px}}

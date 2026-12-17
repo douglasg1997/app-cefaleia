@@ -1,3 +1,4 @@
+import { AREAS } from "./opcoes";
 import { novaCrise, type Profile, type Crisis, type Dia } from "./api";
 import { normalizarRegioes } from "../regioes";
 import type { Tema } from "./theme";
@@ -50,6 +51,10 @@ function dia(v:unknown):Dia {
 function crise(v:unknown):Crisis {
   objeto(v);
   const rotina=dia(v);
+  const impact=numero(v.impact,0,3), lost_min=numero(v.lost_min,0,4320);
+  const impact_areas=lista(v.impact_areas??[]);
+  exigir(impact_areas.every(id=>AREAS.some(a=>a.id===id)));
+  exigir((impact??0)>=2 || (!impact_areas.length && lost_min==null));
   const id=numero(v.id,1,Number.MAX_SAFE_INTEGER-1);
   exigir(id);
   const sides=normalizarRegioes(lista(v.sides??(v.side?[v.side]:[])));
@@ -57,7 +62,7 @@ function crise(v:unknown):Crisis {
   const alivio=v.med_relief_kind??v.med_relief??null;
   exigir(alivio===null||alivio==="sim"||alivio==="parcial"||alivio==="nao");
   return {
-    ...novaCrise(rotina.day,instante(v.at)),...rotina,id,
+    ...novaCrise(rotina.day,instante(v.at)),...rotina,id,impact,impact_areas,lost_min,
     sides,side:sides[0]??null,pain_types:tipos,pain_type:tipos[0]??null,
     pain_type_other:opcional(v.pain_type_other),irradiation_other:opcional(v.irradiation_other),
     irradiation:lista(v.irradiation),symptoms:lista(v.symptoms),period:opcional(v.period),

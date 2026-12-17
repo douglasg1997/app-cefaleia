@@ -138,6 +138,7 @@ const ENUMS = {
   period: ["madrugada", "manha", "tarde", "noite"],
 } as const;
 const LISTS = {
+  impact_areas: ["trabalho","estudos","casa","exercicio","social","repouso","falta"],
   sides: REGIOES,
   pain_types: ["pulsatil", "pressao", "queimacao", "pontada", "outro"],
   irradiation: ["olho", "ouvido", "face", "mandibula", "dente", "pescoco", "ombro", "outro"],
@@ -150,12 +151,12 @@ const LISTS = {
     "citricos", "fritura", "refrigerante", "leite", "trigo", "outro"],
 } as const;
 const INT_FIELDS: Record<string, [number, number]> = {
-  intensity: [0, 10], duration_min: [0, 4320], stress: [0, 10], med_relief_score: [0, 10], med_qty: [1, 20],
+  impact: [0, 3], lost_min: [0, 4320], intensity: [0, 10], duration_min: [0, 4320], stress: [0, 10], med_relief_score: [0, 10], med_qty: [1, 20],
   intensity_approx: [0, 1], triggers_reviewed: [0, 1],
 };
 const TEXT_FIELDS: Record<string, number> = { pain_type_other: 200, irradiation_other: 200, medication: 200, med_dose: 40, foods_other: 200, notes: 1000 };
 const LIST_KEYS = Object.keys(LISTS);
-const SELECT = "id, day, at, duration_min, intensity, side, sides, pain_type, pain_types, pain_type_other, irradiation, irradiation_other, symptoms, medication, " +
+const SELECT = "id, day, at, impact, impact_areas, lost_min, duration_min, intensity, side, sides, pain_type, pain_types, pain_type_other, irradiation, irradiation_other, symptoms, medication, " +
   "med_dose, med_qty, med_at, med_relief_kind, med_relief_score, intensity_approx, triggers_reviewed, period, sleep_hours, stress, habits, foods, foods_other, notes";
 
 type Row = Record<string, unknown>;
@@ -213,6 +214,13 @@ function parseCrise(b: Row, patch: boolean): Parsed {
     if (!Array.isArray(v) || v.some((x) => typeof x !== "string" || !allowed.includes(x)))
       return { ok: false, error: `Campo inválido: ${k}.` };
     cols[k] = JSON.stringify([...new Set(v as string[])]);
+  }
+  if (has("impact") || has("impact_areas") || has("lost_min")) {
+    if (!has("impact")) return {ok:false,error:"Informe o impacto da crise."};
+    if (Number(cols.impact) < 2) {
+      cols.impact_areas = "[]";
+      cols.lost_min = null;
+    }
   }
   if (has("sides") || has("side")) {
     const regioes = normalizarRegioes(has("sides") ? (b.sides as string[] | null) ?? [] : cols.side ? [String(cols.side)] : []);

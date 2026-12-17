@@ -1,7 +1,7 @@
 import { Crisis, Dia } from "./api";
-import { ALIVIO, ALIMENTOS, HABITOS, irradiacao, LADOS, PERIODOS, SINTOMAS, tipoDor, rotulo, rotulos } from "./opcoes";
+import { IMPACTO, AREAS, ALIVIO, ALIMENTOS, HABITOS, irradiacao, LADOS, PERIODOS, SINTOMAS, tipoDor, rotulo, rotulos } from "./opcoes";
 
-const HEADER = ["Dia", "Hora", "Duração (min)", "Intensidade", "Regiões da dor", "Tipo de dor", "Irradiação", "Sintomas", "Remédio", "Dose", "Comprimidos", "Alívio do remédio (0-10)", "Sono (h)", "Estresse", "Hábitos", "Alimentos", "Outro alimento", "Observações", "Hora do remédio", "Intensidade aproximada", "Período (sem hora)", "Revisou gatilhos", "Alívio (resposta rápida)"];
+const HEADER = ["Dia", "Hora", "Duração (min)", "Intensidade", "Regiões da dor", "Tipo de dor", "Irradiação", "Sintomas", "Remédio", "Dose", "Comprimidos", "Alívio do remédio (0-10)", "Sono (h)", "Estresse", "Hábitos", "Alimentos", "Outro alimento", "Observações", "Hora do remédio", "Intensidade aproximada", "Período (sem hora)", "Revisou gatilhos", "Alívio (resposta rápida)", "Impacto na rotina", "Atividades afetadas", "Tempo perdido (min)"];
 
 // Aspas duplas, e apostrofo antes de = + - @ para o Excel nao executar formula.
 function cell(v: string | number | null | undefined): string {
@@ -16,7 +16,8 @@ export function crisesParaCsv(list: Crisis[], hora: (iso: string) => string): st
     irradiacao(c), rotulos(SINTOMAS, c.symptoms), c.medication, c.med_dose, c.med_qty, c.med_relief_score,
     c.sleep_hours, c.stress, rotulos(HABITOS, c.habits), rotulos(ALIMENTOS, c.foods), c.foods_other, c.notes,
     c.med_at ? hora(c.med_at) : "", c.intensity_approx === 1 ? "Sim" : "",
-    rotulo(PERIODOS, c.period), c.triggers_reviewed === 1 ? "Sim" : "", c.med_relief_kind ? ALIVIO[c.med_relief_kind] : ""
+    rotulo(PERIODOS, c.period), c.triggers_reviewed === 1 ? "Sim" : "", c.med_relief_kind ? ALIVIO[c.med_relief_kind] : "",
+    c.impact==null?"":IMPACTO[c.impact], rotulos(AREAS,c.impact_areas??[]), c.lost_min
   ]);
   return [HEADER, ...rows].map((r) => r.map(cell).join(";")).join("\r\n");
 }

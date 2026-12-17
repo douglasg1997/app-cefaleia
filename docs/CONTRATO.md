@@ -87,3 +87,8 @@ Veja [os fluxos e temas](DESIGN_V3.md) e [os ambientes de armazenamento](CONTEXT
 Arquivo JSON local com formato "app-cefaleia", versao 1, criado (data ISO), demonstracao (booleano), diario (perfil, crises e dias) e preferencias (tema, animacoes e ultimoRemedio). Ver src/web/backup.ts. Não enviar ao servidor. A leitura separa simulação e dados reais. A chave de produção continua app-cefaleia.diario.v1. Nenhum campo novo na API ou no D1.
 
 A restauração importa somente novos registros. Conflitos de ID ou dia ficam com o valor local. Crises iguais com IDs diferentes são ignoradas ao mesclar com as já salvas. Perfil e preferências são opcionais. O diário é gravado em uma única operação após confirmação e conferência do estado original. O histórico de exportação indica geração do arquivo, não garantia de download.
+
+
+## Impacto na rotina · 2.1
+
+Migração 0008_impacto.sql. Em crises, impact é inteiro opcional de 0 (nenhum) a 3 (alto), com 1 leve e 2 moderado. null significa sem resposta. impact_areas é uma lista de trabalho, estudos, casa, exercicio, social, repouso e falta. lost_min é inteiro de 0 a 4320 ou null. Enviar impact ao alterar esses detalhes. Abaixo de 2, a lista fica vazia e o tempo nulo. Backups v1 antigos mantêm ausência de resposta. O CSV inclui três colunas ao fim. Dias afetados e faltas explícitas contam datas distintas de início das crises moderadas ou altas em impacto. Repouso conta crises e o tempo soma os minutos declarados.

@@ -127,3 +127,8 @@ preview/diario-enxaqueca.html   prévia autocontida (localStorage), separada do 
 ## Insights · etapa 1 no GitHub Pages
 
 Galeria em preview/insights.html, com 36 capturas de exemplo. A prévia interativa continua em preview/diario-enxaqueca.html. Testes de cálculo com node tests/insights.mjs. Não houve alteração do armazenamento, da API nem do banco. Os arquivos de interface adicionais são CalendarioDor.tsx, Evolucao.tsx, Padroes.tsx, Tratamento.tsx e insights.css. O cálculo por dia fica em insights.ts. CardsResumo.tsx, CalendarioDor.tsx e SobreCrises.tsx formam a Visão geral. O Relatório tem oito seções compactas. Os estilos compartilhados ficam em resumo-grupos.css. A prévia carrega 60 dias fictícios na primeira abertura, preservando datas já preenchidas. O PWA público não recebe exemplos. JanelaResumo.tsx abre o registro sem sair do calendário. Personalizar período filtra as quatro seções e os CSV por datas inclusivas. A consulta mostra os dados existentes e permite exportar CSV. PDF e novos campos não fazem parte desta etapa.
+
+
+## Impacto na rotina · 2.1
+
+Etapa 2.1 publicada no GitHub Pages nos três temas. Impacto opcional após encerrar no Início ou Histórico, editável em Duração. Resumo e Relatório usam contarImpacto. Testar com node tests/backup.mjs e node tests/insights.mjs. Aplicar 0008 antes de atualizar o Worker. O PWA local dispensa migração.

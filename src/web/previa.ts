@@ -15,6 +15,7 @@ function lerDados() {
   Object.assign(dados, JSON.parse(salvo));
   dados.dias ??= [];
   for (const c of dados.crises) {
+    c.impact ??= null; c.impact_areas ??= []; c.lost_min ??= null;
     c.sides ??= c.side ? [c.side] : [];
     c.pain_types ??= c.pain_type ? [c.pain_type] : [];
     c.pain_type_other ??= null;

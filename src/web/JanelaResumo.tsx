@@ -1,3 +1,4 @@
+import { textoImpacto } from "./impacto";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { IconFechar } from "./Icons";
 import { dayKey, fmtDay, fmtDuration, fmtTime, type Crisis, type Dia } from "./api";
@@ -67,6 +68,7 @@ export function RegistroDia({dia,fechar}:{dia:DiaResumo;fechar:()=>void}) {
         <Campo nome="Irradiação" valor={irradiacao(c)}/>
         <Campo nome="Sintomas" valor={rotulos(SINTOMAS,c.symptoms)}/>
         <Remedio c={c}/>
+        <Campo nome="Impacto na rotina" valor={textoImpacto(c)}/>
         <Rotina item={c}/>
         <Campo nome="Anotações" valor={c.notes}/>
       </article>;
