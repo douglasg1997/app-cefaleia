@@ -28,6 +28,11 @@ export function OutrasDoses({c,set}:{c:Crisis;set:(v:Linha)=>void}){
   const update=(i:number,patch:Partial<Dose>)=>set({...linha,doses:doses.map((d,j)=>i===j?{...d,...patch}:d)});
   if(!c.medication&&!doses.length)return null;
   return <div className="v3 extras">
+    <button type="button" className="secondary wide" onClick={()=>{
+      abrir(doses.length);
+      set({...linha,doses:[...doses,{medication:"",med_qty:1,med_dose:null,med_at:null,med_relief_kind:null,med_relief_score:null,effects:""}]});
+      requestAnimationFrame(()=>document.querySelector(".extras details[open]")?.scrollIntoView({block:"start"}));
+    }}><IconRemedio/>Adicionar outra tomada</button>
     <label>Efeitos indesejados da primeira tomada<input value={linha.effects??""} maxLength={500} placeholder="Opcional" onChange={e=>set({...linha,effects:e.target.value})}/></label>
     {doses.map((d,i)=><details key={i} open={aberta===i} onToggle={e=>{if(e.currentTarget.open) abrir(i)}}>
       <summary>{i+2}ª tomada · {d.medication||"Novo medicamento"} {d.med_at&&fmtTime(d.med_at)}</summary>
@@ -44,10 +49,7 @@ export function OutrasDoses({c,set}:{c:Crisis;set:(v:Linha)=>void}){
       <label>Efeitos indesejados<input value={d.effects} maxLength={500} onChange={e=>update(i,{effects:e.target.value})}/></label>
       <button type="button" className="link" onClick={()=>{abrir(-1);set({...linha,doses:doses.filter((_,j)=>j!==i)})}}>Remover esta tomada</button>
     </details>)}
-    <button type="button" className="secondary wide" onClick={()=>{
-      abrir(doses.length);
-      set({...linha,doses:[...doses,{medication:"",med_qty:1,med_dose:null,med_at:null,med_relief_kind:null,med_relief_score:null,effects:""}]});
-    }}><IconRemedio/>Adicionar outra tomada</button>
+
     {!!doses.length&&<LinhaCrise c={c}/>}
   </div>;
 }

@@ -13,6 +13,7 @@ import "./fluxo.css";
 import "./insights.css";
 import "./resumo-grupos.css";
 import "./manutencao.css";
+import "./revisao.css";
 aplicarTema(lerTema());
 aplicarAnimacoes(lerAnimacoes());
 createRoot(document.getElementById("root")!).render(<App />);

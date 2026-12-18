@@ -1,3 +1,5 @@
+import { SessaoApp } from "./sessao";
+import { useContext, useRef } from "react";
 import { simulacao,lerLocal,chaveDiario } from "./store";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { addDays, api, dayKey, fmtDay, type Crisis, type Dia, type Profile } from "./api";
@@ -70,10 +72,12 @@ function periodoSimulado():Datas {
   return {de:dayKey(addDays(dataLocal(ate),-59)),ate};
 }
 export function Resumo() {
+  const sessao=useContext(SessaoApp);
+  const voltar=useRef(sessao.resumo?.y ?? 0);
   const [perfil, setPerfil] = useState<Profile | null>(null);
-  const [periodo, setPeriodo] = useState<Filtro>(()=>simulacao?periodoSimulado():0);
+  const [periodo, setPeriodo] = useState<Filtro>(()=>sessao.resumo?.periodo ?? (simulacao?periodoSimulado():0));
   const [editando,editar]=useState(false);
-  const [aba, mudar] = useState(0);
+  const [aba, mudar] = useState(sessao.resumo?.aba ?? 0);
   const [dados, setDados] = useState<Awaited<ReturnType<typeof carregar>>|null>(null);
   const [err, setErr] = useState("");
   const [tentativa, repetir] = useState(0);
@@ -87,6 +91,15 @@ export function Resumo() {
     return () => controller.abort();
   }, [periodo,tentativa]);
 
+  useLayoutEffect(()=>{
+    sessao.resumo={periodo,aba,y:voltar.current};
+    if(!dados)return;
+    if(voltar.current) window.scrollTo(0,voltar.current);
+    voltar.current=0;
+    const guardar=()=>{if(sessao.resumo)sessao.resumo.y=window.scrollY};
+    window.addEventListener("scroll",guardar);
+    return ()=>window.removeEventListener("scroll",guardar);
+  },[sessao,periodo,aba,dados]);
   return <div className="ins">
     {simulacao&&<button className="secondary wide" style={{marginBottom:10,minHeight:48}} onClick={()=>setPeriodo(periodoSimulado())}><IconCalendario/>Simulação · 60 dias</button>}
     <div className="periodos" role="group" aria-label="Período">

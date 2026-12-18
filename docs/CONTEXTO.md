@@ -1,6 +1,44 @@
-# Diário de Enxaqueca — continuidade em 17/12/2026
+# Diário de Enxaqueca — continuidade em 18/12/2026
 
-## Última entrega
+## Retomar em casa · versão 3.2.0
+
+O [PWA](https://douglasg1997.github.io/app-cefaleia/) funciona sem conta. Cada navegador guarda seu próprio diário. O [GitHub](https://github.com/douglasg1997/app-cefaleia) guarda o projeto. A troca de computador exige levar separadamente os registros que existirem apenas no computador antigo.
+
+### Transferir o diário
+
+1. No aparelho de origem, salve as edições pendentes. Em **Perfil → Backup e restauração → Baixar backup**, confira o download de `diario-*.json`. O arquivo contém dados de saúde sem criptografia. Mantenha-o em armazenamento pessoal protegido e fora do repositório.
+2. Abra o PWA no aparelho de destino, no navegador que vai usar diariamente. Se já houver dados, faça uma cópia local deles primeiro. Em **Perfil → Restaurar backup**, selecione o JSON e confira as contagens de novos registros, repetidos e conflitos.
+3. Confira as opções de perfil, tratamentos e preferências. Os registros locais prevalecem nos conflitos. Selecione **Confirmar restauração** e confira Diário e Resumo. Rascunhos ficam fora da cópia. Os backups da simulação são exclusivos da prévia.
+4. Se o diário já está no celular e você continuará usando esse aparelho, basta mantê-lo no mesmo navegador. Evite limpar os dados do site para atualizar o PWA.
+
+### Preparar o projeto em outro computador
+
+Instale Git e Node.js com npm. A referência local é Node.js 24.21.0. No terminal, execute o bloco abaixo e abra `preview/diario-enxaqueca.html` para experimentar 60 dias fictícios.
+
+```sh
+git clone https://github.com/douglasg1997/app-cefaleia.git
+cd app-cefaleia
+npm ci
+npm run previa
+```
+
+Para testar a versão estática, execute `npm run build:pages` e depois `npm run dev -- --mode pages` para desenvolver localmente. Use um perfil isolado do navegador. Confira o PWA compilado com `npx vite preview --mode pages` na URL mostrada pelo Vite. A versão com servidor é opcional. As instruções do PC antigo abaixo são históricas.
+
+Leia [AGENTS.md](../AGENTS.md), [CONTRATO.md](CONTRATO.md), [DESIGN_V3.md](DESIGN_V3.md) e [AJUSTES.md](AJUSTES.md). Trabalhe em `main`. A publicação estática usa `gh-pages` e exige pedido do Douglas para cada nova entrega. Nunca envie credenciais, arquivos `.dev.vars`, backups ou dados pessoais. Mantenha a chave `app-cefaleia.diario.v1` e a leitura de registros antigos com `side`.
+
+### Validação de 18/12
+
+A versão 3.2.0 passou nas quatro suítes de teste, na compilação Pages e na verificação TypeScript do Worker. Em Chrome isolado a 360 × 740, nos três temas, a sequência 8 → 6 → 4 passou a 4 → 6 → 4 após corrigir a primeira leitura. Perfil, período e aba foram preservados ao navegar. Na atualização local da versão 3.1.0 para a 3.2.0 o registro de teste foi preservado e o PDF e o backup funcionaram offline. Localize no histórico de main e gh-pages os commits com 3.2.0.
+
+### Mudanças e próximos passos
+
+- As três aparências usam Início, Diário, Resumo e Perfil. O Diário começa a semana no domingo e indica continuações. A tela de crise separa a última nota do pico. A edição atua na medição selecionada e recalcula o pico.
+- `src/web/sessao.ts` mantém em memória rascunhos de perfil e check-in, período, aba e posição do Resumo durante a navegação. Salve os dados antes de recarregar ou trocar de aparelho.
+- O relatório em tela tem seções recolhíveis. A evolução do PDF compara o período selecionado com o período imediatamente anterior de igual duração. A regra substitui a divisão em metades da versão anterior.
+- Antes de uma nova publicação, rode `node tests/backup.mjs`, `node tests/insights.mjs`, `node tests/acompanhamento.mjs` e `node tests/relatorio.mjs`. Execute `npm run build` antes de `npm run build:pages`, pois ambos usam `dist/`.
+- Pendências de validação em aparelhos físicos incluem retorno do Android, teclado, áreas seguras, atualização do PWA instalado e restauração em outro dispositivo. Use dados fictícios. Verifique também a edição de notas empatadas, crises que atravessam a meia-noite e períodos personalizados.
+
+## Histórico anterior à versão 3.2.0
 
 Douglas aprovou a publicação no GitHub Pages. A versão estática está em `gh-pages` no commit `c6722b2`. Veja [a comparação](../preview/revisao-fluxo.html) e [a prévia interativa](../preview/diario-enxaqueca.html).
 
@@ -26,8 +64,8 @@ Nesta sessão o Douglas pediu, em ordem: ajustes da nutricionista Dani (sintomas
 | Ambiente | Como executar | Onde ficam os dados |
 | --- | --- | --- |
 | PWA publicado | `npm run build:pages` gera `dist/` com base `/app-cefaleia/` | `localStorage` na chave `app-cefaleia.diario.v1`, sem login ou sincronização |
-| Prévia | `npm run previa` e abrir [o HTML](../preview/diario-enxaqueca.html) | `cefaleia.previa.v4`, com perfil de demonstração |
-| Versão com contas | `npm run db:local`, depois `npm run dev:api` e `npm run dev` em terminais separados | Worker Hono e D1 local. As sete migrações já foram aplicadas neste PC |
+| Prévia | `npm run previa` e abrir [o HTML](../preview/diario-enxaqueca.html) | `cefaleia.previa.v5` com 60 dias fictícios, ou `cefaleia.previa.v4` na opção anterior |
+| Versão com contas | `npm run db:local`, depois `npm run dev:api` e `npm run dev` em terminais separados | Worker Hono e D1 local. Aplicar as migrações locais em cada computador |
 
 **Preserve os registros do Douglas.** Limpar os dados do site pode apagá-los. Para transferência use Perfil → Baixar backup. A exportação CSV fica em Resumo → Relatório → Exportar crises (CSV). Não há restauração automática por CSV. Teste apenas com dados fictícios em perfil isolado. O Pages e a prévia usam `src/web/previa.ts` e `store.ts`. Mudanças no Worker não migram o armazenamento do navegador.
 

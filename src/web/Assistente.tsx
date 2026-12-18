@@ -58,13 +58,17 @@ const carga = (c: Crisis): Record<string, unknown> => ({
 type SetFn = <K extends keyof Crisis>(k: K, v: Crisis[K]) => void;
 
 function Intensidade({ c, set }: { c: Crisis; set: SetFn }) {
-  const v = c.intensity;
+  const leituras = c.tracking?.pain ?? [];
+  // O índice permanece fixo mesmo se outra leitura passar a ser o pico.
+  const [indice, escolher] = useState(() => Math.max(0, leituras.findIndex(p => p.value === c.intensity && p.approx === !!c.intensity_approx)));
+  const atual = Math.min(indice, leituras.length - 1);
+  const v = leituras[atual]?.value ?? c.intensity;
   const f = v == null ? null : faixaDe(v);
   // Nota digitada na escala: deixa de ser "aproximada" (vinda de uma faixa).
   const nota = (n: number | null) => {
     if(c.tracking?.pain?.length){
       const pain=[...c.tracking.pain];
-      const i=pain.findIndex(p=>p.value===c.intensity);
+      const i=atual;
       if(n==null){if(pain.length>1)return; pain.length=0}
       else if(i>=0){pain[i]={...pain[i],value:n,approx:false}}
       set("tracking",{...c.tracking,pain});
@@ -75,6 +79,12 @@ function Intensidade({ c, set }: { c: Crisis; set: SetFn }) {
   const mover = (d: number) => nota(v == null ? 5 : Math.min(10, Math.max(0, v + d)));
   return (
     <>
+      {leituras.length>1 && <label>Medição a editar
+        <select value={atual} onChange={e=>escolher(+e.target.value)}>
+          {leituras.map((p,i)=><option key={i} value={i}>{i+1} · {fmtDay(dayKey(new Date(p.at)))} · {horaLocal(p.at)} · {p.approx?"≈":""}{p.value}/10</option>)}
+        </select>
+        <span className="hint">Pico da crise · {c.intensity}/10</span>
+      </label>}
       <div className="inten-grande" aria-live="polite">
         <strong>{v == null ? "—" : v}<small>/10</small></strong>
         {f ? <span className={`pilula f-${f}`}>{FAIXA_ROTULO[f]}</span> : <span className="pilula">Toque ou deslize</span>}
@@ -402,7 +412,7 @@ export function Assistente({ tomei, navegar, desfazer, crisis, passoInicial = 0,
   };
   const corpo: Record<Passo, ReactNode> = {
     intensidade: <><Intensidade c={c} set={set}/><HistoricoDor c={c} mudar={patch=>setC(x=>({...x,...patch}))}/></>, onde: <Onde c={c} set={set} rapido={rapido} />, sente: <Sente c={c} set={set} />, duracao: <><Duracao c={c} set={set} /><PerguntaImpacto c={c} mudar={dados=>setC(x=>({...x,...dados}))}/></>,
-    medicacao: <><Medicacao c={c} set={set}/><OutrasDoses c={c} set={v=>set("tracking",v)}/></>, gatilhos: <><Gatilhos c={c} sex={sex} set={set}/><Nutrientes n={c.nutrition??{}} foods={c.foods} mudar={v=>set("nutrition",v)}/><Horarios n={c.nutrition??{}} foods={c.foods} mudar={v=>set("nutrition",v)}/></>,
+    medicacao: <>{crisis.medication ? <details className="v3"><summary>1ª tomada · {c.medication || "Editar"}</summary><Medicacao c={c} set={set}/></details> : <Medicacao c={c} set={set}/>}<OutrasDoses c={c} set={v=>set("tracking",v)}/></>, gatilhos: <><Gatilhos c={c} sex={sex} set={set}/><Nutrientes n={c.nutrition??{}} foods={c.foods} mudar={v=>set("nutrition",v)}/><Horarios n={c.nutrition??{}} foods={c.foods} mudar={v=>set("nutrition",v)}/></>,
     obs: (
       <>
         <label>Anotações<textarea rows={4} maxLength={1000} value={c.notes ?? ""} onChange={(e) => set("notes", e.target.value)} /></label>

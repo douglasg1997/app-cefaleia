@@ -1,6 +1,6 @@
 import { PDFDocument,StandardFonts,rgb,type PDFPage } from "pdf-lib";
 import { dayKey,fmtDay,fmtTime,type Profile,type Crisis } from "./api";
-import { gruposRemedio,comparar,decimal,resumo,curta,dataLocal,type Periodo,type DiaResumo } from "./insights";
+import { gruposRemedio,comparar,decimal,curta,dataLocal,type Periodo,type DiaResumo } from "./insights";
 import { contarImpacto,textoImpacto } from "./impacto";
 import { tempo,nota } from "./formatarResumo";
 import { ALIMENTOS,HABITOS,LADOS,SINTOMAS,TIPOS_DOR,IRRADIACOES,ALIVIO,rotulo,rotulos,tipoDor,irradiacao } from "./opcoes";
@@ -114,10 +114,9 @@ export async function gerarPDF(p:Periodo,prev:Periodo,perfil:Profile|null,op:Opc
     nomes.forEach((t,i)=>{const x=32+89*i;dot(x+4,301,4.4,escala[i]);txt(t,x+13,304,8.4,false,ink)});
   }
   function evolucao(){
-    const k=Math.floor(n/2);
-    const a=k?resumo(dias.slice(0,k)):prev,b=k?resumo(dias.slice(-k)):p;
+    const a=prev,b=p;
     const data=(r:Periodo)=>curta(r.dias[0].key)+(r.dias.length>1?" a "+curta(r.dias[r.dias.length-1].key):"");
-    heading("Evolução",328,k&&n%2?"Metades iguais, sem o dia central":"Comparação de períodos iguais");
+    heading("Evolução",328,"Período anterior e período selecionado");
     const linhas=[["Indicador",data(a),data(b),"Variação"]];
     function row(label:string,x:number|null,z:number|null,f:(v:number)=>string){
       const delta=!x||z==null?null:Math.round((z-x)*100/x);

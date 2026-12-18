@@ -1,4 +1,14 @@
-# Design v3 (inspirado em 3 referências: Lume, Pulso, Brisa)
+# Design v3 · Lume, Pulso e Brisa
+
+## Revisão 3.2.0 · 18/12/2026
+
+Esta revisão prevalece sobre as referências anteriores. Preservar a paleta, as ilustrações, a tipografia e o contraste de cada tema.
+
+- **Navegação.** Usar quatro destinos fixos, com ícone e texto, na ordem Início, Diário, Resumo e Perfil. A identificação da aba ativa acompanha o destino real.
+- **Crise.** Usar cronômetro compacto, última medição e pico identificados separadamente. Priorizar nova nota e nova tomada. Deixar o encerramento acessível e separar as ações de concluir e reabrir na confirmação.
+- **Diário.** Começar a semana no domingo e indicar continuações na faixa horizontal.
+- **Resumo.** Priorizar remédios usados durante crises antes de mostrar o tratamento preventivo. Manter a síntese e o acesso à geração do PDF em destaque. Agrupar os detalhes clínicos, alimentação e hábitos e anotações em seções recolhíveis.
+- **Perfil.** Apresentar dados pessoais e tratamento primeiro, seguidos de aparência, backup e atualização. Em telas largas, distribuir formulário e manutenção em duas colunas.
 
 ## Revisão de 16/12/2026
 

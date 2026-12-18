@@ -109,7 +109,6 @@ export function Inicio({ desfazerInicio, k, folha, perfil, onSheet, onOntem, onA
         <button className="secondary" onClick={() => setAvisos(false)}>Fechar</button>
       </aside>}
       {andamento && temRascunho(andamento) && <button className="link" onClick={() => onAssistente(andamento, 0)}>Retomar rascunho</button>}
-      {andamento && pulso && <div className="ok"><IconCheck /></div>}
       {salvo && !andamento ? null : andamento ? <h1>Crise em andamento</h1> :
         pulso ? <>
           <h1>Hoje, {diaCurto(hoje)}</h1>
@@ -130,6 +129,10 @@ export function Inicio({ desfazerInicio, k, folha, perfil, onSheet, onOntem, onA
         <section className="card salvo entra" aria-label="Registro salvo">
           <h3><IconCheck/> Registro salvo</h3>
           <p>{fmtTime(salvo.at)}{salvo.intensity != null && ` · Dor ${FAIXA_ROTULO[faixaDe(salvo.intensity)].toLowerCase()} ${salvo.intensity}/10`}{salvo.duration_min != null && ` · ${fmtDuration(salvo.duration_min)}`}</p>
+          <div className="duo">
+            <button type="button" className="secondary" onClick={() => void voltou()}>A dor voltou</button>
+            <button type="button" className="primary" onClick={() => {setSalvo(null);window.scrollTo(0,0)}}>Concluir</button>
+          </div>
           <ImpactoSalvo c={salvo} recarregar={k.load} salvo={setSalvo} erro={setFlash}/>
           {salvo.medication && !salvo.med_relief_kind && salvo.med_relief_score == null && <>
             <p className="alivio-pergunta">Quanto {salvo.medication} ajudou na primeira tomada?</p>
@@ -139,7 +142,6 @@ export function Inicio({ desfazerInicio, k, folha, perfil, onSheet, onOntem, onA
           </>}
           {salvo.med_relief_kind && <p className="muted">Alívio do remédio · {ALIVIO[salvo.med_relief_kind]}</p>}
           {salvo.med_relief_score != null && <p className="muted">Alívio do remédio: {salvo.med_relief_score}/10</p>}
-          <button type="button" className="link" onClick={() => void voltou()}>A dor voltou (reabrir a crise)</button>
 
           <div className="atalhos">
             <button type="button" className="secondary" onClick={() => onAssistente(salvo, 2)}>{salvo.symptoms.length ? "Editar sintomas" : "Adicionar sintomas"}</button>

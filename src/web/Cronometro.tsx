@@ -3,11 +3,10 @@ import { leituras } from "./linha";
 import { useEffect, useState } from "react";
 import { remedioTexto } from "./opcoes";
 import { Crisis, dayKey } from "./api";
-import { Pulso } from "./Arte";
 import { useTema } from "./theme";
 import { HoraPicker } from "./HoraPicker";
 import { IconEditar, IconRemedio, IconCrises, IconAvancar, IconPulso, IconPausa, IconTermometro } from "./Icons";
-import { fracaoArco, FAIXA_ROTULO, Faixa, faixaDe, horaLocal } from "./logic";
+import { FAIXA_ROTULO, Faixa, horaLocal } from "./logic";
 
 type Props = {
   crisis: Crisis; busy: boolean;
@@ -21,12 +20,10 @@ type Props = {
   onTomei: () => void;
   onNova: () => void;
 };
-const R = 84, C = 2 * Math.PI * R;
 const pad = (n: number) => String(n).padStart(2, "0");
 const FAIXAS: Faixa[] = ["leve", "moderada", "forte"];
 const ATRAS: [string, number][] = [["Há 30 min", 30], ["Há 1 h", 60], ["Há 2 h", 120]];
 
-/** Cronometro circular da crise em andamento. So o numero muda (a cada segundo); o arco avanca junto, sem loop. */
 export function Cronometro({ onNota,crisis, onEditar, onEncerrar, busy, onFaixa, ultimoRemedio, onTomei, onNova }: Props) {
   const [gravando,gravar]=useState(false);
   const notas=leituras(crisis);
@@ -55,14 +52,14 @@ export function Cronometro({ onNota,crisis, onEditar, onEncerrar, busy, onFaixa,
   };
   return (
     <section className="cron entra" aria-label="Crise em andamento">
-      {pulso ? <button className="comprovante" onClick={() => onEditar(0)}><Pulso mini registro/><span>{crisis.day === dayKey(new Date()) ? "Hoje," : "Ontem,"} {horaLocal(crisis.at)}<b>{crisis.intensity == null ? "Adicionar intensidade" : (notas.length>1?"Pico · ":"Dor ") + FAIXA_ROTULO[faixaDe(crisis.intensity)].toLowerCase()}</b>{crisis.intensity != null && <strong>{crisis.intensity}<small>/10</small></strong>}</span></button> : <div className="cron-anel" role="timer" aria-label={`Crise em andamento há ${Math.floor(min / 60)} horas e ${min % 60} minutos`}>
-        <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-          <circle cx="100" cy="100" r={R} fill="none" strokeWidth="10" style={{ stroke: "var(--card-2)" }} />
-          <circle cx="100" cy="100" r={R} fill="none" strokeWidth="10" strokeLinecap="round" transform="rotate(-90 100 100)"
-            strokeDasharray={C} strokeDashoffset={C * (1 - fracaoArco(min))} style={{ stroke: "var(--accent)" }} />
-        </svg>
-        <div className="cron-txt"><strong>{pad(Math.floor(min / 60))}:{pad(min % 60)}</strong><span>Início às {horaLocal(crisis.at)}</span></div>
-      </div>}
+      <div className="tempo-ativo" role="timer">
+        <strong>{pad(Math.floor(min / 60))}:{pad(min % 60)}</strong> · Início às {horaLocal(crisis.at)}
+      </div>
+      <button className="editar-notas" onClick={()=>onEditar(0)}>
+        <span>Última nota <b>{notas.length ? (notas[notas.length-1].approx?"≈":"")+notas[notas.length-1].value+"/10" : "Adicionar"}</b></span>
+        <span>Pico <b>{crisis.intensity==null?"—":(crisis.intensity_approx?"≈":"")+crisis.intensity+"/10"}</b></span>
+        <IconEditar/>
+      </button>
       {longa && (
         <div className="card cron-longa" role="group" aria-label="Crise aberta há muito tempo">
           <p><strong>Aberta há {Math.floor(min / 60)} h.</strong> Ainda está com dor?</p>
@@ -72,14 +69,20 @@ export function Cronometro({ onNota,crisis, onEditar, onEncerrar, busy, onFaixa,
           </div>
         </div>
       )}
+      <div className="v3 dor-agora">
+        <label>Dor agora<select disabled={gravando} value="" onChange={async e=>{
+          const valor=e.target.value;if(!valor)return;
+          gravar(true);try{await onNota(+valor)}finally{gravar(false)}
+        }}><option value="">Registrar nova nota</option>{Array.from({length:11},(_,n)=><option key={n} value={n}>{n}/10</option>)}</select></label>
+      </div>
       <ul className="linhas">
-        {!pulso && lin(notas.length>1?"Pico de dor":"Intensidade", crisis.intensity == null ? "Adicionar" : FAIXA_ROTULO[faixaDe(crisis.intensity)], 0)}
         {crisis.intensity == null && (
           <li className="linha-faixa" role="group" aria-label="Como está a dor?">
             {FAIXAS.map((f) => <button key={f} type="button" className={`secondary f-${f}`} onClick={() => onFaixa(f)}>{FAIXA_ROTULO[f]}</button>)}
           </li>
         )}
         {lin("Sintomas", sint ? `${sint} marcado${sint > 1 ? "s" : ""}` : "Adicionar", 2)}
+        {med&&<li><button className="secondary wide nova-tomada" onClick={()=>onEditar(4)}><IconRemedio/>Registrar outra tomada</button></li>}
         {lin("Medicação", crisis.tracking?.doses?.length?(1+crisis.tracking.doses.length)+" tomadas":med ? (crisis.med_at ? `${med} · ${horaLocal(crisis.med_at)}` : med) : "Adicionar", 4)}
         {!med && (
           <li><button type="button" className="linha-edit tomei" onClick={onTomei}>
@@ -87,11 +90,7 @@ export function Cronometro({ onNota,crisis, onEditar, onEncerrar, busy, onFaixa,
           </button></li>
         )}
       </ul>
-      <div className="v3 dor-agora">
-        <label>Dor agora{notas.length>1&&" · última nota "+notas[notas.length-1].value+"/10"}<select disabled={gravando} value="" onChange={async e=>{
-          const valor=e.target.value;if(!valor)return;
-          gravar(true);try{await onNota(+valor)}finally{gravar(false)}
-        }}><option value="">Registrar nova nota</option>{Array.from({length:11},(_,n)=><option key={n} value={n}>{n}/10</option>)}</select></label>
+      <div className="v3">
         {(notas.length>0||med)&&<details><summary>Evolução da crise{notas.length>1?" · pico "+crisis.intensity+"/10":""}</summary><LinhaCrise c={crisis}/></details>}
       </div>
       <div className="fim-acoes">

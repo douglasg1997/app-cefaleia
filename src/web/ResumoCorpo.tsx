@@ -31,7 +31,7 @@ export function ResumoCorpo({p,prev,aba,diasUlt30,perfil}:Props) {
   </>;
   const aviso=p.total<POUCOS_DADOS&&<p className="nota">Poucos registros de crise. Evite tirar conclusões.</p>;
   if(aba===1) return <>{aviso}<RotinaResumo p={p}/><Padroes p={p}/></>;
-  if(aba===2) return <>{aviso}{acompanhamento}<Tratamento p={p} prev={prev} diasUlt30={diasUlt30}/></>;
+  if(aba===2) return <>{aviso}<Tratamento p={p} prev={prev} diasUlt30={diasUlt30}/>{acompanhamento}</>;
   function frequencias(campo:"habits"|"foods") {
     const {linhas,com,sem}=comparar(p,campo);
     if(!linhas.length) return <p>Sem {campo==="foods"?"alimentos":"hábitos"} registrados.</p>;
@@ -56,6 +56,7 @@ export function ResumoCorpo({p,prev,aba,diasUlt30,perfil}:Props) {
       <Indicadores p={p}/>
       <p>{p.preenchidos} de {p.dias.length} dias preenchidos · {p.sem.length} sem crise · {p.dias.length-p.preenchidos} sem registro</p>
     </section>
+    <details className="bloco-rel"><summary><IconLivro/>Resumo clínico e evolução</summary>
     <section>
       <h3><IconLivro/>Por mês</h3>
       <table className="meses-resumo"><thead><tr><th>Mês</th><th>Crises</th><th>Dias com dor</th><th>Nota</th><th>Dias com remédio</th></tr></thead><tbody>
@@ -77,13 +78,17 @@ export function ResumoCorpo({p,prev,aba,diasUlt30,perfil}:Props) {
     <section><h3><IconRemedio/>Medicamentos e alívio</h3><UsoResumo p={p}/><Medicamentos p={p} compacto/>
       {!!p.meds.length&&<p>O alívio médio usa as notas numéricas. As avaliações também incluem respostas por faixa.</p>}
     </section>
-    {acompanhamento}<RotinaResumo p={p}/>
+    {acompanhamento}</details>
+    <details className="bloco-rel"><summary><IconPrato/>Alimentação e hábitos</summary><RotinaResumo p={p}/>
     <section><h3><IconPrato/>Rotina e alimentação</h3>
       <p>Sono médio <b>{p.avgSleep==null?"—":decimal(p.avgSleep)+" h"}</b> · Estresse médio <b>{nota(p.avgStress)}</b></p>
       <p>Dias com cada item marcado entre os dias com a lista preenchida. As marcações não confirmam causas.</p>
       {frequencias("habits")}{frequencias("foods")}
     </section>
+    </details>
+    <details className="bloco-rel"><summary><IconEditar/>Anotações das crises · {notas.length}</summary>
     <section><h3><IconEditar/>Anotações</h3>{notas.length?notas.map(c=><p key={c.id}><b>{fmtDay(c.day)}</b> · {c.notes}</p>):<p>Sem anotações no período.</p>}</section>
+    </details>
     <section><h3><IconDownload/>Exportar dados</h3>
     {!p.total&&!checks.length&&<p>Sem registros iniciados ou check-ins para exportar.</p>}
     <p className="nota">Dados informados por você. Os padrões não confirmam causas. Os arquivos incluem informações pessoais de saúde.</p>

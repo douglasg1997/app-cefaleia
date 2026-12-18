@@ -1,12 +1,12 @@
 import { simulacao } from "./store";
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useEffect, useState } from "react";
 import { Crisis, dayKey, novaCrise, getToken, setToken } from "./api";
 import { Cabecalho } from "./Cabecalho";
 import { Assistente } from "./Assistente";
 import { Auth } from "./Auth";
 import { Historico } from "./Historico";
 import { Navegacao, Tab } from "./Navegacao";
-import { IconResumo, IconCalendario } from "./Icons";
+import { SessaoApp, type Sessao } from "./sessao";
 import { Inicio } from "./Inicio";
 import { ProfilePage } from "./ProfilePage";
 import { Resumo } from "./Resumo";
@@ -19,6 +19,14 @@ import { useCrises } from "./useCrises";
 
 function Logado({ onSair }: { onSair: () => void }) {
   const k = useCrises();
+  const [sessao] = useState<Sessao>(()=>({dias:new Map()}));
+  useEffect(()=>{
+    const aviso=(e:BeforeUnloadEvent)=>{
+      if(sessao.perfil||sessao.dias.size){e.preventDefault();e.returnValue=true}
+    };
+    window.addEventListener("beforeunload",aviso);
+    return ()=>window.removeEventListener("beforeunload",aviso);
+  },[sessao]);
   const [restaurado]=useState(avisoRestauracao);
   const {pronta}=useAtualizacao();
   const [tab, setTab] = useState<Tab>(restaurado?"perfil":simulacao?"resumo":"inicio");
@@ -34,7 +42,7 @@ function Logado({ onSair }: { onSair: () => void }) {
   const [flash, setFlash] = useState("");
   useTeclado();
   const tema = useTema();
-  useEffect(() => { window.scrollTo(0, 0); }, [tab, ass]);
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, [tab, ass]);
   useEffect(() => { if (!flash) return; const t = setTimeout(() => setFlash(""), 2000); return () => clearTimeout(t); }, [flash]);
 
   const irHistorico = (dia: string) => { setSel(dia); setTab("historico"); };
@@ -46,18 +54,14 @@ function Logado({ onSair }: { onSair: () => void }) {
 
   if (ass) return <main><Assistente navegar={t => { setAss(null); setTab(t); }} desfazer={ass.rapido ? () => { setAss(null); void desfazer(ass.c); } : undefined} tomei={ass.tomei} crisis={ass.c} passoInicial={ass.passo} onClose={fecharAss} /></main>;
   return (
-    <>
+    <SessaoApp.Provider value={sessao}>
       <main className={tab === "inicio" ? undefined : "interna " + tab}>
-        {tab !== "inicio" && <Cabecalho titulo={tab === "historico" ? (tema === "noite" ? "Histórico" : "Diário") : tab === "perfil" ? "Perfil" : tema === "brisa" ? "Insights" : "Resumo"}/>}
+        {tab !== "inicio" && <Cabecalho titulo={tab === "historico" ? "Diário" : tab === "perfil" ? "Perfil" : "Resumo"}/>}
         {pronta&&tab==="inicio"&&!sheet&&<button className="aviso-versao" onClick={()=>setTab("perfil")}>Nova versão disponível · Ver no perfil</button>}
         {flash && <p className="flash" role="status">{flash}</p>}
         {tab === "inicio" && <Inicio desfazerInicio={desfazivel && k.list.some(c => c.id === desfazivel.id && c.duration_min == null)
           ? () => { setDesfazivel(null); void desfazer(desfazivel); } : undefined} k={k} folha={!!sheet} perfil={() => setTab("perfil")} onSheet={c => tema === "noite" ? (setDesfazivel(c), setSheet(c)) : setAss({ c, passo: tema === "pulso" ? 0 : 1, rapido: true })} onOntem={dia => { irHistorico(dia); setAss({ c: novaCrise(dia), passo: 0 }); }}
           onAssistente={(c, passo, tomei) => setAss({ c, passo, tomei })} onHistorico={irHistorico} setFlash={setFlash} />}
-        {tema === "noite" && (tab === "historico" || tab === "resumo") && <div className="alternar">
-          <button aria-pressed={tab === "historico"} onClick={() => setTab("historico")}><IconCalendario/>Histórico</button>
-          <button aria-pressed={tab === "resumo"} onClick={() => setTab("resumo")}><IconResumo/>Resumo</button>
-        </div>}
         {tab === "historico" && <Historico k={k} sel={sel} setSel={setSel} onEditar={c => setAss({ c, passo: 0 })} setFlash={setFlash} />}
         {tab === "resumo" && <Resumo />}
         {tab === "perfil" && <ProfilePage onLogout={onSair} restaurado={restaurado} />}
@@ -68,7 +72,7 @@ function Logado({ onSair }: { onSair: () => void }) {
           onDetalhar={(c) => { setSheet(null); void k.load().catch(() => {}); setAss({ c, passo: 0 }); }}
           onClose={(c, msg) => { setSheet(null); if (msg && msg !== "Intensidade salva") setFlash(msg); k.load().catch(() => {}); }} />
       )}
-    </>
+    </SessaoApp.Provider>
   );
 }
 

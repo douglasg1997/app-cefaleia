@@ -1,4 +1,16 @@
-# Ajustes v2.1 (resultado das avaliações de usabilidade, layout e design)
+# Ajustes de usabilidade, layout e design
+
+## Critérios da versão 3.2.0 · 18/12/2026
+
+Aplicar aos temas Brisa, Lume e Pulso. Os critérios atuais têm prioridade sobre os registros históricos abaixo.
+
+- Com notas 8, 6 e 4, reduzir quatro pontos na primeira deve resultar em 4, 6 e 4, com pico 6. Verificar também duas medições com a mesma nota e horário próximo.
+- Durante a crise, conferir se o rodapé permite alcançar o registro de nova nota, medicação e sintomas. Garantir alvos de pelo menos 48 px nas ações principais e respeitar a preferência de movimento reduzido.
+- Ao alternar abas, conferir a recuperação do perfil em edição e do check-in ao reabrir a mesma data. Salvar explicitamente antes de atualizar ou fechar o app.
+- Selecionar 90 dias e Relatório, passar pelo Início e retornar ao Resumo. Verificar filtro, seção e posição. Comparar datas e indicadores da evolução no PDF e na tela, inclusive para intervalos com poucos registros.
+- Conferir semana de domingo a sábado, rolagem horizontal e indicação de crise que continua no dia seguinte. Contar o início da crise uma única vez.
+
+## Histórico da versão 2.1
 
 Esta avaliação é histórica. As orientações de usabilidade e acessibilidade continuam válidas onde forem compatíveis com [o design atual](DESIGN_V3.md). Para cores, navegação e etapas, siga os três temas atuais. Edite os componentes React e regenere a prévia com `npm run previa`.
 

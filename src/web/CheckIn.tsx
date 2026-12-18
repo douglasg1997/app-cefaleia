@@ -1,5 +1,6 @@
 import { Adesao,Nutrientes,Horarios,limparHorarios } from "./RotinaDia";
-import { useState } from "react";
+import { SessaoApp } from "./sessao";
+import { useContext, useEffect, useState } from "react";
 import { useDias } from "./useDias";
 import { Pergunta } from "./Pergunta";
 import { Chip } from "./Chip";
@@ -20,11 +21,18 @@ const SONO = [4, 5, 6, 7, 8, 9];
 
 
 function Detalhes({ dia, hoje, onSalvo, salvar }: { dia: Dia; hoje: string; onSalvo: () => void; salvar: Salvar }) {
-  const [n,setN]=useState(dia.nutrition??{});
-  const [sono, setSono] = useState<number | null>(dia.sleep_hours);
-  const [estresse, setEstresse] = useState<number | null>(dia.stress);
-  const [habitos, setHabitos] = useState<string[]>(dia.habits);
-  const [alimentos, setAlimentos] = useState<string[]>(dia.foods);
+  const {dias}=useContext(SessaoApp);
+  const inicial=dias.get(dia.day)??dia;
+  const [n,setN]=useState(inicial.nutrition??{});
+  const [sono, setSono] = useState<number | null>(inicial.sleep_hours);
+  const [estresse, setEstresse] = useState<number | null>(inicial.stress);
+  const [habitos, setHabitos] = useState<string[]>(inicial.habits);
+  const [alimentos, setAlimentos] = useState<string[]>(inicial.foods);
+  useEffect(()=>{
+    const r={...dia,nutrition:n,sleep_hours:sono,stress:estresse,habits:habitos,foods:alimentos};
+    if(JSON.stringify(r)!==JSON.stringify({...dia,nutrition:dia.nutrition??{}}))dias.set(dia.day,r);
+    else dias.delete(dia.day);
+  },[dia,dias,n,sono,estresse,habitos,alimentos]);
   const [erro, setErro] = useState(false);
   const [busy, setBusy] = useState(false);
   return (
@@ -45,7 +53,7 @@ function Detalhes({ dia, hoje, onSalvo, salvar }: { dia: Dia; hoje: string; onSa
       <button type="button" className="primary" disabled={busy} onClick={async () => {
         setBusy(true);
         const ok = await salvar(dia.day, { nutrition:limparHorarios(n,alimentos),sleep_hours: sono, stress: estresse, habits: habitos, foods: alimentos, foods_other: dia.foods_other });
-        setBusy(false); setErro(!ok); if (ok) onSalvo();
+        setBusy(false); setErro(!ok); if (ok) {dias.delete(dia.day);onSalvo();}
       }}>{busy ? "Salvando..." : "Salvar check-in"}</button>
     </div>
   );
@@ -84,20 +92,23 @@ export function CheckInHistorico({ day, hoje, temCrise, setFlash }: {
   day: string; hoje: string; temCrise: boolean; setFlash: (msg: string) => void;
 }) {
   const { dias, ok, salvar, remover } = useDias(new Date(), day);
-  const [editar, setEditar] = useState(false);
+  const sessao=useContext(SessaoApp);
+  const [editar, setEditar] = useState(sessao.dias.has(day));
   const [confirmar, setConfirmar] = useState(false);
   const existe=dias.find(d=>d.day===day);
   const dia = existe??vazio(day);
   if (!ok || day>hoje) return null;
   return <section className="card checkin historico-dia">
     <strong>{temCrise ? "Check-in do dia" : existe?"Dia sem crise":"Confirmar dia sem crise"}</strong>
-    <button type="button" className="secondary" onClick={() => setEditar(!editar)}>{editar ? "Cancelar edição" : existe?"Editar check-in":"Fazer check-in"}</button>
+    <button type="button" className="secondary" onClick={()=>{if(editar)sessao.dias.delete(day);setEditar(!editar)}}>{editar ? "Cancelar edição" : existe?"Editar check-in":"Fazer check-in"}</button>
     {editar && <Detalhes key={day} dia={dia} hoje={hoje} salvar={salvar} onSalvo={() => { setEditar(false); setFlash("Check-in salvo"); }}/>}
     {existe&&<button type="button" className="link" onClick={()=>setConfirmar(true)}>Desfazer check-in</button>}
     {confirmar && <Pergunta texto="Apagar o check-in e os detalhes deste dia?" sim="Apagar check-in" nao="Cancelar" perigo
       onNao={() => setConfirmar(false)} onSim={async () => {
         setConfirmar(false);
-        setFlash(await remover(day) ? "Check-in removido" : "Não foi possível remover o check-in.");
+        const removido=await remover(day);
+        if(removido){sessao.dias.delete(day);setEditar(false)}
+        setFlash(removido ? "Check-in removido" : "Não foi possível remover o check-in.");
       }}/>}
   </section>;
 }
