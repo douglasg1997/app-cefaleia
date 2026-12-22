@@ -84,13 +84,15 @@ export function Cronometro({ onNota,crisis, onEditar, onEncerrar, busy, ultimoRe
       </div>
       <ul className="linhas">
         {lin("Sintomas", sint ? `${sint} marcado${sint > 1 ? "s" : ""}` : "Adicionar", 2)}
-        {med&&<li><button className="secondary wide nova-tomada" onClick={()=>onEditar(4)}><IconRemedio/>Registrar outra tomada</button></li>}
-        {lin("Medicação", crisis.tracking?.doses?.length?(1+crisis.tracking.doses.length)+" tomadas":med ? (crisis.med_at ? `${med} · ${horaLocal(crisis.med_at)}` : med) : "Adicionar", 4)}
-        {!med && (
+        {med ? <>
+          {lin("Medicação", crisis.tracking?.doses?.length?(1+crisis.tracking.doses.length)+" tomadas":crisis.med_at ? `${med} · ${horaLocal(crisis.med_at)}` : med, 4)}
+          <li><button className="secondary wide nova-tomada" onClick={()=>onEditar(4)}><IconRemedio/>Registrar outra tomada</button></li>
+        </> : <>
           <li><button type="button" className="linha-edit tomei" onClick={onTomei}>
-            <IconRemedio/><span>Tomei remédio agora</span>{ultimoRemedio && <strong>{ultimoRemedio}</strong>}
+            <IconRemedio/><span>Tomei remédio</span>{ultimoRemedio && <strong>{ultimoRemedio}</strong>}
           </button></li>
-        )}
+          {ultimoRemedio && <li><button type="button" className="link centro" onClick={()=>onEditar(4)}>Foi outro remédio</button></li>}
+        </>}
       </ul>
       <div className="v3">
         {(notas.length>0||med)&&<details><summary>Evolução da crise{notas.length>1&&crisis.intensity!=null?" · pior "+notaTexto(crisis.intensity, crisis.intensity_approx):""}</summary><LinhaCrise c={crisis}/></details>}

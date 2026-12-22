@@ -56,9 +56,10 @@ export function textoSemCrise(list: Crisis[], now: Date): string {
   return `${n} ${n === 1 ? "dia" : "dias"} sem crise`;
 }
 
-export const JANELA_ANDAMENTO_MIN = 24 * 60;
+// Uma enxaqueca pode durar até 72 h. Depois de 8 h o app pergunta se a dor continua.
+export const JANELA_ANDAMENTO_MIN = 72 * 60;
 
-/** Crise em andamento: sem duracao, hora real, iniciada nas ultimas 24 h (e nao no futuro). */
+/** Crise em andamento: sem duracao, hora real, iniciada nas ultimas 72 h (e nao no futuro). */
 export function emAndamento(list: Crisis[], now: Date): Crisis | null {
   const ms = now.getTime();
   return maisRecente(list.filter((c) => {
@@ -70,7 +71,7 @@ export function emAndamento(list: Crisis[], now: Date): Crisis | null {
 export const minutosEntre = (iso: string, now: Date) => Math.min(4320, Math.max(0, Math.round((now.getTime() - new Date(iso).getTime()) / 60000)));
 export const hhmm = (min: number) => `${pad(Math.floor(min / 60))}:${pad(min % 60)}`;
 /** Fracao do arco do cronometro: volta completa = 24 h. */
-export const fracaoArco = (min: number) => Math.min(1, Math.max(0, min / JANELA_ANDAMENTO_MIN));
+export const fracaoArco = (min: number) => Math.min(1, Math.max(0, min / (24 * 60)));
 export const horaLocal = (iso: string) => { const d = new Date(iso); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 export const diaCurto = (k: string) => { const [, m, d] = k.split("-").map(Number); return `${d} ${MESES[m - 1]}`; };
 

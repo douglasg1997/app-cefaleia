@@ -16,7 +16,7 @@ main{max-width:560px;margin:auto;padding:12px}
 details{color:var(--muted);font-size:14px;margin-top:8px}summary{min-height:48px;display:flex;align-items:center;cursor:pointer}
 h1{font-size:22px;margin:4px 0 2px}h2{font-size:17px;margin:16px 0 8px}
 p{margin:4px 0;color:var(--muted);font-size:14px}
-canvas{display:block;width:100%;height:min(58vh,520px);touch-action:none;background:#0b0a1c;border-radius:18px}
+canvas{display:block;width:100%;height:min(44vh,520px);touch-action:none;background:#0b0a1c;border-radius:18px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 button{min-height:48px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
 button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:650}
@@ -25,24 +25,26 @@ i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px
 #nome{min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px;font-weight:650}
 #lista{background:var(--card);border-radius:18px;padding:4px 14px 12px;margin-top:10px}
 #lista h3{font-size:14px;color:var(--muted);margin:12px 0 4px}
+#lista button[hidden]{display:none}
 #lista button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
 </style>
 </head>
 <body>
 <main>
-  <a class="voltar" href="./">← Voltar ao app</a>
+  <a class="voltar" href="./#perfil">← Voltar ao app</a>
   <h1>Cabeça em 3D</h1>
   <p>Arraste para girar, use dois dedos para aproximar e toque numa parte para ver o nome.</p>
   <canvas id="c" aria-label="Modelo 3D da cabeça"></canvas>
   <div id="nome" role="status">Carregando o modelo…</div>
+  <p id="sobre" style="text-align:center;margin:0 0 10px" hidden></p>
   <div class="chips" id="vistas" role="group" aria-label="Vista"></div>
-  <h2>Camadas</h2>
-  <div class="chips" id="camadas" role="group" aria-label="Camadas"></div>
   <h2>Onde dói?</h2>
   <div class="chips" id="lados" role="group" aria-label="Lado"></div>
   <div class="chips" id="regioes" role="group" aria-label="Região" style="margin-top:8px"></div>
   <div id="lista" hidden></div>
-  <p style="margin-top:14px">Mostra estruturas que ficam na região marcada. Não indica a causa da sua dor. Os nervos em <b style="color:#ff8c1a">laranja</b> (occipitais e auriculotemporal) não vêm no modelo anatômico: foram desenhados como trajeto aproximado e ainda não têm revisão profissional. Outros nervos finos podem faltar. Dor forte, súbita ou diferente do habitual pede atendimento médico.</p>
+  <h2>Camadas</h2>
+  <div class="chips" id="camadas" role="group" aria-label="Camadas"></div>
+  <p style="margin-top:14px">Mostra estruturas que ficam na região marcada. Não indica a causa da sua dor. Os nervos em <b style="color:#ff8c1a">laranja</b> (occipitais, auriculotemporal e supraorbital) não vêm no modelo anatômico: foram desenhados como trajeto aproximado e ainda não têm revisão profissional. Outros nervos finos podem faltar. Dor forte, súbita ou diferente do habitual pede atendimento médico.</p>
   <details><summary>Créditos do modelo</summary>
     <p>Derivado do Z-Anatomy, que deriva do BodyParts3D (© The Database Center for Life Science). Adaptado: só cabeça e pescoço, formas simplificadas, nomes traduzidos sem revisão profissional. Licença CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0).</p>
   </details>
@@ -50,6 +52,7 @@ i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px
 <script type="module">
 import { PT } from "./cabeca3d/nomes-pt.js";
 import { nervosEsquema } from "./cabeca3d/nervos-esquema.js";
+import { descricao } from "./cabeca3d/descricoes.js";
 
 const CAMADAS = [["pele","Pele",[.82,.66,.6],false],["musculos","Músculos",[.78,.36,.34],true],["ossos","Ossos",[.9,.85,.72],true],
   ["vasos","Vasos",[.85,.2,.22],true],["nervos","Nervos",[.98,.82,.25],true],["cerebro","Cérebro e meninges",[.82,.66,.75],false],["sentidos","Olhos e ouvidos",[.55,.75,.9],false]];
@@ -60,11 +63,19 @@ const REGIOES = [["Testa",[.028,-.082,1.652],.032,[0,0]],["Têmpora",[.062,-.035
 
 const canvas = document.getElementById("c"), nome = document.getElementById("nome"), lista = document.getElementById("lista");
 const gl = canvas.getContext("webgl2", { antialias: true });
-const sel = { camadas: new Set(CAMADAS.filter(c => c[3]).map(c => c[0])), lado: "ambos", regiao: null, peca: null };
+const sel = { camadas: new Set(CAMADAS.filter(c => c[3]).map(c => c[0])), lado: "ambos", regiao: null, destaque: [] };
 let rotY = .5, rotX = .05, dist = .56, alvo = [0, 0, 1.58], pecas = [], pendente = false;
 
+// vasos de dentro do crânio vão para o fim da lista
+const dentro = p => /cerebr|cerebel|basilar|sulco|frontobasal|pré-frontal|parietal posterior|giro|estriados|pericalosa|calosomarginal|orbitofrontal|pontin/i.test(PT[semLado(p.n)]) ? 1 : 0;
+const mostrar = (texto, p) => {
+  nome.textContent = texto;
+  const d = p ? descricao(semLado(p.n)) : "", sobre = document.getElementById("sobre");
+  sobre.textContent = d; sobre.hidden = !d;
+};
+const semLado = n => n.replace(/(\.(l|r))?(\.\d+)?$/, "");
 const rotulo = (n, esquema) => {
-  const base = n.replace(/(\.(l|r))?(\.\d+)?$/, ""), lado = /\.l(\.\d+)?$/.test(n) ? " · esquerdo" : /\.r(\.\d+)?$/.test(n) ? " · direito" : "";
+  const base = semLado(n), lado = /\.l(\.\d+)?$/.test(n) ? " · esquerdo" : /\.r(\.\d+)?$/.test(n) ? " · direito" : "";
   return (PT[base] || base) + lado + (esquema ? " · trajeto aproximado" : "");
 };
 
@@ -138,19 +149,21 @@ function desenhar(escolha) {
   gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   const m = matrizes(); gl.uniformMatrix4fv(u.mvp, false, m.mvp); gl.uniformMatrix3fv(u.giro, false, m.giro); gl.uniform1i(u.plano, escolha);
   const soPele = sel.camadas.size === 1 && sel.camadas.has("pele");
+  const veCerebro = sel.camadas.has("cerebro");
+  const veu = p => veCerebro && (p.camada === "musculos" || p.camada === "ossos") && !sel.destaque.includes(p);
   const desenha = (p, cor) => { gl.uniform4fv(u.cor, cor); gl.drawElements(gl.TRIANGLES, p.ni, gl.UNSIGNED_INT, p.i0 * 4); };
   pecas.forEach((p, i) => {
-    if (!visivel(p) || (p.camada === "pele" && !soPele)) return;
+    if (!visivel(p) || (p.camada === "pele" && !soPele) || veu(p)) return;
     if (escolha) return desenha(p, [((i + 1) & 255) / 255, ((i + 1) >> 8) / 255, 0, 1]);
     const base = CAMADAS.find(c => c[0] === p.camada)[2];
     const propria = p.esquema ? [1, .55, .1] : base;
-    const cor = sel.peca === p ? [.35, 1, .75] : sel.regiao && !p.naRegiao ? propria.map(v => v * .2 + .06) : propria;
+    const cor = sel.destaque.includes(p) ? [.35, 1, .75] : sel.regiao && !p.naRegiao ? propria.map(v => v * .2 + .06) : propria;
     desenha(p, [...cor, 1]);
   });
-  if (!escolha && !soPele && sel.camadas.has("pele")) {
-    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-    for (const p of pecas) if (p.camada === "pele") desenha(p, [...CAMADAS[0][2], .16]);
-  }
+  if (escolha) return;
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  for (const p of pecas) if (visivel(p) && veu(p)) desenha(p, [...CAMADAS.find(c => c[0] === p.camada)[2], .07]);
+  if (!soPele && sel.camadas.has("pele")) for (const p of pecas) if (p.camada === "pele") desenha(p, [...CAMADAS[0][2], .16]);
 }
 function pedir() { if (pendente) return; pendente = true; requestAnimationFrame(() => { pendente = false; desenhar(false); }); }
 
@@ -158,8 +171,9 @@ function tocar(x, y) {
   desenhar(true);
   const r = canvas.getBoundingClientRect(), px = new Uint8Array(4);
   gl.readPixels((x - r.left) / r.width * canvas.width | 0, (r.bottom - y) / r.height * canvas.height | 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-  sel.peca = pecas[px[0] + px[1] * 256 - 1] || null;
-  nome.textContent = sel.peca ? rotulo(sel.peca.n, sel.peca.esquema) : "Toque numa parte";
+  const p = pecas[px[0] + px[1] * 256 - 1];
+  sel.destaque = p ? [p] : [];
+  mostrar(p ? rotulo(p.n, p.esquema) : "Toque numa parte", p);
   desenhar(false);
 }
 
@@ -181,6 +195,8 @@ const soltar = e => { if (dedos.delete(e.pointerId) && e.type === "pointerup" &&
 canvas.addEventListener("pointerup", soltar); canvas.addEventListener("pointercancel", soltar);
 canvas.addEventListener("wheel", e => { e.preventDefault(); dist = Math.max(.2, Math.min(1, dist * (1 + Math.sign(e.deltaY) * .08))); pedir(); }, { passive: false });
 addEventListener("resize", pedir);
+canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); nome.textContent = "Recuperando o modelo…"; });
+canvas.addEventListener("webglcontextrestored", () => location.reload());
 
 function botoes(id, itens, ativo, clicar) {
   const div = document.getElementById(id);
@@ -205,7 +221,8 @@ botoes("regioes", REGIOES.map(r => ({ r, html: r[0] })), it => sel.regiao === it
 });
 
 function marcar() {
-  lista.textContent = ""; lista.hidden = !sel.regiao; sel.peca = null;
+  lista.textContent = ""; lista.hidden = !sel.regiao; sel.destaque = [];
+  if (carregar.pos) mostrar("Toque numa parte");
   if (!sel.regiao || !carregar.pos) return;
   const [titulo, [x, y, z], raio] = sel.regiao, P = carregar.pos;
   const pontos = sel.lado === "ambos" ? [[x, y, z], [-x, y, z]] : [[sel.lado === "esquerdo" ? x : -x, y, z]];
@@ -219,16 +236,25 @@ function marcar() {
   }
   const h = document.createElement("h2"); h.textContent = "Estruturas na região: " + titulo.toLowerCase(); lista.append(h);
   for (const [id, rot] of [["musculos","Músculos"],["nervos","Nervos"],["vasos","Vasos"],["ossos","Ossos e seios da face"]]) {
-    // Só nomes já traduzidos entram na lista, os mais próximos primeiro.
-    const achadas = pecas.filter(p => p.camada === id && p.naRegiao && PT[p.n.replace(/(\.(l|r))?(\.\d+)?$/, "")]).sort((a, b) => a.perto - b.perto);
-    const vistos = new Set();
-    const itens = achadas.filter(p => !vistos.has(rotulo(p.n, p.esquema)) && vistos.add(rotulo(p.n, p.esquema))).slice(0, 8);
-    if (!itens.length) continue;
+    const achadas = pecas.filter(p => p.camada === id && p.naRegiao && PT[semLado(p.n)]).sort((a, b) => dentro(a) - dentro(b) || a.perto - b.perto);
+    // uma linha por estrutura; direito e esquerdo ficam juntos
+    const grupos = new Map();
+    for (const p of achadas) grupos.set(semLado(p.n), [...(grupos.get(semLado(p.n)) || []), p]);
+    if (!grupos.size) continue;
     const t = document.createElement("h3"); t.textContent = rot; lista.append(t);
-    for (const p of itens) {
-      const b = document.createElement("button"); b.type = "button"; b.textContent = rotulo(p.n, p.esquema);
-      b.onclick = () => { sel.camadas.add(p.camada); pintaCamadas(); sel.peca = p; nome.textContent = rotulo(p.n, p.esquema); canvas.scrollIntoView({ block: "start" }); pedir(); };
-      lista.append(b);
+    const botoesGrupo = [...grupos.values()].map(g => {
+      const dois = new Set(g.map(p => /\.(l|r)(\.\d+)?$/.exec(p.n)?.[1]).filter(Boolean)).size > 1;
+      const texto = dois ? PT[semLado(g[0].n)] + " · dois lados" + (g[0].esquema ? " · trajeto aproximado" : "") : rotulo(g[0].n, g[0].esquema);
+      const b = document.createElement("button"); b.type = "button"; b.textContent = texto;
+      b.onclick = () => { sel.camadas.add(g[0].camada); pintaCamadas(); sel.destaque = g; mostrar(texto, g[0]); canvas.scrollIntoView({ block: "start" }); pedir(); };
+      lista.append(b); return b;
+    });
+    const resto = botoesGrupo.slice(8);
+    if (resto.length) {
+      resto.forEach(b => b.hidden = true);
+      const mais = document.createElement("button"); mais.type = "button"; mais.textContent = `Ver mais ${resto.length}`; mais.style.color = "var(--accent)";
+      mais.onclick = () => { resto.forEach(b => b.hidden = false); mais.remove(); };
+      lista.append(mais);
     }
   }
 }

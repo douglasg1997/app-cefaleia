@@ -47,7 +47,7 @@ export function Medicamentos({p,compacto=false}:{p:Periodo;compacto?:boolean}) {
       const tabela=<table className="doses" aria-label={titulo}>
         <thead><tr><th>Dose</th><th>Dias</th><th>Alívio médio</th><th>Avaliações</th></tr></thead>
         <tbody>{doses.map(g=><tr key={g.key}><th scope="row">{g.dose||"Não informada"}</th><td>{g.dias}</td>
-          <td>{nota(g.media)}</td><td>{g.total-g.semResposta} de {g.total}</td></tr>)}</tbody>
+          <td>{g.media==null?"sem nota":nota(g.media)}</td><td>{g.total-g.semResposta} de {g.total}</td></tr>)}</tbody>
       </table>;
       return compacto?<div key={k}><h4>{titulo}</h4>{tabela}</div>:
         <CardAnalise key={k} icone={<IconRemedio/>} titulo={titulo}>

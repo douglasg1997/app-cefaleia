@@ -100,6 +100,7 @@ export function BackupPerfil({perfil,alterado,revisar}:{perfil:Profile;alterado:
     <div className="estado-perfil"><span>Último arquivo gerado</span><b>{ultimo?quando(ultimo):"Ainda nenhum"}</b></div>
     <p className="muted small">{demo?"Simulação · arquivos exclusivos da prévia. ":""}O JSON contém dados de saúde sem criptografia. Guarde em local privado. O app não envia o arquivo a um servidor.</p>
     {alterado&&<p role="status">Salve as mudanças do perfil antes de continuar.</p>}
+    {!ultimo&&<p className="aviso">Faça um backup de tempos em tempos. Os registros só existem neste aparelho.</p>}
     <button className="primary" disabled={ocupado||alterado} onClick={exportar}><IconDownload/>Baixar backup</button>
     <input type="file" ref={input} hidden accept=".json,application/json" aria-label="Arquivo de backup" onChange={e=>{
       const file=e.target.files?.[0];e.target.value="";if(file) void abrir(file);

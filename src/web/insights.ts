@@ -98,7 +98,7 @@ export function diario(crises: Crisis[], checks: Dia[], inicio: Date, n: number,
 }
 
 export function resumo(dias: DiaResumo[]) {
-  const list = dias.flatMap(d => d.inicios);
+  const list = dias.flatMap(d => d.inicios).sort((a, b) => a.at.localeCompare(b.at));
   const dor = dias.filter(d => d.dor.length);
   const sem = dias.filter(d => !d.dor.length && d.check);
   const meds = dias.flatMap(d => d.meds);

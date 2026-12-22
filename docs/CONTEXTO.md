@@ -2,6 +2,14 @@
 
 Avaliações e plano do que falta: [docs/avaliacoes/plano.md](avaliacoes/plano.md).
 
+## Versão 3.5.0 · pendências das avaliações (22/12/2026)
+
+- Crise sem fim continua "em andamento" por até 72 h (antes 24 h). O app pergunta se a dor continua depois de 8 h.
+- Um só bloco de remédio na crise; lembrete de backup (nunca feito ou há mais de 30 dias); botão Voltar do celular fecha a tela aberta.
+- CSV com vírgula decimal; desfazer vários apagados; Diário acompanha a virada do dia.
+- 3D: nervo supraorbital (trajeto aproximado) e explicações curtas.
+- Mantido como está: primeiro passo diferente em cada tema; limite do alerta de remédio (10 dias em 30); "sem hora" continua reconhecido por 12:00:59.999.
+
 ## Versão 3.3.0 · datas, facilidade de uso e acessibilidade (22/12/2026)
 
 - Datas: a contagem sem crise usa o fim da crise; remédio após a meia-noite; a data pode avançar ou voltar.
@@ -167,7 +175,7 @@ preview/diario-enxaqueca.html   prévia autocontida (localStorage), separada do 
 
 ## Decisões importantes
 - Cada crise guarda `day` (dia local do cliente, AAAA-MM-DD) e `at` (UTC). Ao mudar `at`, o front envia também `day`. Dia passado sem hora usa 12:00:59.999 local e aparece como "sem hora".
-- "Crise em andamento" = crise com `duration_min` nulo, com hora real, iniciada nas últimas 24 h. "Encerrar crise" grava `duration_min = agora − at`.
+- "Crise em andamento" = crise com `duration_min` nulo, com hora real, iniciada nas últimas 72 h. "Encerrar crise" grava `duration_min = agora − at`.
 - Registro rápido tem proteção contra toque duplo (pergunta se registrar de novo dentro de 60 s) e falha de rede vira pendente.
 - O ranking de gatilhos usa só crises com algum detalhe (hábito, alimento, sono ou estresse), mostra "X de Y", esmaece n<3 e avisa que não prova causa.
 - Login: PBKDF2-SHA256 (100000 iterações, o máximo do Workers), token HMAC de 90 dias, comparação em tempo constante, `JWT_SECRET` mínimo 32 caracteres.
@@ -176,7 +184,8 @@ preview/diario-enxaqueca.html   prévia autocontida (localStorage), separada do 
 ## Modelo 3D da cabeça
 Desde a 3.4.0 usa um modelo anatômico real. `public/cabeca3d.html` (WebGL2 próprio, sem dependências) carrega `public/cabeca3d/modelo.bin.gz` (2,1 MB, no cache offline) e `nomes-pt.js`. Camadas, toque para ver o nome e "Onde dói?" (lado e região, por distância a um ponto). Segue o tema do app. Link no Perfil (`ProfilePage.tsx`).
 Fonte: Z-Anatomy e BodyParts3D, CC BY-SA 4.0 (`public/cabeca3d/LICENCA.md`); manter o crédito. Para gerar de novo: `blender --background --factory-startup --disable-autoexec Startup.blend --python ferramentas/exportar-modelo3d.py -- pasta-de-saida`.
-Pendências: nomes em português e listas por região sem revisão profissional; os nervos occipitais (maior, menor, terceiro) e o auriculotemporal são desenho próprio em `public/cabeca3d/nervos-esquema.js` (trajeto aproximado, laranja, sem revisão); falta o supraorbital; não testado em aparelho real.
+Na 3D, "Cérebro e meninges" deixa músculos e ossos transparentes; a lista junta os dois lados. Todas as peças têm nome em português.
+Pendências: nomes em português e listas por região sem revisão profissional; os nervos occipitais (maior, menor, terceiro) e o auriculotemporal são desenho próprio em `public/cabeca3d/nervos-esquema.js` (trajeto aproximado, laranja, sem revisão); o supraorbital também; explicações curtas em `public/cabeca3d/descricoes.js`; não testado em aparelho real.
 
 ## Insights · etapa 1 no GitHub Pages
 

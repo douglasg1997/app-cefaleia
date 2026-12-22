@@ -78,7 +78,7 @@ Veja [os fluxos e temas](DESIGN_V3.md) e [os ambientes de armazenamento](CONTEXT
 
 ## Insights · regras de agregação local
 
-- A comparação usa o mesmo número de dias imediatamente anteriores. Cada crise conta pelo início. O calendário inclui as continuações e usa a maior intensidade do dia. A hora final é exclusiva e intervalos reais sobrepostos contam uma vez. Incluem-se quatro dias antes da janela para buscar continuações. Sem hora, atribui-se toda a duração ao dia informado. Duração ausente fica fora do total. Uma crise sem fim e com hora real pode continuar até agora dentro da janela de 24 horas.
+- A comparação usa o mesmo número de dias imediatamente anteriores. Cada crise conta pelo início. O calendário inclui as continuações e usa a maior intensidade do dia. A hora final é exclusiva e intervalos reais sobrepostos contam uma vez. Incluem-se quatro dias antes da janela para buscar continuações. Sem hora, atribui-se toda a duração ao dia informado. Duração ausente fica fora do total. Uma crise sem fim e com hora real pode continuar até agora dentro da janela de 72 horas.
 - Dia sem crise exige check-in e ausência de dor registrada. Sem registro fica em aberto. As médias de intensidade usam apenas notas numéricas. Sono e estresse contam uma vez por dia, com preferência pelo check-in e depois pela média dos inícios. Hábitos e alimentos usam listas preenchidas ou revisão explícita sem itens.
 - A data do remédio vem de med_at ou do dia da crise se faltar o horário. O agrupamento separa nome e dose, ignorando caixa e espaços na dose. Respostas por faixa não entram na média numérica de alívio. Os CSV preservam o formato e a seleção por data de início e por dia de check-in.
 

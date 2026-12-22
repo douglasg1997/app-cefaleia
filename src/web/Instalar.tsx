@@ -42,7 +42,7 @@ export function Instalar({ compacto = false }: { compacto?: boolean } = {}) {
   if (ativo || import.meta.env.MODE === "previa") return null;
   return <section className={compacto ? "instalacao compacta" : "instalacao"}>
     <button type="button" aria-label="Instalar aplicativo" className={compacto ? "baixar" : "secondary wide"} onClick={instalar}>
-      <IconDownload/>{compacto ? null : pronto ? "Instalar aplicativo" : "Como instalar o app"}
+      <IconDownload/>{compacto ? <small>Instalar</small> : pronto ? "Instalar aplicativo" : "Como instalar o app"}
     </button>
     {ajuda && <div className="card">
       <p><b>iPhone e iPad</b> — Abra no Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”.</p>

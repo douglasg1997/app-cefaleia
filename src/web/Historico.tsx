@@ -15,7 +15,8 @@ type K = ReturnType<typeof useCrises>;
 type Props = { k: K; sel: string; setSel: (d: string) => void; onEditar: (c: Crisis) => void; setFlash: (s: string) => void };
 
 export function Historico({ k, sel, setSel, onEditar, setFlash }: Props) {
-  const [apagado, setApagado] = useState<Crisis | null>(null);
+  const [apagados, setApagados] = useState<Crisis[]>([]);
+  const apagado = apagados[apagados.length - 1];
   const [encerrada,setEncerrada]=useState<number|null>(null);
   const registro=k.list.find(c=>c.id===encerrada&&c.day===sel);
   const hoje = dayKey(k.today);
@@ -26,9 +27,9 @@ export function Historico({ k, sel, setSel, onEditar, setFlash }: Props) {
   for (const c of k.list) if (c.day !== sel) contagem.set(c.day, (contagem.get(c.day) ?? 0) + 1);
   const recentes = [...contagem.keys()].sort().reverse().slice(0, 4);
   // Apaga na hora e oferece "Desfazer" por 10 s (recria o registro com os mesmos dados).
-  useEffect(() => { if (!apagado) return; const t = setTimeout(() => setApagado(null), 10000); return () => clearTimeout(t); }, [apagado]);
-  async function apagar(c: Crisis) { if (await k.remove(c)) setApagado(c); }
-  async function desfazerApagar() { if (!apagado) return; const c = apagado; setApagado(null); if (await k.restore(c)) setFlash("Registro restaurado"); }
+  useEffect(() => { if (!apagados.length) return; const t = setTimeout(() => setApagados([]), 10000); return () => clearTimeout(t); }, [apagados]);
+  async function apagar(c: Crisis) { if (await k.remove(c)) setApagados(a => [...a, c]); }
+  async function desfazerApagar() { if (!apagado) return; const c = apagado; setApagados(a => a.slice(0, -1)); if (await k.restore(c)) setFlash("Registro restaurado"); }
   return (
     <>
       <Semanas hoje={k.today} sel={sel} lista={k.list} selecionar={setSel} />

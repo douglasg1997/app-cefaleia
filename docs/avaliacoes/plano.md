@@ -1,33 +1,19 @@
-# Plano do app de cefaleia (22/12/2026)
+# Plano do app de cefaleia (atualizado em 22/12/2026, versão 3.5.0)
 
-As avaliações em `bugs.md`, `usabilidade.md` e `design.md` descrevem a versão 3.2.0. Este arquivo mostra a situação na 3.3.0.
+As avaliações em `bugs.md`, `usabilidade.md` e `design.md` descrevem a 3.2.0. `revisao-3.4.1.md` é a última revisão, já corrigida.
 
-## Feito
+## Depende de outra pessoa
 
-- **3.2.1:** "A dor passou" não cobre mais "Evolução da crise"; rascunho junta notas e tomadas e mantém a hora de início.
-- **3.3.0, datas:** data da crise pode avançar; remédio após a meia-noite; contagem sem crise usa o fim da crise.
-- **3.3.0, uso:** dor agora em três botões; "Agora" e "Pior"; alívio antes do impacto; pergunta sobre ontem visível; gatilhos no topo de Padrões; "Não" não abre formulário.
-- **3.3.0, design:** pontos no calendário; sete colunas em 320 px; bordas com mais contraste; letras do mapa maiores; Brisa menos claro.
+- **Dani (nutricionista) ou médico:** textos "Aura (luzes ou manchas)" e "Visão alterada ou vertigem"; limite do alerta de remédio (hoje 10 dias em 30); nomes, explicações e trajetos de nervos do 3D.
+- **Douglas:** testar em celular real; conferir se as 72 h de crise em andamento servem.
 
-## Parcial
+## Mantido como está, por escolha
 
-- Barras de intensidade: cerca de 23 px na tela de 320 px. Onze barras não cabem com 48 px; há os botões − e + e o arrastar.
+- Primeiro passo diferente em cada tema (faz parte das referências visuais).
+- Barras de intensidade com cerca de 23 px em 320 px (há − e + e o arrastar).
+- "Sem hora" reconhecido por 12:00:59.999 local (mudar exige novo campo nos dados).
+- Dias da semana com menos de 48 px de largura em 320 px (sete colunas não cabem).
 
-## Falta
+## Ideias futuras
 
-- Juntar os dois caminhos para registrar remédio.
-- "Registrar crise passada" abrir direto o registro.
-- Lembrete de backup.
-- "Alívio médio —" quando só há respostas sem nota.
-- Encurtar "Mais sintomas" e explicar "Aura" (confirmar texto com a Dani).
-- Mesmo primeiro passo nos três temas.
-- Demais itens de baixa prioridade em cada relatório.
-
-## Decisões do Douglas
-
-- Crise com mais de 24 h deve continuar "em andamento"? Hoje sai, por regra do contrato.
-- Limite do alerta de remédio (confirmar com a Dani).
-
-## Não coberto
-
-Celular real (só a atualização e o visual foram aprovados pelo Douglas), modo offline, restauração de backup em outro aparelho e o servidor (Cloudflare).
+Lembrete diário (precisa de notificação) e fila sem internet para a versão com conta.

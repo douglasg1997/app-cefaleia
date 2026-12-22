@@ -1,5 +1,5 @@
 import { simulacao } from "./store";
-import { useLayoutEffect, useEffect, useState } from "react";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { Crisis, dayKey, novaCrise, getToken, setToken } from "./api";
 import { Cabecalho } from "./Cabecalho";
 import { Assistente } from "./Assistente";
@@ -12,6 +12,7 @@ import { ProfilePage } from "./ProfilePage";
 import { Resumo } from "./Resumo";
 import { Sheet } from "./Sheet";
 import { useTema } from "./theme";
+import { useVoltar } from "./useVoltar";
 import { useTeclado } from "./teclado";
 import { useAtualizacao } from "./atualizacao";
 import { avisoRestauracao } from "./BackupPerfil";
@@ -29,7 +30,9 @@ function Logado({ onSair }: { onSair: () => void }) {
   },[sessao]);
   const [restaurado]=useState(avisoRestauracao);
   const {pronta}=useAtualizacao();
-  const [tab, setTab] = useState<Tab>(restaurado?"perfil":simulacao?"resumo":"inicio");
+  const [tab, setTab] = useState<Tab>(restaurado||location.hash==="#perfil"?"perfil":simulacao?"resumo":"inicio");
+  // #perfil vem do botão "Voltar ao app" do modelo 3D.
+  useEffect(()=>{if(location.hash==="#perfil")history.replaceState(null,"",location.pathname+location.search)},[]);
   const [sel, setSel] = useState(dayKey(new Date()));
   const [sheet, setSheet] = useState<Crisis | null>(null);
   const [ass, setAss] = useState<{ c: Crisis; passo: number; rapido?: boolean; tomei?: boolean } | null>(null);
@@ -42,6 +45,10 @@ function Logado({ onSair }: { onSair: () => void }) {
   const [flash, setFlash] = useState("");
   useTeclado();
   const tema = useTema();
+  // Se o dia virar com o app aberto, o Diário passa a mostrar o novo "hoje".
+  const hojeAnterior = useRef(dayKey(k.today));
+  useEffect(() => { const novo = dayKey(k.today), antes = hojeAnterior.current; hojeAnterior.current = novo; setSel(s => s === antes ? novo : s); }, [k.today]);
+  useVoltar(!!ass || !!sheet || tab !== "inicio", () => { if (ass) setAss(null); else if (sheet) { setSheet(null); void k.load().catch(() => {}); } else setTab("inicio"); });
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [tab, ass]);
   useEffect(() => { if (!flash) return; const t = setTimeout(() => setFlash(""), 2000); return () => clearTimeout(t); }, [flash]);
 

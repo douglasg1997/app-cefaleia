@@ -15,7 +15,8 @@
 .home .salvo .atalhos {display:grid;grid-template-columns:1fr;gap:8px}
 .home .salvo .atalhos button {width:100%;min-height:48px}
 .home .nova-crise {width:96.5%;margin:12px auto 0;min-height:56px}
-.home .marca-app .desfazer-inicio {width:auto;min-height:48px;min-width:0;padding-inline:4px;font:600 15px/1.2 "DM Sans",sans-serif;letter-spacing:0;color:var(--accent)}
+.home .marca-app .desfazer-inicio {width:auto;min-height:48px;min-width:0;padding-inline:4px;font:600 clamp(13px,4.2vw,15px)/1.2 "DM Sans",sans-serif;letter-spacing:0;color:var(--accent);white-space:nowrap}
+.pergunta {scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom))}
 .home.ativa .cron {padding-bottom:150px}
 .home.ativa .fim-acoes {position:fixed;z-index:6;bottom:calc(var(--rodape) + var(--base));left:50%;transform:translateX(-50%);width:min(100%,510px);background:var(--bg);padding:10px 14px 2px;border-top:1px solid var(--line)}
 [data-tema] .home.ativa .fim-acoes .grande {display:flex;min-height:clamp(54px,7.6svh,72px);font-size:clamp(22px,6.4vw,30px);margin:0;width:100%}
@@ -95,3 +96,7 @@ html.kb .assistente:has(.tipos-dor) .ass-rodape {position:fixed}
   .assistente .tipos-dor .chips.ilustradas .chip {grid-template-columns:20px minmax(0,1fr);column-gap:6px;padding-inline:7px 11px;font-size:14px}
   .tipos-dor .chip svg {width:20px}
 }
+.sheet .link:last-child {margin-top:20px}
+[data-tema=brisa] .home .passado {min-height:48px}
+.instalacao.compacta .baixar {display:flex;flex-direction:column;align-items:center;justify-content:center}
+.instalacao.compacta .baixar small {font-size:13px;font-weight:600;letter-spacing:0;line-height:1;font-family:"DM Sans Variable",system-ui,sans-serif}

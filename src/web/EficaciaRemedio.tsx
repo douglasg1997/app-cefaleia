@@ -5,7 +5,7 @@ import { nota, tempo } from "./formatarResumo";
 export function MediasRemedio({e}:{e:Efficacy}) {
   return <>
     <div className="sobre-par">
-      <div><strong>{nota(e.media)}</strong>Alívio médio</div>
+      {e.media!=null&&<div><strong>{nota(e.media)}</strong>Alívio médio</div>}
       <div><strong>{tempo(e.tempoMedio)}</strong>Tempo até tomar</div>
     </div>
     {e.cedo!=null&&e.tarde!=null&&<div className="sobre-linhas">

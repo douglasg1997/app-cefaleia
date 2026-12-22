@@ -8,6 +8,7 @@ import { CheckIn } from "./CheckIn";
 import { lerUltimoRemedio, textoRemedio } from "./remedio";
 import { useDias } from "./useDias";
 import { Instalar } from "./Instalar";
+import { lembreteBackup } from "./lembreteBackup";
 import { Cronometro } from "./Cronometro";
 import { IconMais, IconSino, IconCheck, IconPerfil, IconCalendario, IconVoltarTempo } from "./Icons";
 import { Arte, Pulso } from "./Arte";
@@ -92,6 +93,7 @@ export function Inicio({ desfazerInicio, k, folha, perfil, onSheet, onOntem, onA
   }
   const ontem = dayKey(addDays(k.today, -1));
 
+  const backup = lembreteBackup(k.list.length);
   const n = diasSemCrise(k.list.filter(c => c.at <= agora.toISOString()), agora);
   const pulso = tema === "pulso", brisa = tema === "brisa";
   return (
@@ -104,7 +106,8 @@ export function Inicio({ desfazerInicio, k, folha, perfil, onSheet, onOntem, onA
           <button aria-label="Avisos" aria-expanded={avisos} onClick={() => setAvisos(!avisos)}><IconSino /></button>}
       </header>
       {avisos && <aside className="card avisos" role="status">
-        {k.err || (k.pend ? k.pend + " registro(s) aguardando envio." : andamento ? "Você tem uma crise em andamento." : "Nenhum aviso pendente.")}
+        {k.err || (k.pend ? k.pend + " registro(s) aguardando envio." : andamento ? "Você tem uma crise em andamento." : backup ?? "Nenhum aviso pendente.")}
+        {backup && !k.err && !k.pend && !andamento && <button className="secondary" onClick={perfil}>Fazer backup</button>}
         <button className="secondary" onClick={() => setAvisos(false)}>Fechar</button>
       </aside>}
       {andamento && temRascunho(andamento) && <button className="link" onClick={() => onAssistente(andamento, 0)}>Retomar rascunho</button>}
@@ -158,7 +161,7 @@ export function Inicio({ desfazerInicio, k, folha, perfil, onSheet, onOntem, onA
             {brisa ? <svg width="24" height="30" viewBox="0 0 24 30" fill="currentColor" aria-hidden="true"><path d="M18 0 2 17h9L6 30l16-18h-9Z"/></svg> : <IconMais />}{busy ? "Registrando..." : salvo ? "Iniciar outra crise" : "Iniciar crise"}
           </button>
           {dica && <p className="muted dica">Um toque grava agora. Detalhe depois.</p>}
-          <button type="button" className="link centro passado" onClick={() => onHistorico(dayKey(new Date(Date.now() - 86400000)))}>{pulso ? <><IconVoltarTempo />Registrar crise passada</> : "Registrar crise passada"}</button>
+          <button type="button" className="link centro passado" onClick={() => onOntem(dayKey(new Date(Date.now() - 86400000)))}>{pulso ? <><IconVoltarTempo />Registrar crise passada</> : "Registrar crise passada"}</button>
         </div>
       )}
 

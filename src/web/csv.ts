@@ -7,7 +7,7 @@ const HEADER = ["Dia", "Hora", "Duração (min)", "Intensidade", "Regiões da do
 
 // Aspas duplas, e apostrofo antes de = + - @ para o Excel nao executar formula.
 function cell(v: string | number | null | undefined): string {
-  let s = v == null ? "" : String(v);
+  let s = v == null ? "" : typeof v === "number" ? String(v).replace(".", ",") : v;
   if (/^[=+\-@\t\r]/.test(s) && typeof v === "string") s = "'" + s;
   return `"${s.replace(/"/g, '""')}"`;
 }

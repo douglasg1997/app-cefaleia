@@ -58,6 +58,9 @@ function Intensidade({ c, set }: { c: Crisis; set: SetFn }) {
   const atual = Math.min(indice, leituras.length - 1);
   const v = leituras[atual]?.value ?? c.intensity;
   const f = v == null ? null : faixaDe(v);
+  // Faixa marcada sem número (Leve, Moderada ou Forte): não mostrar uma nota que a pessoa não escolheu.
+  const semNota = v != null && !!(leituras[atual]?.approx ?? c.intensity_approx);
+  const nv = semNota ? null : v;
   // Nota digitada na escala: deixa de ser "aproximada" (vinda de uma faixa).
   const nota = (n: number | null) => {
     if(c.tracking?.pain?.length){
@@ -77,10 +80,10 @@ function Intensidade({ c, set }: { c: Crisis; set: SetFn }) {
         <select value={atual} onChange={e=>escolher(+e.target.value)}>
           {leituras.map((p,i)=><option key={i} value={i}>{i+1} · {fmtDay(dayKey(new Date(p.at)))} · {horaLocal(p.at)} · {notaTexto(p.value, p.approx)}</option>)}
         </select>
-        <span className="hint">Pico da crise · {c.intensity}/10</span>
+        <span className="hint">Pico da crise · {c.intensity == null ? "—" : notaTexto(c.intensity, c.intensity_approx)}</span>
       </label>}
       <div className="inten-grande" aria-live="polite">
-        <strong>{v == null ? "—" : v}<small>/10</small></strong>
+        <strong>{nv == null ? "—" : nv}<small>/10</small></strong>
         {f ? <span className={`pilula f-${f}`}>{FAIXA_ROTULO[f]}</span> : <span className="pilula">Toque ou deslize</span>}
       </div>
       <div className="barras-linha">
@@ -94,7 +97,7 @@ function Intensidade({ c, set }: { c: Crisis; set: SetFn }) {
             g.arrastou = true;
             const rect = e.currentTarget.getBoundingClientRect();
             const i = Math.max(0, Math.min(10, Math.floor(11 * (e.clientX - rect.left) / rect.width)));
-            if (v !== i) nota(i);
+            if (nv !== i) nota(i);
           }}
           onPointerUp={() => { gesto.current = null; }}
           onPointerCancel={() => { gesto.current = null; }}>
@@ -102,13 +105,13 @@ function Intensidade({ c, set }: { c: Crisis; set: SetFn }) {
             const t = i / 10;
             const cor = t < 0.5 ? `color-mix(in srgb, var(--moderada) ${t * 200}%, var(--leve))` : `color-mix(in srgb, var(--forte) ${(t - 0.5) * 200}%, var(--moderada))`;
             return (
-              <button key={i} type="button" className={`barra ${v === i ? "atual" : ""} ${v != null && i <= v ? "cheia" : ""}`} aria-pressed={v === i} aria-label={`Intensidade ${i}`} onClick={() => nota(v === i ? null : i)}>
+              <button key={i} type="button" className={`barra ${nv === i ? "atual" : ""} ${nv != null && i <= nv ? "cheia" : ""}`} aria-pressed={nv === i} aria-label={`Intensidade ${i}`} onClick={() => nota(nv === i ? null : i)}>
                 <span style={{ height: `${14 + i * 8.6}%`, background: cor }} />
               </button>
             );
           })}
         </div>
-        <output aria-hidden="true">{v ?? "–"}<small>/10</small></output>
+        <output aria-hidden="true">{nv ?? "–"}<small>/10</small></output>
         <button type="button" className="redondo" aria-label="Aumentar intensidade" onClick={() => mover(1)}>+</button>
       </div>
       <div className="scale-labels" aria-hidden="true"><span>0 = sem dor</span><span>10 = pior dor</span></div>
