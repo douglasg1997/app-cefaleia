@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Chip } from "./Chip";
-import { comHora, semHora } from "./logic";
+import { chaveDia, comHora, semHora } from "./logic";
 import { PERIODOS } from "./opcoes";
 
 type Props = {
@@ -21,10 +21,12 @@ export function HoraPicker({ at, max, onOk, onCancel, periodo, onPeriodo, simple
   const base = sem ? new Date() : d;
   const [valor, setValor] = useState(() => pad(base.getHours()) + ":" + pad(base.getMinutes()));
   const [h, m] = valor.split(":").map(Number);
-  const [anterior, setAnterior] = useState(false);
+  const [data, setData] = useState(() => chaveDia(d));
   const hoje = d.toDateString() === new Date().toDateString();
+  const vespera = new Date(d); vespera.setDate(vespera.getDate() - 1);
+  const [ano, mes, numero] = (data || chaveDia(d)).split("-").map(Number);
   const dia = new Date(at);
-  if (anterior) dia.setDate(dia.getDate() - 1);
+  dia.setFullYear(ano, mes - 1, numero);
   const novo = valor ? comHora(dia.toISOString(), h, m) : at;
   const futuro = max ? new Date(novo).getTime() > max.getTime() : false;
   return (
@@ -36,15 +38,18 @@ export function HoraPicker({ at, max, onOk, onCancel, periodo, onPeriodo, simple
       )}
       {(!simples || diaAnterior) && (
         <div className="hp-dia" role="group" aria-label="Dia">
-          <Chip on={!anterior} onClick={() => setAnterior(false)}>{hoje ? "Hoje" : "Neste dia"}</Chip>
-          <Chip on={anterior} onClick={() => setAnterior(true)}>{hoje ? "Ontem" : "Dia anterior"}</Chip>
+          <Chip on={data === chaveDia(d)} onClick={() => setData(chaveDia(d))}>{hoje ? "Hoje" : "Neste dia"}</Chip>
+          <Chip on={data === chaveDia(vespera)} onClick={() => setData(chaveDia(vespera))}>{hoje ? "Ontem" : "Dia anterior"}</Chip>
         </div>
       )}
+      {!simples && <label className="hora-direta">Data
+        <input type="date" value={data} max={chaveDia(max ?? new Date())} onChange={e => setData(e.target.value)} required/>
+      </label>}
       <label className="hora-direta">Horário
         <input type="time" value={valor} onChange={e => setValor(e.target.value)} required/>
       </label>
       {futuro && <p className="err" role="alert">Essa hora ainda não chegou.</p>}
-      <div className="duo"><button type="button" className="primary" disabled={futuro || !valor} onClick={() => onOk(novo)}>Usar esta hora</button><button type="button" className="secondary" onClick={onCancel}>Cancelar</button></div>
+      <div className="duo"><button type="button" className="primary" disabled={futuro || !valor || !data} onClick={() => onOk(novo)}>Usar esta hora</button><button type="button" className="secondary" onClick={onCancel}>Cancelar</button></div>
       {sem && onPeriodo && (
         <div className="hp-periodo" role="group" aria-label="Ou informe só o período">
           <p className="hint solto">Não lembra a hora? Informe só o período:</p>

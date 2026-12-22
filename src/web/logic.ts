@@ -18,13 +18,33 @@ export function saudacao(d: Date): string {
 export const maisRecente = (list: Crisis[]): Crisis | null =>
   list.reduce<Crisis | null>((m, c) => (m === null || c.at > m.at ? c : m), null);
 
-/** Dias inteiros desde o dia da ultima crise (hoje = 0). null = nunca registrou. */
+/** Último dia com dor: o do fim da crise, quando há hora e duração. Crise em andamento vai até hoje. */
+export function ultimoDiaDor(c: Crisis, now: Date): string {
+  const ini = new Date(c.at).getTime(), agora = now.getTime();
+  if (semHora(c.at)) return c.day;
+  const fim = c.duration_min != null ? Math.min(agora, ini + c.duration_min * 60000 - 1)
+    : agora - ini <= JANELA_ANDAMENTO_MIN * 60000 ? agora : ini;
+  const dia = chaveDia(new Date(fim));
+  return dia > c.day ? dia : c.day;
+}
+export const teveDorNoDia = (c: Crisis, dia: string, now: Date) => c.day <= dia && dia <= ultimoDiaDor(c, now);
+
+/** Hora escolhida numa crise antiga: se for antes do início, é do dia seguinte. */
+export function horaAposInicio(inicio: string, escolhida: string): string {
+  const h = new Date(escolhida), t = new Date(inicio);
+  t.setHours(h.getHours(), h.getMinutes(), 0, 0);
+  if (t.getTime() < Date.parse(inicio) - 59999) t.setDate(t.getDate() + 1);
+  return t.toISOString();
+}
+
+/** Dias inteiros desde o último dia com dor (hoje = 0). null = nunca registrou. */
 export function diasSemCrise(list: Crisis[], now: Date): number | null {
   const hoje = numDia(chaveDia(now));
   let melhor: number | null = null;
   for (const c of list) {
-    const n = hoje - numDia(c.day);
-    if (n >= 0 && (melhor === null || n < melhor)) melhor = n;
+    if (numDia(c.day) > hoje) continue;
+    const n = Math.max(0, hoje - numDia(ultimoDiaDor(c, now)));
+    if (melhor === null || n < melhor) melhor = n;
   }
   return melhor;
 }

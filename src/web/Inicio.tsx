@@ -11,7 +11,7 @@ import { Instalar } from "./Instalar";
 import { Cronometro } from "./Cronometro";
 import { IconMais, IconSino, IconCheck, IconPerfil, IconCalendario, IconVoltarTempo } from "./Icons";
 import { Arte, Pulso } from "./Arte";
-import { diaCurto, emAndamento, Faixa, FAIXA_ROTULO, FAIXA_VALOR, faixaDe, horaLocal, maisRecente, proximaLacuna, saudacao, diasSemCrise } from "./logic";
+import { diaCurto, emAndamento, Faixa, FAIXA_ROTULO, FAIXA_VALOR, faixaDe, horaLocal, maisRecente, proximaLacuna, saudacao, diasSemCrise, teveDorNoDia } from "./logic";
 import { Pergunta } from "./Pergunta";
 import { gravarLocal, lerLocal } from "./store";
 import { useTema } from "./theme";
@@ -184,7 +184,7 @@ export function Inicio({ desfazerInicio, k, folha, perfil, onSheet, onOntem, onA
       )}
       {!andamento && !folha && !salvo && !lacuna && diasOk && (
         <CheckIn dias={dias} hoje={hoje} ontem={ontem} salvar={salvarDia} setFlash={setFlash}
-          criseHoje={k.list.some((c) => c.day === hoje)} criseOntem={k.list.some((c) => c.day === ontem)}
+          criseHoje={k.list.some((c) => teveDorNoDia(c, hoje, agora))} criseOntem={k.list.some((c) => teveDorNoDia(c, ontem, agora))}
           onOntemSim={() => onOntem(ontem)} />
       )}
       {brisa && !andamento && ultima && (

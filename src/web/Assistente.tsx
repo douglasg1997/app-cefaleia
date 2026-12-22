@@ -20,7 +20,7 @@ import { mesclar } from "./mesclar";
 import { gravarLocal, lerLocal } from "./store";
 import { useTema } from "./theme";
 import { Rosto } from "./ilustracoes/Rosto";
-import { emAndamento, FAIXA_ROTULO, faixaDe, horaLocal, semHora } from "./logic";
+import { emAndamento, FAIXA_ROTULO, faixaDe, horaLocal, semHora, horaAposInicio } from "./logic";
 import { ALIVIO, type Opcao, tipoDor, irradiacao, remedioTexto, ALIMENTOS, DOSES, HABITOS, IRRADIACOES, LADOS, REMEDIOS, rotulos, SINTOMAS, SINTOMAS_EXTRAS, SINTOMAS_PRINCIPAIS, TIPOS_DOR } from "./opcoes";
 import { Pergunta } from "./Pergunta";
 import { Scale } from "./Scale";
@@ -241,7 +241,7 @@ function Medicacao({ c, set }: { c: Crisis; set: SetFn }) {
       <Titulo t="Quantos comprimidos?" />
       <Stepper label="Quantidade de comprimidos" value={c.med_qty} onChange={(x) => set("med_qty", x)} min={1} max={20} step={1} start={1} unit="comprimido(s)" />
       {tomou && <>
-        <Titulo t="A que horas?" apoio={c.med_at ? `Remédio às ${horaLocal(c.med_at)}` : "Ajuda a ver se tomar cedo faz diferença"} />
+        <Titulo t="A que horas?" apoio={c.med_at ? `Remédio às ${horaLocal(c.med_at)}${dayKey(new Date(c.med_at)) !== c.day ? " de " + fmtDay(dayKey(new Date(c.med_at))) : ""}` : "Ajuda a ver se tomar cedo faz diferença"} />
         <div className="chips">
           {recente
             ? HORAS_REMEDIO.filter(([, min]) => Date.now() - min * 60000 >= Date.parse(c.at)).map(([r, min]) =>
@@ -253,7 +253,10 @@ function Medicacao({ c, set }: { c: Crisis; set: SetFn }) {
         </div>
         {editarHora && <HoraPicker simples diaAnterior={recente && c.day !== dayKey(new Date())} at={recente ? horaBase : c.med_at ?? c.at} max={new Date()}
           onCancel={() => { setEditarHora(false); setErroHora(""); }}
-          onOk={iso => {
+          onOk={escolhida => {
+            // Crise antiga: um horário antes do início é da madrugada seguinte.
+            const virou = !recente && !semHora(c.at) ? horaAposInicio(c.at, escolhida) : escolhida;
+            const iso = Date.parse(virou) <= Date.now() ? virou : escolhida;
             if (!semHora(c.at) && Date.parse(iso) < Date.parse(c.at) - 59999) {
               setErroHora("Esse horário é anterior ao início da crise."); return;
             }
