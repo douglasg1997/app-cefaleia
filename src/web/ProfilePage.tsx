@@ -64,7 +64,7 @@ export function ProfilePage({ onLogout, restaurado }: { onLogout: () => void; re
       </div></div>
       <section className="card">
         <h3>Anatomia 3D da cabeça</h3>
-        <p className="muted">Gire a cabeça e veja olhos, nervos, vasos, músculos, ossos e seios da face, com o que cada parte tem a ver com dor de cabeça.</p>
+        <p className="muted">Gire a cabeça, marque onde dói e veja músculos, ossos, vasos e nervos daquela região.</p>
         <a className="secondary wide" href={import.meta.env.MODE === "previa" ? "../public/cabeca3d.html" : import.meta.env.BASE_URL + "cabeca3d.html"} style={{ display: "block", textAlign: "center", padding: "14px", minHeight: 48 }}>Abrir modelo 3D</a>
       </section>
       {import.meta.env.MODE === "previa" ? <section className="card"><p>{simulacao?"Simulação completa · 60 dias fictícios":"Simulação anterior"}. Os registros ficam só neste navegador.</p><button className="secondary" onClick={()=>{location.hash=simulacao?"anterior":"";location.reload()}}>{simulacao?"Abrir simulação anterior":"Voltar à simulação completa"}</button><button className="secondary" onClick={async () => { await api("/exemplos", "POST"); location.reload(); }}>Preencher dias vazios com exemplos</button></section> : import.meta.env.MODE === "pages" ? null : <div className="sair">
