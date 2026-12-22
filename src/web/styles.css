@@ -289,6 +289,8 @@ html.kb .ass-rodape { position:fixed; }
 @keyframes fade { from { opacity:0; } to { opacity:1; } }
 @keyframes regiao-in { from { fill-opacity:0; } }
 [data-anim="on"] .entra { animation:entra .3s ease-out both; }
+/* Sem transform: ele prenderia o botão fixo "A dor passou" dentro do cartão. */
+[data-anim="on"] .cron.entra { animation-name:fade; }
 [data-anim="on"] .sheet { animation:sobe .15s ease-out backwards; }
 [data-anim="on"] .sheet-fundo, [data-anim="on"] .ass-corpo { animation:fade .15s ease-out both; }
 [data-anim="on"] .regiao { animation:regiao-in .3s ease-out both; }

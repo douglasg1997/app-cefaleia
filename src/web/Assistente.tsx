@@ -16,6 +16,7 @@ import { IconeSintoma } from "./ilustracoes/IconesSintomas";
 import { Arte } from "./Arte";
 import { gravarUltimoRemedio, lerUltimoRemedio, textoRemedio, UltimoRemedio } from "./remedio";
 import { guardarRascunho, limparRascunho, lerRascunho } from "./rascunho";
+import { mesclar } from "./mesclar";
 import { gravarLocal, lerLocal } from "./store";
 import { useTema } from "./theme";
 import { Rosto } from "./ilustracoes/Rosto";
@@ -33,13 +34,6 @@ const CANON: Passo[] = ["intensidade", "onde", "sente", "duracao", "medicacao", 
 const TITULOS: Record<Passo, string> = { intensidade: "Intensidade da dor", onde: "Onde dói?", sente: "O que você sente?", duracao: "Duração da crise", medicacao: "Medicação", gatilhos: "Gatilhos e hábitos", obs: "Observações" };
 const ICONES: Record<Passo, () => ReactNode> = { intensidade: IconPulso, onde: IconLocal, sente: IconCrises, duracao: IconRelogio, medicacao: IconRemedio, gatilhos: () => <IconOndas n={2}/>, obs: IconEditar };
 const MAIS_VISTO = "mais_sintomas_visto";
-type Rasc = NonNullable<ReturnType<typeof lerRascunho>>;
-/** Aplica sobre a crise atual só o que a pessoa mudou no rascunho (o que mudou no servidor desde então fica). */
-function mesclar(atual: Crisis, r: Rasc): Crisis {
-  const out: Record<string, unknown> = { ...atual };
-  for (const k of Object.keys(r.c) as (keyof Crisis)[]) if (JSON.stringify(r.c[k]) !== JSON.stringify(r.base[k])) out[k] = r.c[k];
-  return out as unknown as Crisis;
-}
 const DURACOES: [number, string][] = [[15, "15 min"], [30, "30 min"], [60, "1 h"], [120, "2 h"], [180, "3 h"], [360, "6 h"], [720, "12 h"], [1440, "1 dia"]];
 const text = (s: string) => s.trim() || null;
 /** Campos enviados ao salvar (normalizados). Só os que mudam em relação à crise original vão para a API. */

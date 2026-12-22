@@ -35,7 +35,7 @@ A versão 3.2.0 passou nas quatro suítes de teste, na compilação Pages e na v
 - As três aparências usam Início, Diário, Resumo e Perfil. O Diário começa a semana no domingo e indica continuações. A tela de crise separa a última nota do pico. A edição atua na medição selecionada e recalcula o pico.
 - `src/web/sessao.ts` mantém em memória rascunhos de perfil e check-in, período, aba e posição do Resumo durante a navegação. Salve os dados antes de recarregar ou trocar de aparelho.
 - O relatório em tela tem seções recolhíveis. A evolução do PDF compara o período selecionado com o período imediatamente anterior de igual duração. A regra substitui a divisão em metades da versão anterior.
-- Antes de uma nova publicação, rode `node tests/backup.mjs`, `node tests/insights.mjs`, `node tests/acompanhamento.mjs` e `node tests/relatorio.mjs`. Execute `npm run build` antes de `npm run build:pages`, pois ambos usam `dist/`.
+- Antes de uma nova publicação, rode `node tests/backup.mjs`, `node tests/insights.mjs`, `node tests/acompanhamento.mjs`, `node tests/relatorio.mjs` e `node tests/rascunho.mjs`. Execute `npm run build` antes de `npm run build:pages`, pois ambos usam `dist/`.
 - Pendências de validação em aparelhos físicos incluem retorno do Android, teclado, áreas seguras, atualização do PWA instalado e restauração em outro dispositivo. Use dados fictícios. Verifique também a edição de notas empatadas, crises que atravessam a meia-noite e períodos personalizados.
 
 ## Histórico anterior à versão 3.2.0
