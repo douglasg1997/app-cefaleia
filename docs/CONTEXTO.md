@@ -1,5 +1,10 @@
 # Diário de Enxaqueca — continuidade em 18/12/2026
 
+## Versão 3.2.1 · correções (22/12/2026)
+
+- "A dor passou" não cobre mais "Evolução da crise" nem fica sob a navegação. A causa era o transform da animação no cartão `.cron`.
+- Retomar rascunho junta notas de dor e tomadas item a item (`src/web/mesclar.ts`, teste em `tests/rascunho.mjs`). Registro novo mantém a hora de início.
+
 ## Retomar em casa · versão 3.2.0
 
 O [PWA](https://douglasg1997.github.io/app-cefaleia/) funciona sem conta. Cada navegador guarda seu próprio diário. O [GitHub](https://github.com/douglasg1997/app-cefaleia) guarda o projeto. A troca de computador exige levar separadamente os registros que existirem apenas no computador antigo.
