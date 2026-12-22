@@ -16,6 +16,8 @@ type Props = {
   dias: Dia[]; hoje: string; ontem: string;
   criseHoje: boolean; criseOntem: boolean;
   salvar: Salvar; onOntemSim: () => void; setFlash: (s: string) => void;
+  /** Há outro cartão pedindo atenção: mostra só a pergunta sobre ontem. */
+  soOntem?: boolean;
 };
 const SONO = [4, 5, 6, 7, 8, 9];
 
@@ -60,28 +62,31 @@ function Detalhes({ dia, hoje, onSalvo, salvar }: { dia: Dia; hoje: string; onSa
 }
 
 /** Check-in diário: "dia sem crise" em um toque, com sono e estresse opcionais. É a base de comparação dos gatilhos. */
-export function CheckIn({ dias, hoje, ontem, criseHoje, criseOntem, salvar, onOntemSim, setFlash }: Props) {
+export function CheckIn({ dias, hoje, ontem, criseHoje, criseOntem, salvar, onOntemSim, setFlash, soOntem }: Props) {
   const [aberto, setAberto] = useState<string | null>(null);
+  const [marcouOntem, setMarcouOntem] = useState(false);
   const diaHoje = dias.find((d) => d.day === hoje), diaOntem = dias.find((d) => d.day === ontem);
   const perguntarOntem = !criseOntem && !diaOntem;
   const marcar = async (day: string, msg: string) => { if (await salvar(day)) { setFlash(msg); return true; } setFlash("Não foi possível salvar o check-in."); return false; };
   const detalhe = aberto ? (aberto === ontem ? diaOntem : diaHoje??vazio(hoje)) : undefined;
+  if (soOntem && !perguntarOntem) return null;
   return (
-    <details className="card checkin" open={!!detalhe || perguntarOntem}>
+    <details className="card checkin" open={!!detalhe || perguntarOntem || marcouOntem}>
       <summary>Check-in diário</summary>
       {perguntarOntem && (
         <div className="checkin-linha">
           <p><strong>Ontem teve crise?</strong><span className="muted"> {fmtDay(ontem)}</span></p>
           <div className="duo">
             <button type="button" className="secondary" onClick={onOntemSim}>Sim</button>
-            <button type="button" className="secondary" onClick={async () => { if (await marcar(ontem, "Ontem: sem crise")) setAberto(ontem); }}>Não</button>
+            <button type="button" className="secondary" onClick={async () => { if (await marcar(ontem, "Ontem: sem crise")) setMarcouOntem(true); }}>Não</button>
           </div>
         </div>
       )}
-      {criseHoje&&aberto!==hoje&&<button type="button" className="secondary wide" onClick={()=>setAberto(hoje)}>{diaHoje?"Editar check-in":"Registrar rotina de hoje"}</button>}
-      {!criseHoje && (diaHoje
+      {marcouOntem && diaOntem && aberto !== ontem && <p className="checkin-ok"><IconCheck /> Ontem: sem crise, salvo.<button type="button" className="link" onClick={() => setAberto(ontem)}>Adicionar sono e estresse (opcional)</button></p>}
+      {!soOntem && criseHoje&&aberto!==hoje&&<button type="button" className="secondary wide" onClick={()=>setAberto(hoje)}>{diaHoje?"Editar check-in":"Registrar rotina de hoje"}</button>}
+      {!soOntem && !criseHoje && (diaHoje
         ? <p className="checkin-ok"><IconCheck /> Hoje: sem crise{aberto !== hoje && <button type="button" className="link" onClick={() => setAberto(hoje)}>Registrar rotina e tratamento</button>}</p>
-        : <button type="button" className="secondary wide" onClick={async () => { if (await marcar(hoje, "Hoje: sem crise")) setAberto(hoje); }}>Hoje foi sem crise</button>)}
+        : <button type="button" className="secondary wide" onClick={() => void marcar(hoje, "Hoje: sem crise")}>Hoje foi sem crise</button>)}
       {detalhe && <Detalhes key={detalhe.day} dia={detalhe} hoje={hoje} salvar={salvar} onSalvo={() => { setAberto(null); setFlash("Check-in salvo"); }} />}
     </details>
   );

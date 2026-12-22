@@ -105,3 +105,6 @@ export function proximaLacuna(list: Crisis[], now: Date, dispensadas: string[] =
   const gat = recentes.find((c) => !hasTriggerInfo(c) && ms - new Date(c.at).getTime() > 3 * H && ms - new Date(c.at).getTime() < 3 * 24 * H && livre(c, "gatilhos"));
   return gat ? { crise: gat, tipo: "gatilhos", passo: 5 } : null;
 }
+
+/** Faixa marcada em um toque aparece pelo nome; só a nota escolhida aparece de 0 a 10. */
+export const notaTexto = (v: number, faixa: boolean | number | null | undefined) => faixa ? FAIXA_ROTULO[faixaDe(v)] : v + "/10";

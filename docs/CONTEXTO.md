@@ -1,5 +1,12 @@
 # Diário de Enxaqueca — continuidade em 18/12/2026
 
+## Versão 3.3.0 · datas, facilidade de uso e acessibilidade (22/12/2026)
+
+- Datas: a contagem sem crise usa o fim da crise; remédio após a meia-noite; a data pode avançar ou voltar.
+- Uso: dor agora em três botões (número exato opcional), "Agora" e "Pior", alívio antes do impacto, pergunta sobre ontem mesmo com outro cartão, gatilhos no topo de Padrões.
+- Design: pontos no calendário, sete colunas em 320 px, bordas com 3:1, Brisa um pouco menos claro.
+- Antes de publicar, rode também `node tests/datas.mjs`.
+
 ## Versão 3.2.1 · correções (22/12/2026)
 
 - "A dor passou" não cobre mais "Evolução da crise" nem fica sob a navegação. A causa era o transform da animação no cartão `.cron`.

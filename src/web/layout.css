@@ -158,7 +158,7 @@ body:has(.sheet) .arte-lua {filter:brightness(1.35)}
 [data-tema=pulso] .rapido .inten-grande strong {font-size:min(45cqw,22svh);line-height:.87}
 [data-tema=pulso] .rapido .pilula {font-size:6.6cqw;padding:4px 7%}
 [data-tema=pulso] .rapido .barras-linha {margin:.5svh 4% 0;row-gap:8svh}
-[data-tema=pulso] .rapido .barras {gap:2.4cqw;height:15svh;max-height:162px}
+[data-tema=pulso] .rapido .barras {gap:.8cqw;height:15svh;max-height:162px}
 [data-tema=pulso] .rapido .barras:before,[data-tema=pulso] .rapido .barras:after {font-size:5.6cqw;top:min(15.5svh,166px)}
 [data-tema=pulso] .rapido .redondo {border-width:2px;font-size:12cqw}
 [data-tema=pulso] .rapido .ass-rodape {padding:8px 21px calc(4.2svh + var(--base))}

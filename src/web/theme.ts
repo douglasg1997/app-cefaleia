@@ -5,7 +5,7 @@ export type Tema = "noite" | "pulso" | "brisa";
 export const TEMAS: { id: Tema; label: string; bg: string }[] = [
   { id: "noite", label: "Lume", bg: "#111029" },
   { id: "pulso", label: "Pulso", bg: "#1c1f24" },
-  { id: "brisa", label: "Brisa", bg: "#fcf3e7" }
+  { id: "brisa", label: "Brisa", bg: "#f4eadb" }
 ];
 const KEY = "tema";
 const KEY_ANIM = "animacoes";

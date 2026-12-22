@@ -11,7 +11,7 @@ import { Instalar } from "./Instalar";
 import { Cronometro } from "./Cronometro";
 import { IconMais, IconSino, IconCheck, IconPerfil, IconCalendario, IconVoltarTempo } from "./Icons";
 import { Arte, Pulso } from "./Arte";
-import { diaCurto, emAndamento, Faixa, FAIXA_ROTULO, FAIXA_VALOR, faixaDe, horaLocal, maisRecente, proximaLacuna, saudacao, diasSemCrise, teveDorNoDia } from "./logic";
+import { diaCurto, emAndamento, Faixa, FAIXA_ROTULO, FAIXA_VALOR, faixaDe, horaLocal, maisRecente, proximaLacuna, saudacao, diasSemCrise, teveDorNoDia, notaTexto } from "./logic";
 import { Pergunta } from "./Pergunta";
 import { gravarLocal, lerLocal } from "./store";
 import { useTema } from "./theme";
@@ -73,7 +73,6 @@ export function Inicio({ desfazerInicio, k, folha, perfil, onSheet, onOntem, onA
     const r = await atualizar(salvo, { med_relief_kind: nota, med_relief_score: null }, "Salvo");
     if (r) setSalvo(r);
   }
-  const faixa = (c: Crisis, f: Faixa) => atualizar(c, { intensity: FAIXA_VALOR[f], intensity_approx: 1 }, "Salvo");
   const ultimoRemedio = lerUltimoRemedio();
   async function tomeiAgora(c: Crisis) {
     if (!ultimoRemedio) { onAssistente(c, 4, true); return; }
@@ -128,12 +127,11 @@ export function Inicio({ desfazerInicio, k, folha, perfil, onSheet, onOntem, onA
       {salvo && !andamento && (
         <section className="card salvo entra" aria-label="Registro salvo">
           <h3><IconCheck/> Registro salvo</h3>
-          <p>{fmtTime(salvo.at)}{salvo.intensity != null && ` · Dor ${FAIXA_ROTULO[faixaDe(salvo.intensity)].toLowerCase()} ${salvo.intensity}/10`}{salvo.duration_min != null && ` · ${fmtDuration(salvo.duration_min)}`}</p>
+          <p>{fmtTime(salvo.at)}{salvo.intensity != null && ` · Dor ${salvo.intensity_approx ? notaTexto(salvo.intensity, true).toLowerCase() : FAIXA_ROTULO[faixaDe(salvo.intensity)].toLowerCase() + " " + salvo.intensity + "/10"}`}{salvo.duration_min != null && ` · ${fmtDuration(salvo.duration_min)}`}</p>
           <div className="duo">
             <button type="button" className="secondary" onClick={() => void voltou()}>A dor voltou</button>
             <button type="button" className="primary" onClick={() => {setSalvo(null);window.scrollTo(0,0)}}>Concluir</button>
           </div>
-          <ImpactoSalvo c={salvo} recarregar={k.load} salvo={setSalvo} erro={setFlash}/>
           {salvo.medication && !salvo.med_relief_kind && salvo.med_relief_score == null && <>
             <p className="alivio-pergunta">Quanto {salvo.medication} ajudou na primeira tomada?</p>
             <div className="alivio-linha">
@@ -143,6 +141,7 @@ export function Inicio({ desfazerInicio, k, folha, perfil, onSheet, onOntem, onA
           {salvo.med_relief_kind && <p className="muted">Alívio do remédio · {ALIVIO[salvo.med_relief_kind]}</p>}
           {salvo.med_relief_score != null && <p className="muted">Alívio do remédio: {salvo.med_relief_score}/10</p>}
 
+          <ImpactoSalvo c={salvo} recarregar={k.load} salvo={setSalvo} erro={setFlash}/>
           <div className="atalhos">
             <button type="button" className="secondary" onClick={() => onAssistente(salvo, 2)}>{salvo.symptoms.length ? "Editar sintomas" : "Adicionar sintomas"}</button>
             <button type="button" className="secondary" onClick={() => onAssistente(salvo, 4)}>{salvo.medication ? "Editar medicação" : "Adicionar medicação"}</button>
@@ -152,7 +151,7 @@ export function Inicio({ desfazerInicio, k, folha, perfil, onSheet, onOntem, onA
       )}
 
       {andamento ? (
-        <Cronometro onNota={n=>atualizar(andamento,novaNota(andamento,n),"Nota registrada")} crisis={andamento} busy={enc} onEditar={(p) => onAssistente(andamento, p)} onEncerrar={encerrar} onFaixa={(f) => void faixa(andamento, f)} ultimoRemedio={ultimoRemedio ? textoRemedio(ultimoRemedio) : null} onTomei={() => void tomeiAgora(andamento)} onNova={registrarAgora} />
+        <Cronometro onNota={(n,f)=>atualizar(andamento,novaNota(andamento,n,f),"Dor registrada")} crisis={andamento} busy={enc} onEditar={(p) => onAssistente(andamento, p)} onEncerrar={encerrar} ultimoRemedio={ultimoRemedio ? textoRemedio(ultimoRemedio) : null} onTomei={() => void tomeiAgora(andamento)} onNova={registrarAgora} />
       ) : (
         <div className="entra">
           <button type="button" className={salvo ? "secondary wide nova-crise" : "big"} disabled={busy} onClick={registrarAgora}>
@@ -166,7 +165,7 @@ export function Inicio({ desfazerInicio, k, folha, perfil, onSheet, onOntem, onA
       {lacuna && (
         <section className="card completar" aria-label="Completar registro">
           {lacuna.tipo === "alivio" && <>
-            <p><strong>O remédio das {horaLocal(lacuna.crise.med_at ?? lacuna.crise.at)} ajudou?</strong></p>
+            <p><strong>{lacuna.crise.medication || "O remédio"}, {diaCurto(lacuna.crise.day)} às {horaLocal(lacuna.crise.med_at ?? lacuna.crise.at)}: ajudou?</strong></p>
             <div className="alivio-linha">
               {(Object.keys(ALIVIO) as (keyof typeof ALIVIO)[]).map(v => <button key={v} type="button" className="secondary" onClick={() => void atualizar(lacuna.crise, { med_relief_kind: v, med_relief_score: null }, "Salvo")}>{ALIVIO[v]}</button>)}
             </div>
@@ -182,8 +181,8 @@ export function Inicio({ desfazerInicio, k, folha, perfil, onSheet, onOntem, onA
           <button type="button" className="link centro" onClick={dispensar}>Agora não</button>
         </section>
       )}
-      {!andamento && !folha && !salvo && !lacuna && diasOk && (
-        <CheckIn dias={dias} hoje={hoje} ontem={ontem} salvar={salvarDia} setFlash={setFlash}
+      {!andamento && !folha && !salvo && diasOk && (
+        <CheckIn soOntem={!!lacuna} dias={dias} hoje={hoje} ontem={ontem} salvar={salvarDia} setFlash={setFlash}
           criseHoje={k.list.some((c) => teveDorNoDia(c, hoje, agora))} criseOntem={k.list.some((c) => teveDorNoDia(c, ontem, agora))}
           onOntemSim={() => onOntem(ontem)} />
       )}

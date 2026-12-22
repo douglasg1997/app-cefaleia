@@ -18,6 +18,7 @@ export function Padroes({p}:{p:Periodo}) {
   const ids=Object.keys(contagem).sort((a,b)=>contagem[b]-contagem[a]);
   const pesos=Object.fromEntries(ids.map(id=>[id,.25+.75*contagem[id]/contagem[ids[0]]]));
   return <div className="sobre grupos-padroes">
+    <Gatilhos p={p}/>
     <CardAnalise icone={<IconLocal/>} titulo="Onde dói?" extra={plural(list.length,"crise","crises")}>
       {!ids.length?<p className="muted">Sem regiões registradas no período.</p>:<>
         <div className="ins-mapa">
@@ -38,6 +39,5 @@ export function Padroes({p}:{p:Periodo}) {
       <p className="muted small">Uma crise pode ter várias marcações. Os percentuais usam todas as crises iniciadas no período.</p>
     </CardAnalise>
     <GraficosPadrao list={list}/>
-    <Gatilhos p={p}/>
   </div>;
 }

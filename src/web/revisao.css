@@ -8,8 +8,10 @@
 .editar-notas b {display:block;color:var(--accent);font-size:22px}
 .editar-notas svg,.bloco-rel summary svg {width:21px;height:21px}
 [data-tema] .cron .dor-agora {padding:0;margin:0}
-[data-tema] .cron .dor-agora label {display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;margin:0;font-size:15px}
-.cron .dor-agora select {min-width:0;min-height:48px;margin:0}
+.cron .dor-agora {display:grid;gap:6px;text-align:center;font-size:15px}
+.cron .dor-agora .linha-faixa {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cron .dor-agora summary {min-height:48px;display:flex;align-items:center;justify-content:center}
+.cron .dor-agora select {width:100%;min-height:48px;margin:0}
 .cron .nova-tomada,.salvo .duo button {min-height:48px}
 .perfil-grid,.manutencao-perfil {display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
 .perfil-grid {margin-bottom:16px}
@@ -21,3 +23,4 @@
   main.interna.perfil {max-width:1060px}
   .perfil-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
 }
+.cron .dor-agora .linha-faixa button {font-size:clamp(14px,4.2vw,16px);padding-inline:2px;overflow-wrap:normal}

@@ -64,11 +64,11 @@ export function Gatilhos({p}:{p:Periodo}) {
   return <CardAnalise titulo="Rotina e possíveis gatilhos" icone={<IconAjustes/>}>
     <p className="aviso">Isto mostra o que você marcou, não o que causa a crise.</p>
     <div className="rotina-lista">
+      <details open><summary><IconPulso/>Ambiente e hábitos</summary><Itens p={p} campo="habits"/></details>
       <details><summary><IconLua/>Sono e estresse</summary>
         <div className="graficos-duplos">{medidas("sono")}{medidas("estresse")}</div>
         <p className="muted small">Cada dia conta uma vez. O traço indica falta de dados.</p>
       </details>
-      <details><summary><IconPulso/>Ambiente e hábitos</summary><Itens p={p} campo="habits"/></details>
       <details><summary><IconPrato/>Alimentação</summary>
         <p className="muted small">Alimentação anotada em {p.dias.filter(d=>d.foods.length).length} dias e em {p.list.filter(c=>c.foods.length).length} de {p.total} crises.</p>
         <Itens p={p} campo="foods"/>

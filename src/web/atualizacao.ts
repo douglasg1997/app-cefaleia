@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { lerLocal, gravarLocal } from "./store";
 
-export const versao="3.2.1";
+export const versao="3.3.0";
 const chave="ultimaVerificacao";
 const base=import.meta.env.BASE_URL;
 const publicado=import.meta.env.MODE==="pages";

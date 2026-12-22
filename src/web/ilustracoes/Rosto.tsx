@@ -26,6 +26,6 @@ export function Rosto({ lados, pesos }: { lados: string[]; pesos?: Record<string
       <circle cx={x} cy={y} r={pesos?31:42} fill="url(#foco-dor)"/>
       {(pesos?[9,16]:[12,22,31]).map(r => <circle key={r} cx={x} cy={y} r={r} fill="none" stroke="var(--accent)" strokeOpacity=".52"/>)}
     </g>)}
-    {!nuca && <g fill="var(--muted)" fontSize="16" textAnchor="middle"><text x="32" y="111">D</text><text x="248" y="111">E</text></g>}
+    {!nuca && <g fill="var(--muted)" fontSize="26" fontWeight="700" textAnchor="middle"><text x="30" y="114">D</text><text x="250" y="114">E</text></g>}
   </svg>;
 }

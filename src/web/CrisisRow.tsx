@@ -11,7 +11,7 @@ function Detalhes({ c, hoje }: { c: Crisis; hoje: boolean }) {
   return (
     <span className="info">
       <strong><IconRelogio/>{fmtTime(c.at)}</strong>
-      {c.intensity != null && <span className="inten"><Marca intensidade={c.intensity} />{c.intensity}/10 · {intensidadeFaixa(c.intensity)}</span>}
+      {c.intensity != null && <span className="inten"><Marca intensidade={c.intensity} />{c.intensity_approx ? intensidadeFaixa(c.intensity) : c.intensity + "/10 · " + intensidadeFaixa(c.intensity)}</span>}
       {c.duration_min != null ? <span>{fmtDuration(c.duration_min)}</span> : hoje && <span className="andamento">em andamento</span>}
       {c.impact!=null && <span className="sintomas-linha">Impacto · {textoImpacto(c)}</span>}
       {c.sides.length > 0 && <span>{rotulos(LADOS, c.sides)}</span>}

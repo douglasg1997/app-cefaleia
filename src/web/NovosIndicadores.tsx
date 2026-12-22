@@ -10,7 +10,7 @@ function Tabela({linhas,a,b}:{linhas:string[][];a:string;b:string}){
 }
 export function RotinaResumo({p}:{p:Periodo}){
   return <section className="card sobre"><h3><IconPrato/>Nutrição e sono</h3>
-    <Tabela linhas={compararRotina(p)} a="Com dor" b="Sem crise"/>
+    <Tabela linhas={compararRotina(p).filter(l=>l.slice(1).some(v=>v!=="—"))} a="Com dor" b="Sem crise"/>
     <p className="muted small">Médias com o número de dias entre parênteses. Cafeína de 4 ou mais conta como 4. Jejum e álcool mostram dias marcados sobre dias informados. O check-in tem prioridade sobre a crise. As associações não confirmam causas.</p>
   </section>;
 }

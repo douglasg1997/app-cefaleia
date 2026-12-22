@@ -30,7 +30,7 @@ export function ResumoCorpo({p,prev,aba,diasUlt30,perfil}:Props) {
     <ResumoImpacto list={p.list}/>
   </>;
   const aviso=p.total<POUCOS_DADOS&&<p className="nota">Poucos registros de crise. Evite tirar conclusões.</p>;
-  if(aba===1) return <>{aviso}<RotinaResumo p={p}/><Padroes p={p}/></>;
+  if(aba===1) return <>{aviso}<Padroes p={p}/><RotinaResumo p={p}/></>;
   if(aba===2) return <>{aviso}<Tratamento p={p} prev={prev} diasUlt30={diasUlt30}/>{acompanhamento}</>;
   function frequencias(campo:"habits"|"foods") {
     const {linhas,com,sem}=comparar(p,campo);

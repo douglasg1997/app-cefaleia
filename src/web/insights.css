@@ -32,17 +32,15 @@
 .ins .ins-mapa .rosto stop {stop-color:var(--accent)}
 [data-tema=brisa] .ins-mapa .rosto stop {stop-color:#c3521c}
 @media(max-width:355px) {
- .ins .ins-dias {grid-template-columns:repeat(6,minmax(48px,1fr));gap:0}
- .ins .ins-dias small {display:none}
- .ins .ins-dias button {grid-column-start:auto!important;flex-direction:column;gap:2px;padding-block:5px}
- .ins .ins-dias button::before {content:attr(data-semana);font-size:12px;color:var(--muted)}
+ .ins .card.ins-cal {padding-inline:8px}
+ .ins .ins-dias [data-n] {width:34px;height:34px;font-size:15px}
 }
 .ins-mes button {width:48px;background:none;color:var(--accent)}
 .ins-mes button:first-child svg {transform:rotate(180deg)}
 .ins-mes button:disabled {opacity:.3}
-.ins-dias {display:grid;grid-template-columns:repeat(7,minmax(48px,1fr));text-align:center;overflow:auto}
+.ins-dias {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
 .ins-dias small {color:var(--muted);padding:5px 0;font-weight:600}
-.ins-dias button {background:none;padding:0}
+.ins-dias button {background:none;padding:0;min-width:0}
 .ins [data-n] {position:relative;display:grid;place-items:center;border-radius:50%;width:37px;height:37px;font-size:16px;font-weight:700;color:#17221e}
 .ins [data-n="0"] {color:var(--muted);font-weight:400;border:1px dashed var(--line)}
 .ins {--sem-dor:#86dfb4;--dor-leve:#ffe07d;--dor-media:#ffb47e;--dor-forte:#ff7c80}
@@ -53,10 +51,24 @@
 .ins [data-n="3"] {background:var(--dor-media);border-radius:24%}
 .ins [data-n="4"] {background:var(--dor-forte);border-radius:10%}
 .ins [data-n="5"] {background:#c7c7d1;border-radius:12px 3px}
+/* Intensidade também pela forma: um, dois ou três pontos. */
+.ins [data-n="2"]::after,.ins [data-n="3"]::after,.ins [data-n="4"]::after {position:absolute;bottom:2px;left:0;right:0;font-size:12px;line-height:7px;letter-spacing:1px;text-align:center}
+.ins [data-n="2"]::after {content:"•"}
+.ins [data-n="3"]::after {content:"••"}
+.ins [data-n="4"]::after {content:"•••"}
+.ins-dias [data-n="2"],.ins-dias [data-n="3"],.ins-dias [data-n="4"] {padding-bottom:6px}
+/* Nos temas escuros os blocos ficam suaves, com a cor cheia só na borda. */
+:is([data-tema=noite],[data-tema=pulso]) .ins :is([data-n="1"],[data-n="2"],[data-n="3"],[data-n="4"],[data-n="5"]) {color:var(--fg);border:2px solid}
+:is([data-tema=noite],[data-tema=pulso]) .ins [data-n="1"] {background:color-mix(in srgb,var(--sem-dor) 30%,var(--card));border-color:var(--sem-dor)}
+:is([data-tema=noite],[data-tema=pulso]) .ins [data-n="2"] {background:color-mix(in srgb,var(--dor-leve) 30%,var(--card));border-color:var(--dor-leve)}
+:is([data-tema=noite],[data-tema=pulso]) .ins [data-n="3"] {background:color-mix(in srgb,var(--dor-media) 34%,var(--card));border-color:var(--dor-media)}
+:is([data-tema=noite],[data-tema=pulso]) .ins [data-n="4"] {background:color-mix(in srgb,var(--dor-forte) 40%,var(--card));border-color:var(--dor-forte)}
+:is([data-tema=noite],[data-tema=pulso]) .ins [data-n="5"] {background:color-mix(in srgb,#c7c7d1 30%,var(--card));border-color:#c7c7d1}
 .ins-dias svg {position:absolute;bottom:-4px;right:-4px;background:var(--card);color:var(--fg);width:19px;height:19px;padding:1px;border-radius:50%}
 .ins-legenda {display:flex;flex-wrap:wrap;gap:8px 12px;padding:12px 6px 4px;border-top:1px solid var(--borda);font-size:13px}
 .ins-legenda span {display:flex;gap:5px;align-items:center}
-.ins-legenda [data-n],.ins-legenda svg {width:15px;height:15px}
+.ins .ins-legenda [data-n] {width:22px;height:22px}
+.ins-legenda svg {width:15px;height:15px}
 .ins-cal p {padding:0 6px}
 .ins-evolucao select {width:100%;min-height:48px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 12px;font:inherit;color:var(--fg)}
 .ins-par,.ins-grupo,.ins-tres,.ins-mensal {font-size:15px;line-height:1.4}

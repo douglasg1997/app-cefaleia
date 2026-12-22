@@ -6,15 +6,14 @@ import { Crisis, dayKey } from "./api";
 import { useTema } from "./theme";
 import { HoraPicker } from "./HoraPicker";
 import { IconEditar, IconRemedio, IconCrises, IconAvancar, IconPulso, IconPausa, IconTermometro } from "./Icons";
-import { FAIXA_ROTULO, Faixa, horaLocal } from "./logic";
+import { FAIXA_ROTULO, FAIXA_VALOR, Faixa, horaLocal, notaTexto } from "./logic";
 
 type Props = {
   crisis: Crisis; busy: boolean;
   onEditar: (passo: number) => void;
   /** Sem argumento = a dor passou agora. */
-  onNota:(n:number)=>Promise<unknown>;
+  onNota:(n:number,faixa?:boolean)=>Promise<unknown>;
   onEncerrar: (fim?: Date) => void;
-  onFaixa: (f: Faixa) => void;
   /** Texto do último remédio ("Dipirona 500 mg × 1"), se houver, para registrar em um toque. */
   ultimoRemedio: string | null;
   onTomei: () => void;
@@ -24,7 +23,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const FAIXAS: Faixa[] = ["leve", "moderada", "forte"];
 const ATRAS: [string, number][] = [["Há 30 min", 30], ["Há 1 h", 60], ["Há 2 h", 120]];
 
-export function Cronometro({ onNota,crisis, onEditar, onEncerrar, busy, onFaixa, ultimoRemedio, onTomei, onNova }: Props) {
+export function Cronometro({ onNota,crisis, onEditar, onEncerrar, busy, ultimoRemedio, onTomei, onNova }: Props) {
   const [gravando,gravar]=useState(false);
   const notas=leituras(crisis);
   const pulso = useTema() === "pulso";
@@ -46,6 +45,9 @@ export function Cronometro({ onNota,crisis, onEditar, onEncerrar, busy, onFaixa,
     </button></li>
   );
   const sint = crisis.symptoms.length, med = remedioTexto(crisis);
+  const anotar = async (valor: number, faixa = false) => {
+    gravar(true); try { await onNota(valor, faixa); } finally { gravar(false); }
+  };
   const encerrarEm = (d: Date) => {
     if (d.getTime() < Math.floor(inicio / 60000) * 60000) { setErro("A hora do fim não pode ser antes do início."); return; }
     setErro(""); setFim(false); setHora(false); onEncerrar(d);
@@ -56,8 +58,8 @@ export function Cronometro({ onNota,crisis, onEditar, onEncerrar, busy, onFaixa,
         <strong>{pad(Math.floor(min / 60))}:{pad(min % 60)}</strong> · Início às {horaLocal(crisis.at)}
       </div>
       <button className="editar-notas" onClick={()=>onEditar(0)}>
-        <span>Última nota <b>{notas.length ? (notas[notas.length-1].approx?"≈":"")+notas[notas.length-1].value+"/10" : "Adicionar"}</b></span>
-        <span>Pico <b>{crisis.intensity==null?"—":(crisis.intensity_approx?"≈":"")+crisis.intensity+"/10"}</b></span>
+        <span>Agora <b>{notas.length ? notaTexto(notas[notas.length-1].value, notas[notas.length-1].approx) : "Adicionar"}</b></span>
+        <span>Pior <b>{crisis.intensity==null?"—":notaTexto(crisis.intensity, crisis.intensity_approx)}</b></span>
         <IconEditar/>
       </button>
       {longa && (
@@ -69,18 +71,18 @@ export function Cronometro({ onNota,crisis, onEditar, onEncerrar, busy, onFaixa,
           </div>
         </div>
       )}
-      <div className="v3 dor-agora">
-        <label>Dor agora<select disabled={gravando} value="" onChange={async e=>{
-          const valor=e.target.value;if(!valor)return;
-          gravar(true);try{await onNota(+valor)}finally{gravar(false)}
-        }}><option value="">Registrar nova nota</option>{Array.from({length:11},(_,n)=><option key={n} value={n}>{n}/10</option>)}</select></label>
+      <div className="v3 dor-agora" role="group" aria-label="Como está a dor agora?">
+        <span>Como está a dor agora?</span>
+        <div className="linha-faixa">
+          {FAIXAS.map((f) => <button key={f} type="button" disabled={gravando} className={`secondary f-${f}`} onClick={() => void anotar(FAIXA_VALOR[f], true)}>{FAIXA_ROTULO[f]}</button>)}
+        </div>
+        <details><summary>Número exato de 0 a 10</summary>
+          <select aria-label="Número exato da dor" disabled={gravando} value="" onChange={e => { if (e.target.value) void anotar(+e.target.value); }}>
+            <option value="">Escolher</option>{Array.from({length:11},(_,n)=><option key={n} value={n}>{n}{n===0?" · sem dor":n===10?" · pior dor":""}</option>)}
+          </select>
+        </details>
       </div>
       <ul className="linhas">
-        {crisis.intensity == null && (
-          <li className="linha-faixa" role="group" aria-label="Como está a dor?">
-            {FAIXAS.map((f) => <button key={f} type="button" className={`secondary f-${f}`} onClick={() => onFaixa(f)}>{FAIXA_ROTULO[f]}</button>)}
-          </li>
-        )}
         {lin("Sintomas", sint ? `${sint} marcado${sint > 1 ? "s" : ""}` : "Adicionar", 2)}
         {med&&<li><button className="secondary wide nova-tomada" onClick={()=>onEditar(4)}><IconRemedio/>Registrar outra tomada</button></li>}
         {lin("Medicação", crisis.tracking?.doses?.length?(1+crisis.tracking.doses.length)+" tomadas":med ? (crisis.med_at ? `${med} · ${horaLocal(crisis.med_at)}` : med) : "Adicionar", 4)}
@@ -91,7 +93,7 @@ export function Cronometro({ onNota,crisis, onEditar, onEncerrar, busy, onFaixa,
         )}
       </ul>
       <div className="v3">
-        {(notas.length>0||med)&&<details><summary>Evolução da crise{notas.length>1?" · pico "+crisis.intensity+"/10":""}</summary><LinhaCrise c={crisis}/></details>}
+        {(notas.length>0||med)&&<details><summary>Evolução da crise{notas.length>1&&crisis.intensity!=null?" · pior "+notaTexto(crisis.intensity, crisis.intensity_approx):""}</summary><LinhaCrise c={crisis}/></details>}
       </div>
       <div className="fim-acoes">
       {!fim && <button type="button" className="primary grande" disabled={busy} onClick={() => onEncerrar()}>{!pulso && <IconPausa/>}{busy ? "Encerrando..." : "A dor passou"}</button>}

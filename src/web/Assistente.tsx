@@ -20,7 +20,7 @@ import { mesclar } from "./mesclar";
 import { gravarLocal, lerLocal } from "./store";
 import { useTema } from "./theme";
 import { Rosto } from "./ilustracoes/Rosto";
-import { emAndamento, FAIXA_ROTULO, faixaDe, horaLocal, semHora, horaAposInicio } from "./logic";
+import { emAndamento, FAIXA_ROTULO, faixaDe, horaLocal, semHora, horaAposInicio, notaTexto } from "./logic";
 import { ALIVIO, type Opcao, tipoDor, irradiacao, remedioTexto, ALIMENTOS, DOSES, HABITOS, IRRADIACOES, LADOS, REMEDIOS, rotulos, SINTOMAS, SINTOMAS_EXTRAS, SINTOMAS_PRINCIPAIS, TIPOS_DOR } from "./opcoes";
 import { Pergunta } from "./Pergunta";
 import { Scale } from "./Scale";
@@ -75,7 +75,7 @@ function Intensidade({ c, set }: { c: Crisis; set: SetFn }) {
     <>
       {leituras.length>1 && <label>Medição a editar
         <select value={atual} onChange={e=>escolher(+e.target.value)}>
-          {leituras.map((p,i)=><option key={i} value={i}>{i+1} · {fmtDay(dayKey(new Date(p.at)))} · {horaLocal(p.at)} · {p.approx?"≈":""}{p.value}/10</option>)}
+          {leituras.map((p,i)=><option key={i} value={i}>{i+1} · {fmtDay(dayKey(new Date(p.at)))} · {horaLocal(p.at)} · {notaTexto(p.value, p.approx)}</option>)}
         </select>
         <span className="hint">Pico da crise · {c.intensity}/10</span>
       </label>}
@@ -112,7 +112,7 @@ function Intensidade({ c, set }: { c: Crisis; set: SetFn }) {
         <button type="button" className="redondo" aria-label="Aumentar intensidade" onClick={() => mover(1)}>+</button>
       </div>
       <div className="scale-labels" aria-hidden="true"><span>0 = sem dor</span><span>10 = pior dor</span></div>
-      <p className="hint solto">Marque a pior dor. Para registrar uma nova nota, use “Dor agora” na crise em andamento.</p>
+      <p className="hint solto">Marque a pior dor.{emAndamento([c], new Date()) && " Para registrar como está agora, use os botões de dor na tela da crise."}</p>
       <section className="tipos-dor" aria-labelledby="tipos-titulo">
         <h3 id="tipos-titulo">Tipos de dor
           <span role="status">{c.pain_types.length === 1 ? "1 marcado" : `${c.pain_types.length} marcados`}</span>

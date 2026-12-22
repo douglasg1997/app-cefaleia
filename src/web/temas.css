@@ -1,8 +1,8 @@
 .arte:not(.arte-lua) {background-image:url(/brisa.png)}
 .arte-lua,[data-tema=noite] .cron-anel {background-image:url(/lume.png)}
-[data-tema=noite] { --bg:#111029; --fg:#f6f3fc; --accent:#bea0fa; --on-accent:#100c24; --muted:#ceb4f6; --line:#51496b; --card:#201e39; --card-2:#363058 }
-[data-tema=pulso] { --bg:#1c1f24; --accent:#94f4cd; --fg:#f5f5f6; --forte:#ffa08d; --muted:#c8cbd0; --moderada:#c9c5a2 }
-[data-tema=brisa] { --bg:#fcf3e7; --accent:#1e4826; --fg:#10331b; --muted:#39563d; --line:#cfc2af; --card-2:#efe5d3; --serif:'DM Serif Display',Georgia,serif }
+[data-tema=noite] { --bg:#111029; --fg:#f6f3fc; --accent:#bea0fa; --on-accent:#100c24; --muted:#ceb4f6; --line:#786e9c; --card:#201e39; --card-2:#363058 }
+[data-tema=pulso] { --bg:#1c1f24; --accent:#94f4cd; --fg:#f5f5f6; --forte:#ffa08d; --muted:#c8cbd0; --line:#6b7787; --moderada:#c9c5a2 }
+[data-tema=brisa] { --bg:#f4eadb; --card:#f7efe0; --accent:#1e4826; --fg:#10331b; --muted:#39563d; --line:#8f806a; --card-2:#efe5d3; --serif:'DM Serif Display',Georgia,serif }
 body {font-family:'DM Sans Variable',system-ui,sans-serif}
 main {padding-top:max(16px,env(safe-area-inset-top))}
 main:has(.home,.assistente),nav {max-width:510px;margin:auto}
