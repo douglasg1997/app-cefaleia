@@ -42,13 +42,14 @@ i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px
   <div class="chips" id="lados" role="group" aria-label="Lado"></div>
   <div class="chips" id="regioes" role="group" aria-label="Região" style="margin-top:8px"></div>
   <div id="lista" hidden></div>
-  <p style="margin-top:14px">Mostra estruturas que ficam na região marcada. Não indica a causa da sua dor. Este modelo não traz todos os nervos (faltam, por exemplo, os occipitais). Dor forte, súbita ou diferente do habitual pede atendimento médico.</p>
+  <p style="margin-top:14px">Mostra estruturas que ficam na região marcada. Não indica a causa da sua dor. Os nervos em <b style="color:#ff8c1a">laranja</b> (occipitais e auriculotemporal) não vêm no modelo anatômico: foram desenhados como trajeto aproximado e ainda não têm revisão profissional. Outros nervos finos podem faltar. Dor forte, súbita ou diferente do habitual pede atendimento médico.</p>
   <details><summary>Créditos do modelo</summary>
     <p>Derivado do Z-Anatomy, que deriva do BodyParts3D (© The Database Center for Life Science). Adaptado: só cabeça e pescoço, formas simplificadas, nomes traduzidos sem revisão profissional. Licença CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0).</p>
   </details>
 </main>
 <script type="module">
 import { PT } from "./cabeca3d/nomes-pt.js";
+import { nervosEsquema } from "./cabeca3d/nervos-esquema.js";
 
 const CAMADAS = [["pele","Pele",[.82,.66,.6],false],["musculos","Músculos",[.78,.36,.34],true],["ossos","Ossos",[.9,.85,.72],true],
   ["vasos","Vasos",[.85,.2,.22],true],["nervos","Nervos",[.98,.82,.25],true],["cerebro","Cérebro e meninges",[.82,.66,.75],false],["sentidos","Olhos e ouvidos",[.55,.75,.9],false]];
@@ -62,9 +63,9 @@ const gl = canvas.getContext("webgl2", { antialias: true });
 const sel = { camadas: new Set(CAMADAS.filter(c => c[3]).map(c => c[0])), lado: "ambos", regiao: null, peca: null };
 let rotY = .5, rotX = .05, dist = .56, alvo = [0, 0, 1.58], pecas = [], pendente = false;
 
-const rotulo = n => {
+const rotulo = (n, esquema) => {
   const base = n.replace(/(\.(l|r))?(\.\d+)?$/, ""), lado = /\.l(\.\d+)?$/.test(n) ? " · esquerdo" : /\.r(\.\d+)?$/.test(n) ? " · direito" : "";
-  return (PT[base] || base) + lado;
+  return (PT[base] || base) + lado + (esquema ? " · trajeto aproximado" : "");
 };
 
 function programa(vs, fs) {
@@ -93,7 +94,7 @@ async function carregar() {
   const q = new Uint16Array(buf, 4 + tam, meta.vertices * 3);
   const ini = 4 + tam + meta.vertices * 6 + (meta.vertices * 6 % 4 ? 2 : 0);
   const local = new Uint16Array(buf, ini);
-  const pos = new Float32Array(meta.vertices * 3), nor = new Float32Array(meta.vertices * 3), idx = new Uint32Array(local.length);
+  let pos = new Float32Array(meta.vertices * 3), nor = new Float32Array(meta.vertices * 3), idx = new Uint32Array(local.length);
   for (let i = 0; i < pos.length; i++) pos[i] = meta.lo[i % 3] + q[i] * meta.escala;
   for (const [n, camada, v0, nv, i0, ni] of meta.pecas) {
     for (let i = i0; i < i0 + ni; i += 3) {
@@ -104,6 +105,7 @@ async function carregar() {
     }
     if (!/^(Hairs|Eyelashes)/.test(n)) pecas.push({ n, camada, v0, nv, i0, ni });
   }
+  ({ pos, nor, idx, pecas } = nervosEsquema(pos, nor, idx, pecas));
   gl.bindVertexArray(gl.createVertexArray());
   [pos, nor].forEach((dados, i) => {
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, dados, gl.STATIC_DRAW);
@@ -141,7 +143,8 @@ function desenhar(escolha) {
     if (!visivel(p) || (p.camada === "pele" && !soPele)) return;
     if (escolha) return desenha(p, [((i + 1) & 255) / 255, ((i + 1) >> 8) / 255, 0, 1]);
     const base = CAMADAS.find(c => c[0] === p.camada)[2];
-    const cor = sel.peca === p ? [.35, 1, .75] : sel.regiao && !p.naRegiao ? base.map(v => v * .2 + .06) : base;
+    const propria = p.esquema ? [1, .55, .1] : base;
+    const cor = sel.peca === p ? [.35, 1, .75] : sel.regiao && !p.naRegiao ? propria.map(v => v * .2 + .06) : propria;
     desenha(p, [...cor, 1]);
   });
   if (!escolha && !soPele && sel.camadas.has("pele")) {
@@ -156,7 +159,7 @@ function tocar(x, y) {
   const r = canvas.getBoundingClientRect(), px = new Uint8Array(4);
   gl.readPixels((x - r.left) / r.width * canvas.width | 0, (r.bottom - y) / r.height * canvas.height | 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
   sel.peca = pecas[px[0] + px[1] * 256 - 1] || null;
-  nome.textContent = sel.peca ? rotulo(sel.peca.n) : "Toque numa parte";
+  nome.textContent = sel.peca ? rotulo(sel.peca.n, sel.peca.esquema) : "Toque numa parte";
   desenhar(false);
 }
 
@@ -219,12 +222,12 @@ function marcar() {
     // Só nomes já traduzidos entram na lista, os mais próximos primeiro.
     const achadas = pecas.filter(p => p.camada === id && p.naRegiao && PT[p.n.replace(/(\.(l|r))?(\.\d+)?$/, "")]).sort((a, b) => a.perto - b.perto);
     const vistos = new Set();
-    const itens = achadas.filter(p => !vistos.has(rotulo(p.n)) && vistos.add(rotulo(p.n))).slice(0, 8);
+    const itens = achadas.filter(p => !vistos.has(rotulo(p.n, p.esquema)) && vistos.add(rotulo(p.n, p.esquema))).slice(0, 8);
     if (!itens.length) continue;
     const t = document.createElement("h3"); t.textContent = rot; lista.append(t);
     for (const p of itens) {
-      const b = document.createElement("button"); b.type = "button"; b.textContent = rotulo(p.n);
-      b.onclick = () => { sel.camadas.add(p.camada); pintaCamadas(); sel.peca = p; nome.textContent = rotulo(p.n); canvas.scrollIntoView({ block: "start" }); pedir(); };
+      const b = document.createElement("button"); b.type = "button"; b.textContent = rotulo(p.n, p.esquema);
+      b.onclick = () => { sel.camadas.add(p.camada); pintaCamadas(); sel.peca = p; nome.textContent = rotulo(p.n, p.esquema); canvas.scrollIntoView({ block: "start" }); pedir(); };
       lista.append(b);
     }
   }

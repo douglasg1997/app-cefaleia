@@ -176,7 +176,7 @@ preview/diario-enxaqueca.html   prévia autocontida (localStorage), separada do 
 ## Modelo 3D da cabeça
 Desde a 3.4.0 usa um modelo anatômico real. `public/cabeca3d.html` (WebGL2 próprio, sem dependências) carrega `public/cabeca3d/modelo.bin.gz` (2,1 MB, no cache offline) e `nomes-pt.js`. Camadas, toque para ver o nome e "Onde dói?" (lado e região, por distância a um ponto). Segue o tema do app. Link no Perfil (`ProfilePage.tsx`).
 Fonte: Z-Anatomy e BodyParts3D, CC BY-SA 4.0 (`public/cabeca3d/LICENCA.md`); manter o crédito. Para gerar de novo: `blender --background --factory-startup --disable-autoexec Startup.blend --python ferramentas/exportar-modelo3d.py -- pasta-de-saida`.
-Pendências: nomes em português e listas por região sem revisão profissional; faltam nervos occipitais, auriculotemporal e supraorbital; não testado em aparelho real.
+Pendências: nomes em português e listas por região sem revisão profissional; os nervos occipitais (maior, menor, terceiro) e o auriculotemporal são desenho próprio em `public/cabeca3d/nervos-esquema.js` (trajeto aproximado, laranja, sem revisão); falta o supraorbital; não testado em aparelho real.
 
 ## Insights · etapa 1 no GitHub Pages
 
