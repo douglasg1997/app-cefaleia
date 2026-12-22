@@ -1,5 +1,7 @@
 # Diário de Enxaqueca — continuidade em 18/12/2026
 
+Avaliações e plano do que falta: [docs/avaliacoes/plano.md](avaliacoes/plano.md).
+
 ## Versão 3.3.0 · datas, facilidade de uso e acessibilidade (22/12/2026)
 
 - Datas: a contagem sem crise usa o fim da crise; remédio após a meia-noite; a data pode avançar ou voltar.
